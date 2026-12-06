@@ -175,7 +175,7 @@ def run_pipeline(
                     }
                     save_task_cache(run_dir, cache)
                     event_writer.task_finished(task.id, task.type, {"status": "ok", "artifacts": task_artifacts})
-                except Exception as exc:
+                except (OSError, RuntimeError, ValueError, TypeError, KeyError, ImportError, subprocess.SubprocessError) as exc:
                     failed.add(task_id)
                     task_report[task_id].update({"status": "failed", "error_type": type(exc).__name__, "message": str(exc)})
                     cache_tasks[task_id] = {

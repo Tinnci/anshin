@@ -23,7 +23,7 @@ def _catmull_rom_to_bezier_path(points: np.ndarray) -> str:
     def fmt(v: float) -> str:
         # Round to 2 dp and drop trailing zeros for compact output
         s = f"{v:.2f}".rstrip("0").rstrip(".")
-        return s if s else "0"
+        return s or "0"
 
     path = f"M{fmt(points[0][0])},{fmt(points[0][1])} "
 

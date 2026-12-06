@@ -329,7 +329,7 @@ class PipelineMainWindow(QMainWindow):
     def _set_run_from_config(self, config_path: Path) -> None:
         try:
             config = load_pipeline_config(config_path)
-        except Exception as exc:
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError) as exc:
             self._show_error("无效的配置文件", str(exc))
             return
         run_dir = config.run.output_dir if config.run.output_dir.is_absolute() else PROJECT_DIR / config.run.output_dir
@@ -379,7 +379,7 @@ class PipelineMainWindow(QMainWindow):
             self.builder.save_yaml(path)
             self.config_line.setText(path)
             self._set_run_from_config(Path(path))
-        except Exception as exc:
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError) as exc:
             self._show_error("无效的编辑器配置", str(exc))
 
     def _package_kaggle(self) -> None:

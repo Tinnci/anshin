@@ -1,5 +1,6 @@
 """Real-world visual effects for synthetic seven-segment OCR data."""
 
+import contextlib
 import math
 import os
 import random
@@ -82,10 +83,8 @@ def _try_load_font(size: int):
     ]
     for path in candidates:
         if os.path.exists(path):
-            try:
+            with contextlib.suppress(OSError):
                 return ImageFont.truetype(path, size)
-            except Exception:
-                continue
     return ImageFont.load_default()
 
 

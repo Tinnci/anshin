@@ -342,7 +342,7 @@ def add_motion_blur(img: Image.Image, kernel_size: int | None = None) -> Image.I
     )
     try:
         return img.filter(pil_kernel)
-    except Exception:
+    except (ValueError, OSError):
         return img
 
 
@@ -793,7 +793,7 @@ def perspective_transform(img: Image.Image, strength: float = 0.08) -> Image.Ima
             (w, h), Image.PERSPECTIVE, matrix,
             resample=Image.BICUBIC, fillcolor=bg_color,
         )
-    except Exception:
+    except (np.linalg.LinAlgError, ValueError, OSError):
         return img  # 退化情况直接返回原图
 
 

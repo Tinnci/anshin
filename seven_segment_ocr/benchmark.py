@@ -160,15 +160,15 @@ class OpenCVPipeline:
                                     try:
                                         text = self.recognizer.recognize(crop)
                                         texts.append(text)
-                                    except Exception:
+                                    except (cv2.error, RuntimeError, ValueError):
                                         texts.append("")
                                 else:
                                     texts.append("")
                             else:
                                 texts.append("")
 
-        except Exception:
-            pass  # 检测失败，返回空
+        except (cv2.error, RuntimeError, ValueError):
+            return boxes, texts
 
         return boxes, texts
 
@@ -178,8 +178,8 @@ class OpenCVPipeline:
             detections, _confidences = self.detector.detect(cv_img)
             if detections is not None:
                 return list(detections)
-        except Exception:
-            pass
+        except (cv2.error, RuntimeError, ValueError):
+            return []
         return []
 
 

@@ -396,7 +396,7 @@ def _load_paddleocr_metadata(metadata_path: str | Path | None) -> dict[str, list
     postprocess = payload.get("PostProcess", {}) if isinstance(payload, dict) else {}
     character_dict = postprocess.get("character_dict")
     if not isinstance(character_dict, list):
-        raise ValueError(f"{path} does not contain PostProcess.character_dict")
+        raise TypeError(f"{path} does not contain PostProcess.character_dict")
     image_shape = _paddleocr_image_shape(payload)
     return {
         "character_dict": [str(value) for value in character_dict],
@@ -689,7 +689,7 @@ def main(argv: list[str] | None = None) -> int:
                     batch_size=args.batch_size,
                 )
             )
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError, KeyError, ImportError) as exc:
             results.append(_build_error_result(model_id, "onnxruntime", exc))
 
     selected_samples = samples[: args.limit] if args.limit else samples

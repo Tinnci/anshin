@@ -252,7 +252,7 @@ def _optional_str(value: Any) -> str | None:
     if value is None:
         return None
     text = str(value)
-    return text if text else None
+    return text or None
 
 
 def _validate_task_graph(tasks: list[TaskConfig]) -> None:

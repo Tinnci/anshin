@@ -449,8 +449,7 @@ def generate_dataset():
             scene, labels = generate_sample(SCENE_SIZE)
             scene.save(str(img_dir / f"{i:05d}.jpg"), "JPEG", quality=90)
             with open(lbl_dir / f"{i:05d}.txt", "w") as f:
-                for cls, cx, cy, bw, bh in labels:
-                    f.write(f"{cls} {cx:.6f} {cy:.6f} {bw:.6f} {bh:.6f}\n")
+                f.writelines(f"{cls} {cx:.6f} {cy:.6f} {bw:.6f} {bh:.6f}\n" for cls, cx, cy, bw, bh in labels)
             if (i + 1) % 500 == 0:
                 print(f"    {i + 1}/{count}")
 

@@ -285,7 +285,7 @@ def external_enrichment(output_dir: Path, limit: int, timeout_seconds: int) -> N
     try:
         import pubchempy as pcp
         pubchem_error = ""
-    except Exception as error:
+    except (ImportError, OSError, RuntimeError) as error:
         pcp = None
         pubchem_error = f"pubchem_init:{error.__class__.__name__}"
 
@@ -297,7 +297,7 @@ def external_enrichment(output_dir: Path, limit: int, timeout_seconds: int) -> N
     try:
         molecule = run_with_timeout(timeout_seconds, load_chembl_molecule)
         chembl_error = ""
-    except Exception as error:
+    except (ImportError, OSError, RuntimeError, TimeoutError) as error:
         molecule = None
         chembl_error = f"chembl_init:{error.__class__.__name__}"
 
@@ -319,7 +319,7 @@ def external_enrichment(output_dir: Path, limit: int, timeout_seconds: int) -> N
                 for compound in compounds:
                     pubchem_cids.append(str(compound.cid))
                     pubchem_synonyms.extend((compound.synonyms or [])[:8])
-            except Exception as error:
+            except (OSError, RuntimeError, TimeoutError, ValueError, KeyError, AttributeError) as error:
                 errors.append(f"pubchem:{error.__class__.__name__}")
         if molecule is None:
             errors.append(chembl_error)
@@ -331,7 +331,7 @@ def external_enrichment(output_dir: Path, limit: int, timeout_seconds: int) -> N
                 )
                 chembl_ids = [hit.get("molecule_chembl_id", "") for hit in chembl_hits]
                 pref_names = [hit.get("pref_name", "") for hit in chembl_hits]
-            except Exception as error:
+            except (OSError, RuntimeError, TimeoutError, ValueError, KeyError, AttributeError) as error:
                 errors.append(f"chembl:{error.__class__.__name__}")
         rows.append(
             (

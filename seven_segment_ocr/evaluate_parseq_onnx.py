@@ -30,7 +30,7 @@ def load_parseq_tokens(metadata_path: str | Path) -> list[str]:
     payload = json.loads(Path(metadata_path).read_text(encoding="utf-8"))
     tokens = payload.get("tokens")
     if not isinstance(tokens, list):
-        raise ValueError(f"{metadata_path} must contain a tokens list")
+        raise TypeError(f"{metadata_path} must contain a tokens list")
     return [str(token) for token in tokens]
 
 

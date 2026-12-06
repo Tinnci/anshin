@@ -1,5 +1,6 @@
 """Kaggle synthetic LCD rendering and augmentation pipeline."""
 
+import contextlib
 import io
 import math
 import os
@@ -463,10 +464,8 @@ def _try_load_font(size):
     ]
     for path in candidates:
         if os.path.exists(path):
-            try:
+            with contextlib.suppress(OSError):
                 return ImageFont.truetype(path, size)
-            except Exception:
-                continue
     return ImageFont.load_default()
 
 _LABEL_FONT_CACHE = {}
@@ -621,7 +620,7 @@ def perspective_transform(img, strength=0.08):
         B = np.array([c for pair in src for c in pair], dtype=np.float64)
         res = np.linalg.solve(A, B)
         return img.transform((w,h), Image.PERSPECTIVE, tuple(res.flatten()), resample=Image.BICUBIC, fillcolor=img.getpixel((0,0)))
-    except Exception:
+    except (np.linalg.LinAlgError, ValueError, OSError):
         return img
 
 
@@ -734,7 +733,7 @@ def add_motion_blur(img, kernel_size=None):
     )
     try:
         return img.filter(pil_kernel)
-    except Exception:
+    except (ValueError, OSError):
         return img
 
 

@@ -455,8 +455,7 @@ def generate_dataset(
             # 保存标注
             lbl_path = lbl_dir / f"{i:05d}.txt"
             with open(lbl_path, "w") as f:
-                for cls, cx, cy, bw, bh in labels:
-                    f.write(f"{cls} {cx:.6f} {cy:.6f} {bw:.6f} {bh:.6f}\n")
+                f.writelines(f"{cls} {cx:.6f} {cy:.6f} {bw:.6f} {bh:.6f}\n" for cls, cx, cy, bw, bh in labels)
 
             if (i + 1) % 500 == 0:
                 print(f"  {i + 1}/{count}")

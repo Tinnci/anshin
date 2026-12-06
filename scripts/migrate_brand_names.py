@@ -197,7 +197,7 @@ def migrate_aliases(
             if not brand:
                 continue
             folded = _fold(brand)
-            if folded in {_fold(canonical)}:
+            if folded == _fold(canonical):
                 continue
             if folded not in brands_set:
                 brands_set.add(folded)

@@ -52,8 +52,8 @@ Usage:
 import math
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 # ─────────────────────────────────────────────────────────
 # Building Blocks
@@ -264,7 +264,7 @@ def export_onnx(
         print("  ONNX model check passed")
     except ImportError:
         pass
-    except Exception as e:
+    except (OSError, RuntimeError, ValueError) as e:
         print(f"  ONNX check warning: {e}")
 
     # 可选: 打印大小
@@ -341,7 +341,7 @@ if __name__ == "__main__":
     print("\nONNX export test:")
     try:
         export_onnx(model, "/tmp/light_svtr_test.onnx")
-    except Exception as e:
+    except (ImportError, OSError, RuntimeError, ValueError) as e:
         print(f"  ONNX export skipped: {e}")
 
     # Compare with LightCRNN (if available)

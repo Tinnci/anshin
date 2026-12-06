@@ -222,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
         for cid in to_download:
             try:
                 download_candidate(cid, Path(args.output_dir), args.use_modelscope)
-            except Exception as e:
+            except (OSError, RuntimeError, ValueError, KeyError, ImportError) as e:
                 print(f"Error downloading candidate '{cid}': {e}")
         return 0
 

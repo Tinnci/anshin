@@ -36,7 +36,6 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 from lcd_synthesis import (
     add_medical_label,
@@ -49,6 +48,7 @@ from lcd_synthesis import (
     render_number,
 )
 from PIL import Image
+from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
 # ─────────────────────────────────────────────────────────
@@ -533,8 +533,8 @@ for epoch in range(EPOCHS):
                     model.cpu()
                     torch.save(model.state_dict(), OUTPUT_DIR / ("svtr_best.pth" if MODEL_TYPE == "svtr" else "crnn_best.pth"))
                     _flush_print(f"  💾 已保存当前模型到 {OUTPUT_DIR}")
-                except Exception:
-                    pass
+                except (OSError, RuntimeError) as save_err:
+                    _flush_print(f"  ⚠️ 模型保存失败: {save_err}")
                 os._exit(1)
             raise  # GPU/CPU 上重新抛出
         num_batches += 1

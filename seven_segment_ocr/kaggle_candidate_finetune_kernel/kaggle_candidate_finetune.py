@@ -192,7 +192,7 @@ def materialize_paddleocr_config(
 ) -> Path:
     config = yaml.safe_load(base_config_path.read_text(encoding="utf-8"))
     if not isinstance(config, dict):
-        raise ValueError(f"Invalid PaddleOCR config: {base_config_path}")
+        raise TypeError(f"Invalid PaddleOCR config: {base_config_path}")
 
     global_config = config.setdefault("Global", {})
     global_config["epoch_num"] = args.paddle_epochs
@@ -336,7 +336,7 @@ def ensure_fastvit_dependencies() -> None:
             ensure_remote_file(module_path)
     try:
         importlib.import_module("timm")
-    except Exception:
+    except ImportError:
         subprocess.run([sys.executable, "-m", "pip", "install", "timm"], check=True)
 
 
@@ -550,7 +550,7 @@ def run_candidate_plan(plan: list[dict[str, str]], samples: list[Sample], output
         print(f"training candidate: {candidate_id}", flush=True)
         try:
             results.append(run_trainable_candidate(candidate_id, samples, output_dir, args))
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError, KeyError, ImportError, subprocess.SubprocessError) as exc:
             results.append(
                 {
                     "model_id": candidate_id,

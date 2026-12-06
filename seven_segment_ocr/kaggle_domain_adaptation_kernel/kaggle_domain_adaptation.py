@@ -48,9 +48,9 @@ from typing import TextIO
 
 import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 from PIL import Image, ImageOps
+from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -176,7 +176,7 @@ def collect_runtime_info() -> dict:
             timeout=10,
         )
         info["nvidia_smi"] = result.stdout.strip() or result.stderr.strip()
-    except Exception as exc:
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
         info["nvidia_smi"] = f"unavailable: {type(exc).__name__}: {exc}"
     return info
 
@@ -273,7 +273,7 @@ if __name__ == "__main__":
             runtime_info=_STARTUP_RUNTIME_INFO,
             install_tee=True,
         )
-    except Exception as exc:
+    except (OSError, ValueError, RuntimeError) as exc:
         print(f"failed to initialize startup artifacts: {type(exc).__name__}: {exc}", file=sys.stderr)
 
 

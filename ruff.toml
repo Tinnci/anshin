@@ -3,7 +3,24 @@ line-length = 120
 exclude = [".git", ".gradle", ".kotlin", "build", "app/build", "core/*/build"]
 
 [lint]
-select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM", "C4", "RUF"]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",
+    "B",
+    "UP",
+    "SIM",
+    "C4",
+    "RUF",
+    "BLE",
+    "S110",
+    "S112",
+    "TRY004",
+    "FURB",
+    "PLR0402",
+]
 ignore = [
     "RUF001", # Intentional CJK/Unicode punctuation in Chinese UI strings and comments
     "RUF002", # Intentional CJK/Unicode punctuation in docstrings

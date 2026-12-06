@@ -253,7 +253,7 @@ def run_candidate_evaluation(
                         f"adapter requires external export before evaluation: {adapter}",
                     )
                 )
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError, KeyError, ImportError) as exc:
             results.append(_error_result(candidate_id, adapter, exc))
 
     summary = {
