@@ -8,6 +8,7 @@ import com.driezy.medlog.capability.bpx1.Bpx1Measurement
 import com.driezy.medlog.capability.bpx1.Bpx1Protocol
 import com.driezy.medlog.capability.bpx1.Bpx1ScanEvent
 import com.driezy.medlog.capability.bpx1.Bpx1ScanMode
+import com.driezy.medlog.capability.bpx1.Bpx1TimestampSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -170,13 +171,22 @@ class Bpx1SyncService(
                     manualCount = state.manualCount,
                     permDenied = state.permDenied,
                 )
+                if (!state.config.isConfigured) {
+                    lastProcessedBurstKey = null
+                }
                 _status.update { current ->
                     current.copy(
                         configuration = state.config,
                         bluetoothAvailability = state.availability,
                         mode = nextMode,
                         isDeviceNearby = if (state.config.isConfigured) current.isDeviceNearby else false,
-                        lastSyncedAtMillis = state.config.lastSyncedAtMillis ?: current.lastSyncedAtMillis,
+                        lastMeasurement = if (state.config.isConfigured) current.lastMeasurement else null,
+                        lastSyncedAtMillis = if (state.config.isConfigured) {
+                            state.config.lastSyncedAtMillis ?: current.lastSyncedAtMillis
+                        } else {
+                            null
+                        },
+                        sessionImportedCount = if (state.config.isConfigured) current.sessionImportedCount else 0,
                     )
                 }
                 if (nextMode == Bpx1ServiceMode.PASSIVE_LISTENING) {
@@ -274,8 +284,7 @@ class Bpx1SyncService(
                                 }
                                 _status.update { it.copy(isDeviceNearby = true) }
                                 val measurement = event.measurement ?: return@collect
-                                val burstKey =
-                                    "$configuredMac:${measurement.packetCounter}:${measurement.timestampMillis / 1_000L}"
+                                val burstKey = burstKeyFor(configuredMac, measurement)
                                 if (burstKey == lastProcessedBurstKey) {
                                     return@collect
                                 }
@@ -308,7 +317,17 @@ class Bpx1SyncService(
         }
     }
 
+    private fun burstKeyFor(macAddress: String, measurement: Bpx1Measurement): String =
+        when (measurement.timestampSource) {
+            Bpx1TimestampSource.DEVICE ->
+                "$macAddress:${measurement.packetCounter}:${measurement.timestampMillis / 1_000L}"
+            Bpx1TimestampSource.RECEIVED_FALLBACK ->
+                "$macAddress:fb:${measurement.packetCounter}:" +
+                    "${measurement.systolic}:${measurement.diastolic}:${measurement.heartRate}"
+        }
+
     private fun stopPassiveLoop() {
+        passiveScanJob?.cancel()
         passiveScanJob = null
     }
 

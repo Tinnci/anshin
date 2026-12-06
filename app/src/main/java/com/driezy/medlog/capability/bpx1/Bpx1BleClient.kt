@@ -20,6 +20,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.ParcelUuid
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
@@ -115,6 +116,7 @@ class AndroidBpx1BleClient @Inject constructor(
     private val bluetoothManager: BluetoothManager? by lazy {
         context.getSystemService(BluetoothManager::class.java)
     }
+    private val frameCache = ConcurrentHashMap<String, CachedFrame>()
 
     override fun availability(): Bpx1BluetoothAvailability {
         if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)) {
@@ -167,12 +169,15 @@ class AndroidBpx1BleClient @Inject constructor(
             val normalizedTargetMac = targetMacAddress
                 ?.let(Bpx1Protocol::normalizeMac)
                 ?.takeIf(Bpx1Protocol::isValidMac)
-            val frameCache = ConcurrentHashMap<String, CachedFrame>()
             val bindKeyHash = bindKey?.contentHashCode() ?: 0
 
             val callback = object : ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult) {
-                    val receivedAtMillis = clock.millis()
+                    val receivedAtMillis = resolveScanResultTimestampMillis(
+                        clockMillis = clock.millis(),
+                        elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos(),
+                        scanResultTimestampNanos = result.timestampNanos,
+                    )
                     val serviceData = result.scanRecord
                         ?.getServiceData(MIBEACON_PARCEL_UUID)
                         ?: return
@@ -180,12 +185,13 @@ class AndroidBpx1BleClient @Inject constructor(
                     if (normalizedTargetMac != null && !address.equals(normalizedTargetMac, ignoreCase = true)) {
                         return
                     }
-                    val payloadHash = 31 * serviceData.contentHashCode() + bindKeyHash
                     val cached = frameCache[address]
+                    val cacheAgeMillis = if (cached != null) receivedAtMillis - cached.cachedAtMillis else -1L
                     val advertisement = if (
                         cached != null &&
-                        cached.payloadHash == payloadHash &&
-                        receivedAtMillis - cached.cachedAtMillis <= FRAME_CACHE_TTL_MILLIS
+                        cached.bindKeyHash == bindKeyHash &&
+                        cached.serviceData.contentEquals(serviceData) &&
+                        cacheAgeMillis in 0L..FRAME_CACHE_TTL_MILLIS
                     ) {
                         cached.advertisement
                     } else {
@@ -195,8 +201,12 @@ class AndroidBpx1BleClient @Inject constructor(
                             bindKey = bindKey,
                             receivedAtMillis = receivedAtMillis,
                         )?.also { decoded ->
+                            if (frameCache.size >= MAX_FRAME_CACHE_ENTRIES) {
+                                frameCache.clear()
+                            }
                             frameCache[address] = CachedFrame(
-                                payloadHash = payloadHash,
+                                serviceData = serviceData.copyOf(),
+                                bindKeyHash = bindKeyHash,
                                 advertisement = decoded,
                                 cachedAtMillis = receivedAtMillis,
                             )
@@ -342,8 +352,9 @@ class AndroidBpx1BleClient @Inject constructor(
         )
     }
 
-    private data class CachedFrame(
-        val payloadHash: Int,
+    private class CachedFrame(
+        val serviceData: ByteArray,
+        val bindKeyHash: Int,
         val advertisement: Bpx1Advertisement,
         val cachedAtMillis: Long,
     )
@@ -399,7 +410,31 @@ class AndroidBpx1BleClient @Inject constructor(
         const val BACKGROUND_SCAN_REQUEST_CODE = 4201
         const val CONNECTION_TIMEOUT_MILLIS = 12_000L
         const val FRAME_CACHE_TTL_MILLIS = 30_000L
+        const val MAX_FRAME_CACHE_ENTRIES = 32
         const val ERROR_BLUETOOTH_UNAVAILABLE = Bpx1ScanEvent.Failure.BLUETOOTH_UNAVAILABLE
         const val ERROR_PERMISSION_DENIED = Bpx1ScanEvent.Failure.PERMISSION_DENIED
+    }
+}
+
+internal const val MAX_SCAN_RESULT_AGE_MILLIS = 5L * 60 * 1_000L
+
+/**
+ * Converts a BLE [ScanResult.getTimestampNanos] (elapsed-realtime monotonic clock) into a
+ * wall-clock epoch timestamp, falling back to [clockMillis] when the scan timestamp is missing,
+ * ahead of [elapsedRealtimeNanos], or older than [MAX_SCAN_RESULT_AGE_MILLIS].
+ */
+internal fun resolveScanResultTimestampMillis(
+    clockMillis: Long,
+    elapsedRealtimeNanos: Long,
+    scanResultTimestampNanos: Long,
+): Long {
+    if (scanResultTimestampNanos <= 0L || elapsedRealtimeNanos < scanResultTimestampNanos) {
+        return clockMillis
+    }
+    val ageMillis = (elapsedRealtimeNanos - scanResultTimestampNanos) / 1_000_000L
+    return if (ageMillis in 0L..MAX_SCAN_RESULT_AGE_MILLIS) {
+        clockMillis - ageMillis
+    } else {
+        clockMillis
     }
 }

@@ -36,6 +36,10 @@ class FakeHealthRepository : HealthRepository {
         records.value.any { it.sourceCacheKey == sourceCacheKey }
 
     override suspend fun addRecord(record: HealthRecord): Long {
+        val key = record.sourceCacheKey
+        if (key != null && records.value.any { it.sourceCacheKey == key }) {
+            return -1L
+        }
         val id = nextId++
         val saved = record.copy(id = id)
         records.value = records.value + saved

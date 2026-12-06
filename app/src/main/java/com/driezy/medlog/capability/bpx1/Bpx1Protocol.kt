@@ -48,6 +48,11 @@ object Bpx1Protocol {
     }
 }
 
+enum class Bpx1TimestampSource {
+    DEVICE,
+    RECEIVED_FALLBACK,
+}
+
 data class Bpx1Measurement(
     val timestampMillis: Long,
     val systolic: Int,
@@ -56,6 +61,7 @@ data class Bpx1Measurement(
     val flags: Int,
     val packetCounter: Int,
     val objectId: Int,
+    val timestampSource: Bpx1TimestampSource = Bpx1TimestampSource.DEVICE,
 ) {
     val irregularHeartRhythm: Boolean get() = flags and 0x01 != 0
     val movementDetected: Boolean get() = flags and 0x02 != 0
@@ -105,6 +111,8 @@ object Bpx1MiBeaconDecoder {
     private val epoch2000Millis = LocalDateTime.of(2000, 1, 1, 0, 0)
         .toInstant(ZoneOffset.UTC)
         .toEpochMilli()
+    internal const val MAX_PAST_AGE_MILLIS = 30L * 24 * 60 * 60 * 1_000L
+    internal const val MAX_FUTURE_SKEW_MILLIS = 5L * 60 * 1_000L
 
     fun decode(
         serviceData: ByteArray,
@@ -243,14 +251,16 @@ object Bpx1MiBeaconDecoder {
                     heartRate in 20..250 &&
                     systolic > diastolic
                 ) {
+                    val resolvedTimestamp = resolveTimestamp(rawTime, receivedAtMillis)
                     return Bpx1Measurement(
-                        timestampMillis = resolveTimestamp(rawTime, receivedAtMillis),
+                        timestampMillis = resolvedTimestamp.timestampMillis,
                         systolic = systolic,
                         diastolic = diastolic,
                         heartRate = heartRate,
                         flags = flags,
                         packetCounter = packetCounter,
                         objectId = objectId,
+                        timestampSource = resolvedTimestamp.source,
                     )
                 }
             }
@@ -259,14 +269,24 @@ object Bpx1MiBeaconDecoder {
         return null
     }
 
-    private fun resolveTimestamp(rawSeconds: Long, receivedAtMillis: Long): Long {
-        if (rawSeconds == 0L) return receivedAtMillis
+    private data class ResolvedTimestamp(val timestampMillis: Long, val source: Bpx1TimestampSource)
+
+    private fun resolveTimestamp(rawSeconds: Long, receivedAtMillis: Long): ResolvedTimestamp {
+        if (rawSeconds == 0L) {
+            return ResolvedTimestamp(receivedAtMillis, Bpx1TimestampSource.RECEIVED_FALLBACK)
+        }
+        val earliestValid = receivedAtMillis - MAX_PAST_AGE_MILLIS
+        val latestValid = receivedAtMillis + MAX_FUTURE_SKEW_MILLIS
         val unixCandidate = rawSeconds * 1_000L
         val epoch2000Candidate = epoch2000Millis + rawSeconds * 1_000L
-        val candidates = listOf(unixCandidate, epoch2000Candidate)
-        val closest = candidates.minBy { candidate -> kotlin.math.abs(candidate - receivedAtMillis) }
-        val tenYearsMillis = 10L * 365 * 24 * 60 * 60 * 1_000
-        return if (kotlin.math.abs(closest - receivedAtMillis) <= tenYearsMillis) closest else receivedAtMillis
+        val bestValid = listOf(unixCandidate, epoch2000Candidate)
+            .filter { candidate -> candidate in earliestValid..latestValid }
+            .minByOrNull { candidate -> kotlin.math.abs(candidate - receivedAtMillis) }
+        return if (bestValid != null) {
+            ResolvedTimestamp(bestValid, Bpx1TimestampSource.DEVICE)
+        } else {
+            ResolvedTimestamp(receivedAtMillis, Bpx1TimestampSource.RECEIVED_FALLBACK)
+        }
     }
 
     private fun malformed(productId: Int, counter: Int, registered: Boolean, encrypted: Boolean) = Bpx1Advertisement(

@@ -10,6 +10,7 @@ import com.driezy.medlog.capability.bpx1.Bpx1Measurement
 import com.driezy.medlog.capability.bpx1.Bpx1PayloadStatus
 import com.driezy.medlog.capability.bpx1.Bpx1ScanEvent
 import com.driezy.medlog.capability.bpx1.Bpx1ScanMode
+import com.driezy.medlog.capability.bpx1.Bpx1TimestampSource
 import com.driezy.medlog.capability.bpx1.InMemoryBpx1DeviceStore
 import com.driezy.medlog.data.repository.FakeHealthRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -183,6 +184,49 @@ class Bpx1SyncServiceTest {
         runCurrent()
         assertEquals(Bpx1ServiceMode.IDLE, service.status.value.mode)
         assertEquals(2, bleClient.backgroundScanStarts)
+    }
+
+    @Test
+    fun `passive auto sync deduplicates fallback timestamp bursts and resets telemetry on clear`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val store = InMemoryBpx1DeviceStore(
+            initial = Bpx1DeviceConfiguration(macAddress = MAC, autoImport = true),
+            bindKey = ByteArray(16) { it.toByte() },
+        )
+        val repository = FakeHealthRepository()
+        val importer = Bpx1MeasurementImporter(repository, clock)
+        val fallbackFirst = sampleMeasurement.copy(
+            timestampMillis = 1_800_000_000_000L,
+            timestampSource = Bpx1TimestampSource.RECEIVED_FALLBACK,
+        )
+        val fallbackLater = fallbackFirst.copy(timestampMillis = 1_800_000_035_000L)
+        val bleClient = FakeReactiveBleClient(
+            events = listOf(deviceEvent(fallbackFirst), deviceEvent(fallbackLater)),
+        )
+        val service = Bpx1SyncService(
+            deviceStore = store,
+            bleClient = bleClient,
+            importer = importer,
+            clock = clock,
+            dispatcher = dispatcher,
+        )
+
+        service.setForegroundActive(true)
+        runCurrent()
+
+        assertEquals(1, service.status.value.sessionImportedCount)
+        assertEquals(2, repository.getAllRecords().first().size)
+
+        store.clear()
+        runCurrent()
+
+        assertEquals(Bpx1ServiceMode.UNCONFIGURED, service.status.value.mode)
+        assertEquals(null, service.status.value.lastSyncedAtMillis)
+        assertEquals(null, service.status.value.lastMeasurement)
+        assertEquals(0, service.status.value.sessionImportedCount)
+
+        service.setForegroundActive(false)
+        runCurrent()
     }
 
     private fun deviceEvent(measurement: Bpx1Measurement) = Bpx1ScanEvent.Device(

@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.ParcelUuid
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.driezy.medlog.R
@@ -96,11 +97,16 @@ class Bpx1BackgroundScanReceiver : BroadcastReceiver() {
                         ?: continue
                     if (!address.equals(configuredMac, ignoreCase = true)) continue
                     val serviceData = result.scanRecord?.getServiceData(MIBEACON_PARCEL_UUID) ?: continue
+                    val receivedAtMillis = resolveScanResultTimestampMillis(
+                        clockMillis = clock.millis(),
+                        elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos(),
+                        scanResultTimestampNanos = result.timestampNanos,
+                    )
                     val advertisement = Bpx1MiBeaconDecoder.decode(
                         serviceData = serviceData,
                         sourceMac = address,
                         bindKey = bindKey,
-                        receivedAtMillis = clock.millis(),
+                        receivedAtMillis = receivedAtMillis,
                     ) ?: continue
                     val measurement = advertisement.measurement ?: continue
                     if (!seenCounters.add(measurement.packetCounter)) continue

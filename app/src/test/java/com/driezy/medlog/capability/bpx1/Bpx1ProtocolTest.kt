@@ -56,8 +56,119 @@ class Bpx1ProtocolTest {
         assertEquals(80, measurement.diastolic)
         assertEquals(65, measurement.heartRate)
         assertEquals(receivedAt, measurement.timestampMillis)
+        assertEquals(Bpx1TimestampSource.RECEIVED_FALLBACK, measurement.timestampSource)
         assertTrue(measurement.irregularHeartRhythm)
         assertTrue(measurement.movementDetected)
+    }
+
+    @Test
+    fun `resolves valid unix and epoch-2000 device timestamps`() {
+        val receivedAt = 1_720_000_000_000L
+        val unixSeconds = (receivedAt / 1_000L) - 30L
+        val unixMeasurement = requireNotNull(
+            Bpx1MiBeaconDecoder.decode(
+                serviceData = plaintextMeasurementFrame(rawTimeSeconds = unixSeconds),
+                sourceMac = "AA:BB:CC:DD:EE:FF",
+                bindKey = null,
+                receivedAtMillis = receivedAt,
+            )?.measurement,
+        )
+        assertEquals(unixSeconds * 1_000L, unixMeasurement.timestampMillis)
+        assertEquals(Bpx1TimestampSource.DEVICE, unixMeasurement.timestampSource)
+
+        val epoch2000Seconds = 946_684_800L
+        val secondsSince2000 = (receivedAt / 1_000L) - epoch2000Seconds - 45L
+        val epoch2000Measurement = requireNotNull(
+            Bpx1MiBeaconDecoder.decode(
+                serviceData = plaintextMeasurementFrame(rawTimeSeconds = secondsSince2000),
+                sourceMac = "AA:BB:CC:DD:EE:FF",
+                bindKey = null,
+                receivedAtMillis = receivedAt,
+            )?.measurement,
+        )
+        assertEquals((epoch2000Seconds + secondsSince2000) * 1_000L, epoch2000Measurement.timestampMillis)
+        assertEquals(Bpx1TimestampSource.DEVICE, epoch2000Measurement.timestampSource)
+    }
+
+    @Test
+    fun `accepts slight future clock skew and rejects implausible future or stale device clocks`() {
+        val receivedAt = 1_720_000_000_000L
+
+        val slightFutureSec = (receivedAt / 1_000L) + 120L
+        val slightFuture = requireNotNull(
+            Bpx1MiBeaconDecoder.decode(
+                serviceData = plaintextMeasurementFrame(rawTimeSeconds = slightFutureSec),
+                sourceMac = "AA:BB:CC:DD:EE:FF",
+                bindKey = null,
+                receivedAtMillis = receivedAt,
+            )?.measurement,
+        )
+        assertEquals(slightFutureSec * 1_000L, slightFuture.timestampMillis)
+        assertEquals(Bpx1TimestampSource.DEVICE, slightFuture.timestampSource)
+
+        // +8 hours (e.g. local-time-encoded-as-UTC or fast RTC) must fall back to receive time.
+        val eightHoursAheadSec = (receivedAt / 1_000L) + 8L * 3_600L
+        val futureFallback = requireNotNull(
+            Bpx1MiBeaconDecoder.decode(
+                serviceData = plaintextMeasurementFrame(rawTimeSeconds = eightHoursAheadSec),
+                sourceMac = "AA:BB:CC:DD:EE:FF",
+                bindKey = null,
+                receivedAtMillis = receivedAt,
+            )?.measurement,
+        )
+        assertEquals(receivedAt, futureFallback.timestampMillis)
+        assertEquals(Bpx1TimestampSource.RECEIVED_FALLBACK, futureFallback.timestampSource)
+
+        // 2 years in the past (e.g. reset RTC after battery swap) must fall back to receive time.
+        val twoYearsAgoSec = (receivedAt / 1_000L) - 2L * 365L * 86_400L
+        val staleFallback = requireNotNull(
+            Bpx1MiBeaconDecoder.decode(
+                serviceData = plaintextMeasurementFrame(rawTimeSeconds = twoYearsAgoSec),
+                sourceMac = "AA:BB:CC:DD:EE:FF",
+                bindKey = null,
+                receivedAtMillis = receivedAt,
+            )?.measurement,
+        )
+        assertEquals(receivedAt, staleFallback.timestampMillis)
+        assertEquals(Bpx1TimestampSource.RECEIVED_FALLBACK, staleFallback.timestampSource)
+    }
+
+    @Test
+    fun `resolves BLE scan result observation timestamp from monotonic nanos`() {
+        val clockMillis = 1_800_000_010_000L
+        val elapsedNanos = 500_000_000_000L
+
+        // Packet observed 2.5 seconds before delivery.
+        assertEquals(
+            clockMillis - 2_500L,
+            resolveScanResultTimestampMillis(
+                clockMillis = clockMillis,
+                elapsedRealtimeNanos = elapsedNanos,
+                scanResultTimestampNanos = elapsedNanos - 2_500_000_000L,
+            ),
+        )
+        // Missing or invalid timestamp falls back to wall clock.
+        assertEquals(
+            clockMillis,
+            resolveScanResultTimestampMillis(clockMillis, elapsedNanos, scanResultTimestampNanos = 0L),
+        )
+        assertEquals(
+            clockMillis,
+            resolveScanResultTimestampMillis(
+                clockMillis = clockMillis,
+                elapsedRealtimeNanos = elapsedNanos,
+                scanResultTimestampNanos = elapsedNanos + 1_000L,
+            ),
+        )
+        // Stale scan result (> 5 minutes) falls back to wall clock.
+        assertEquals(
+            clockMillis,
+            resolveScanResultTimestampMillis(
+                clockMillis = clockMillis,
+                elapsedRealtimeNanos = elapsedNanos,
+                scanResultTimestampNanos = elapsedNanos - (MAX_SCAN_RESULT_AGE_MILLIS + 1_000L) * 1_000_000L,
+            ),
+        )
     }
 
     @Test
@@ -121,6 +232,22 @@ class Bpx1ProtocolTest {
             ),
         )
     }
+
+    private fun plaintextMeasurementFrame(rawTimeSeconds: Long): ByteArray = byteArrayOf(
+        0x50, 0x51, // MiBeacon v5: object + MAC + registered
+        0xB8.toByte(), 0x1F, // product id 8120
+        0x07, // frame counter
+        0xFF.toByte(), 0xEE.toByte(), 0xDD.toByte(), 0xCC.toByte(), 0xBB.toByte(), 0xAA.toByte(),
+        0x01, 0x30, 0x09, // manufacturer object id + data length
+        (rawTimeSeconds and 0xFF).toByte(),
+        ((rawTimeSeconds ushr 8) and 0xFF).toByte(),
+        ((rawTimeSeconds ushr 16) and 0xFF).toByte(),
+        ((rawTimeSeconds ushr 24) and 0xFF).toByte(),
+        0x78, 0x00, // 120 mmHg
+        0x50, // 80 mmHg
+        0x41, // 65 bpm
+        0x00, // flags
+    )
 
     private fun hex(value: String): ByteArray =
         ByteArray(value.length / 2) { index -> value.substring(index * 2, index * 2 + 2).toInt(16).toByte() }
