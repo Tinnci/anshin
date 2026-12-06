@@ -1,5 +1,6 @@
 package com.driezy.medlog.ui
 
+import android.content.Intent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -16,10 +17,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -34,6 +37,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.driezy.medlog.R
 import com.driezy.medlog.capability.bpx1.application.Bpx1AutoSyncEvent
+import com.driezy.medlog.capability.update.model.AppUpdateState
+import com.driezy.medlog.capability.update.ui.AppUpdateDialog
 import com.driezy.medlog.feature.health.HealthScreen
 import com.driezy.medlog.feature.health.symptom.SymptomDiaryScreen
 import com.driezy.medlog.feature.history.HistoryScreen
@@ -196,6 +201,45 @@ fun MedLogApp(openAddMedication: Boolean = false) {
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 .padding(bottom = 80.dp),
+        )
+    }
+
+    val updateState by appViewModel.updateState.collectAsStateWithLifecycle()
+    val updateDownloadState by appViewModel.updateDownloadState.collectAsStateWithLifecycle()
+    val showUpdateDialog by appViewModel.showUpdateDialog.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    if (showUpdateDialog && updateState is AppUpdateState.UpdateAvailable) {
+        val info = (updateState as AppUpdateState.UpdateAvailable).updateInfo
+        AppUpdateDialog(
+            updateInfo = info,
+            downloadState = updateDownloadState,
+            onDismiss = appViewModel::dismissUpdateDialog,
+            onDownload = {
+                val url = info.downloadUrl
+                if (url != null && url.endsWith(".apk", ignoreCase = true)) {
+                    appViewModel.downloadUpdate(info) { installIntent ->
+                        runCatching { context.startActivity(installIntent) }
+                    }
+                } else {
+                    runCatching {
+                        val intent = Intent(Intent.ACTION_VIEW, (url ?: info.releaseUrl).toUri()).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(intent)
+                    }
+                }
+            },
+            onInstall = { apkPath ->
+                runCatching { context.startActivity(appViewModel.createInstallIntent(apkPath)) }
+            },
+            onViewRelease = {
+                runCatching {
+                    val intent = Intent(Intent.ACTION_VIEW, info.releaseUrl.toUri()).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    context.startActivity(intent)
+                }
+            },
         )
     }
 }

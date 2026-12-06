@@ -49,22 +49,19 @@ internal object AkamsMirrorDiscovery {
         return "https://$trimmed"
     }
 
-    fun extractChunkPaths(html: String): List<String> =
-        CHUNK_PATH_REGEX.findAll(html)
-            .map { it.value }
-            .distinct()
-            .take(MAX_CHUNKS)
-            .toList()
+    fun extractChunkPaths(html: String): List<String> = CHUNK_PATH_REGEX.findAll(html)
+        .map { it.value }
+        .distinct()
+        .take(MAX_CHUNKS)
+        .toList()
 
-    fun extractMirrorNodes(js: String): List<String> =
-        NODE_REGEX.findAll(js)
-            .mapNotNull { match -> sanitizeMirrorHost(match.groupValues[1]) }
-            .distinct()
-            .take(MAX_NODES)
-            .toList()
+    fun extractMirrorNodes(js: String): List<String> = NODE_REGEX.findAll(js)
+        .mapNotNull { match -> sanitizeMirrorHost(match.groupValues[1]) }
+        .distinct()
+        .take(MAX_NODES)
+        .toList()
 
-    fun proxiedUrl(mirrorBase: String, targetUrl: String): String =
-        "${mirrorBase.trimEnd('/')}/$targetUrl"
+    fun proxiedUrl(mirrorBase: String, targetUrl: String): String = "${mirrorBase.trimEnd('/')}/$targetUrl"
 
     fun rewriteReleaseForMirror(release: GitHubReleaseDto, mirrorBase: String): GitHubReleaseDto {
         val rewrittenAssets = release.assets.map { asset ->
@@ -103,15 +100,9 @@ internal object AkamsMirrorDiscovery {
         return emptyList()
     }
 
-    private fun isTrustedRepoUrl(url: String): Boolean =
-        url.startsWith(TRUSTED_REPO_PREFIX, ignoreCase = true)
+    private fun isTrustedRepoUrl(url: String): Boolean = url.startsWith(TRUSTED_REPO_PREFIX, ignoreCase = true)
 
-    private fun fetchBoundedText(
-        okHttpClient: OkHttpClient,
-        url: String,
-        userAgent: String,
-        maxBytes: Int,
-    ): String? {
+    private fun fetchBoundedText(okHttpClient: OkHttpClient, url: String, userAgent: String, maxBytes: Int): String? {
         return try {
             val request = Request.Builder()
                 .url(url)

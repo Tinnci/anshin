@@ -12,8 +12,13 @@
     <string name="update_dialog_title">发现新版本</string>
     <string name="update_dialog_changelog_title">更新内容</string>
     <string name="update_action_download">下载更新</string>
+    <string name="update_action_install">安装更新</string>
+    <string name="update_action_retry">重试</string>
     <string name="update_action_view_github">查看发布</string>
     <string name="update_action_later">稍后</string>
+    <string name="update_status_downloading">正在下载更新…</string>
+    <string name="update_status_verifying">正在校验安装包签名与哈希…</string>
+    <string name="update_status_ready">下载完成，准备安装</string>
     <string name="update_badge_new">新版本</string>
     <string name="update_status_latest_msg">当前已是最新版本 (%s)</string>
 </resources>

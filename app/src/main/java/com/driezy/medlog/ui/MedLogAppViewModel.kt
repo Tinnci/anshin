@@ -1,8 +1,10 @@
 package com.driezy.medlog.ui
 
+import android.content.Intent
 import androidx.lifecycle.viewModelScope
 import com.driezy.medlog.capability.bpx1.application.Bpx1SyncService
 import com.driezy.medlog.capability.update.application.AppUpdateManager
+import com.driezy.medlog.capability.update.model.AppUpdateInfo
 import com.driezy.medlog.data.repository.SettingsPreferences
 import com.driezy.medlog.data.repository.UserPreferencesRepository
 import com.driezy.medlog.ui.BaseViewModel
@@ -12,6 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.io.File
 import javax.inject.Inject
 
 /**
@@ -36,6 +39,23 @@ class MedLogAppViewModel @Inject constructor(
     }
 
     val bpx1Events = bpx1SyncService.events
+    val updateState = appUpdateManager.updateState
+    val updateDownloadState = appUpdateManager.downloadState
+    val showUpdateDialog = appUpdateManager.showUpdateDialog
+
+    fun dismissUpdateDialog() {
+        appUpdateManager.dismissUpdateDialog()
+    }
+
+    fun downloadUpdate(updateInfo: AppUpdateInfo, onReadyToInstall: (Intent) -> Unit) {
+        safeLaunch {
+            appUpdateManager.downloadUpdate(updateInfo).onSuccess { apkFile ->
+                onReadyToInstall(appUpdateManager.createInstallIntent(apkFile))
+            }
+        }
+    }
+
+    fun createInstallIntent(apkPath: String): Intent = appUpdateManager.createInstallIntent(File(apkPath))
 
     val startDestination: StateFlow<Route?> = prefsRepository.settingsFlow
         .map { prefs -> if (prefs.hasSeenWelcome) Route.Home else Route.Welcome }

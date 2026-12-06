@@ -23,6 +23,10 @@ class CheckAppUpdateUseCase @Inject constructor(private val updateService: AppUp
 
         val isUpdateAvailable = latestSemVer > currentSemVer
         val bestAsset = selectBestAsset(release.assets, supportedAbis)
+        val sha256SumsAsset = release.assets.firstOrNull {
+            it.name.equals("SHA256SUMS", ignoreCase = true) ||
+                it.name.equals("SHA256SUMS.txt", ignoreCase = true)
+        }
 
         AppUpdateInfo(
             currentVersion = currentVersionName,
@@ -35,6 +39,7 @@ class CheckAppUpdateUseCase @Inject constructor(private val updateService: AppUp
             downloadUrl = bestAsset?.browserDownloadUrl ?: release.htmlUrl,
             downloadFileName = bestAsset?.name,
             fileSize = bestAsset?.size ?: 0L,
+            sha256SumsUrl = sha256SumsAsset?.browserDownloadUrl,
         )
     }
 

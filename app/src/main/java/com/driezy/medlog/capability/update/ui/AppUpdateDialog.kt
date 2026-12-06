@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,10 +23,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.driezy.medlog.R
+import com.driezy.medlog.capability.update.model.AppUpdateDownloadState
 import com.driezy.medlog.capability.update.model.AppUpdateInfo
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
@@ -38,9 +41,13 @@ fun AppUpdateDialog(
     onDismiss: () -> Unit,
     onDownload: () -> Unit,
     onViewRelease: () -> Unit,
+    downloadState: AppUpdateDownloadState = AppUpdateDownloadState.Idle,
+    onInstall: (String) -> Unit = {},
 ) {
+    val isBusy = downloadState is AppUpdateDownloadState.Downloading ||
+        downloadState is AppUpdateDownloadState.Verifying
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!isBusy) onDismiss() },
         shape = MaterialTheme.shapes.extraLarge,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         icon = {
@@ -119,14 +126,46 @@ fun AppUpdateDialog(
                         }
                     }
                 }
+                AppUpdateDownloadStatus(downloadState = downloadState)
             }
         },
         confirmButton = {
-            Button(
-                onClick = onDownload,
-                shape = MaterialTheme.shapes.medium,
-            ) {
-                Text(stringResource(R.string.update_action_download))
+            when (downloadState) {
+                is AppUpdateDownloadState.Downloading,
+                AppUpdateDownloadState.Verifying,
+                -> {
+                    Button(
+                        onClick = {},
+                        enabled = false,
+                        shape = MaterialTheme.shapes.medium,
+                    ) {
+                        Text(stringResource(R.string.update_action_download))
+                    }
+                }
+                is AppUpdateDownloadState.ReadyToInstall -> {
+                    Button(
+                        onClick = { onInstall(downloadState.apkPath) },
+                        shape = MaterialTheme.shapes.medium,
+                    ) {
+                        Text(stringResource(R.string.update_action_install))
+                    }
+                }
+                is AppUpdateDownloadState.Failed -> {
+                    Button(
+                        onClick = onDownload,
+                        shape = MaterialTheme.shapes.medium,
+                    ) {
+                        Text(stringResource(R.string.update_action_retry))
+                    }
+                }
+                AppUpdateDownloadState.Idle -> {
+                    Button(
+                        onClick = onDownload,
+                        shape = MaterialTheme.shapes.medium,
+                    ) {
+                        Text(stringResource(R.string.update_action_download))
+                    }
+                }
             }
         },
         dismissButton = {
@@ -139,6 +178,7 @@ fun AppUpdateDialog(
                 }
                 TextButton(
                     onClick = onDismiss,
+                    enabled = !isBusy,
                     shape = MaterialTheme.shapes.medium,
                 ) {
                     Text(stringResource(R.string.update_action_later))
@@ -146,6 +186,70 @@ fun AppUpdateDialog(
             }
         },
     )
+}
+
+@Composable
+private fun AppUpdateDownloadStatus(downloadState: AppUpdateDownloadState) {
+    when (downloadState) {
+        AppUpdateDownloadState.Idle -> Unit
+        is AppUpdateDownloadState.Downloading -> {
+            Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
+            val progress = downloadState.progress
+            if (progress != null) {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(6.dp),
+                    strokeCap = StrokeCap.Round,
+                )
+            } else {
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth().height(6.dp),
+                    strokeCap = StrokeCap.Round,
+                )
+            }
+            Spacer(modifier = Modifier.height(MedLogSpacing.Tiny))
+            val label = if (downloadState.totalBytes > 0L) {
+                "${stringResource(R.string.update_status_downloading)} " +
+                    "${formatFileSize(downloadState.downloadedBytes)} / ${formatFileSize(downloadState.totalBytes)}"
+            } else {
+                stringResource(R.string.update_status_downloading)
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        AppUpdateDownloadState.Verifying -> {
+            Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth().height(6.dp),
+                strokeCap = StrokeCap.Round,
+            )
+            Spacer(modifier = Modifier.height(MedLogSpacing.Tiny))
+            Text(
+                text = stringResource(R.string.update_status_verifying),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        is AppUpdateDownloadState.ReadyToInstall -> {
+            Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
+            Text(
+                text = stringResource(R.string.update_status_ready),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        is AppUpdateDownloadState.Failed -> {
+            Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
+            Text(
+                text = downloadState.message,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
 }
 
 fun formatFileSize(bytes: Long): String {

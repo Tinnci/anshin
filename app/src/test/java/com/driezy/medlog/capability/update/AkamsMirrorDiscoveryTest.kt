@@ -80,7 +80,8 @@ class AkamsMirrorDiscoveryTest {
             assets = listOf(
                 GitHubReleaseAssetDto(
                     name = "Anshin-v1.28.0-arm64-v8a.apk",
-                    browserDownloadUrl = "https://github.com/Tinnci/anshin/releases/download/v1.28.0/Anshin-v1.28.0-arm64-v8a.apk",
+                    browserDownloadUrl = "https://github.com/Tinnci/anshin/releases/download/" +
+                        "v1.28.0/Anshin-v1.28.0-arm64-v8a.apk",
                 ),
                 GitHubReleaseAssetDto(
                     name = "evil.apk",
@@ -230,31 +231,28 @@ class AkamsMirrorDiscoveryTest {
         assertTrue(result.exceptionOrNull() is IOException)
     }
 
-    private fun buildClient(handler: (okhttp3.Request) -> Response): OkHttpClient =
-        OkHttpClient.Builder()
-            .addInterceptor(Interceptor { chain -> handler(chain.request()) })
-            .build()
+    private fun buildClient(handler: (okhttp3.Request) -> Response): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(Interceptor { chain -> handler(chain.request()) })
+        .build()
 
     private fun jsonResponse(request: okhttp3.Request, json: String): Response =
         textResponse(request, json, "application/json")
 
-    private fun textResponse(request: okhttp3.Request, body: String, mediaType: String): Response =
-        Response.Builder()
-            .request(request)
-            .protocol(Protocol.HTTP_1_1)
-            .code(200)
-            .message("OK")
-            .body(body.toResponseBody(mediaType.toMediaType()))
-            .build()
+    private fun textResponse(request: okhttp3.Request, body: String, mediaType: String): Response = Response.Builder()
+        .request(request)
+        .protocol(Protocol.HTTP_1_1)
+        .code(200)
+        .message("OK")
+        .body(body.toResponseBody(mediaType.toMediaType()))
+        .build()
 
-    private fun errorResponse(request: okhttp3.Request, code: Int): Response =
-        Response.Builder()
-            .request(request)
-            .protocol(Protocol.HTTP_1_1)
-            .code(code)
-            .message("Error")
-            .body("".toResponseBody("text/plain".toMediaType()))
-            .build()
+    private fun errorResponse(request: okhttp3.Request, code: Int): Response = Response.Builder()
+        .request(request)
+        .protocol(Protocol.HTTP_1_1)
+        .code(code)
+        .message("Error")
+        .body("".toResponseBody("text/plain".toMediaType()))
+        .build()
 
     private fun sampleReleaseJson(tag: String): String = """
         {

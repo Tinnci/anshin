@@ -1,20 +1,16 @@
 package com.driezy.medlog.feature.settings
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.driezy.medlog.BuildConfig
 import com.driezy.medlog.R
 import com.driezy.medlog.capability.update.model.AppUpdateState
-import com.driezy.medlog.capability.update.ui.AppUpdateDialog
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
@@ -36,31 +32,11 @@ internal fun SettingsDataContent(
     onOpenUpdateDialog: () -> Unit = {},
     onDismissUpdateDialog: () -> Unit = {},
 ) {
-    val context = LocalContext.current
-
-    if (showUpdateDialog && updateState is AppUpdateState.UpdateAvailable) {
-        val info = updateState.updateInfo
-        AppUpdateDialog(
-            updateInfo = info,
-            onDismiss = onDismissUpdateDialog,
-            onDownload = {
-                runCatching {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(info.downloadUrl ?: info.releaseUrl)).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    context.startActivity(intent)
-                }
-            },
-            onViewRelease = {
-                runCatching {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(info.releaseUrl)).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    context.startActivity(intent)
-                }
-            },
-        )
-    }
+    // Note: AppUpdateDialog is hosted globally in MedLogApp so automatic and manual checks share one dialog.
+    @Suppress("UNUSED_EXPRESSION")
+    showUpdateDialog
+    @Suppress("UNUSED_EXPRESSION")
+    onDismissUpdateDialog
 
     SettingsCard(
         title = stringResource(R.string.settings_group_data_about),

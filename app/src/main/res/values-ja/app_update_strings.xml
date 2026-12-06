@@ -12,8 +12,13 @@
     <string name="update_dialog_title">新しいバージョンがあります</string>
     <string name="update_dialog_changelog_title">更新内容</string>
     <string name="update_action_download">ダウンロード</string>
+    <string name="update_action_install">インストール</string>
+    <string name="update_action_retry">再試行</string>
     <string name="update_action_view_github">GitHub で見る</string>
     <string name="update_action_later">あとで</string>
+    <string name="update_status_downloading">アップデートをダウンロード中…</string>
+    <string name="update_status_verifying">SHA-256 チェックサムを検証中…</string>
+    <string name="update_status_ready">ダウンロード完了、インストール準備完了</string>
     <string name="update_badge_new">更新</string>
     <string name="update_status_latest_msg">お使いのバージョンは最新です (%s)</string>
 </resources>
