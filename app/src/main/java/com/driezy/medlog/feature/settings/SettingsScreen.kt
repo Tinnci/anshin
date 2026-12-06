@@ -115,9 +115,6 @@ internal fun SettingsScaffold(
         context.startActivity(intent)
         Runtime.getRuntime().exit(0)
     }
-    LaunchedEffect(Unit) {
-        onAction(SettingsUiAction.RefreshAiUsage)
-    }
 
     // 精确闹钟权限检测（Android 12+）
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -211,7 +208,16 @@ internal fun SettingsScaffold(
     // 收集一次性事件（生命周期安全，key 绑定 dataEffects）
     com.driezy.medlog.ui.util.CollectUiEffects(dataEffects) { effect ->
         when (effect) {
-            is SettingsUiEffect.Message -> snackbarHostState.showSnackbar(effect.text)
+            is SettingsUiEffect.Message -> {
+                val text = when (val msg = effect.message) {
+                    SettingsUiMessage.BackupSucceeded -> context.getString(R.string.settings_backup_success)
+                    SettingsUiMessage.InvalidBackupFile -> context.getString(R.string.settings_backup_invalid_file)
+                    is SettingsUiMessage.AlreadyUpToDate ->
+                        context.getString(R.string.update_status_latest_msg, msg.version)
+                    is SettingsUiMessage.ErrorDetail -> msg.detail ?: "Unknown error"
+                }
+                snackbarHostState.showSnackbar(text)
+            }
             SettingsUiEffect.RestartApplication -> {
                 showRestartDialog = true
             }

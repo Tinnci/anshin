@@ -94,19 +94,39 @@ sealed interface Bpx1ConnectionResult {
     data class Failed(val reason: Bpx1ConnectionFailure) : Bpx1ConnectionResult
 }
 
-interface Bpx1BleClient {
+interface Bpx1BluetoothAvailabilityProvider {
     fun availability(): Bpx1BluetoothAvailability
     fun observeAvailability(): Flow<Bpx1BluetoothAvailability> = flowOf(availability())
+}
+
+interface Bpx1Scanner {
     fun scan(bindKey: ByteArray?): Flow<Bpx1ScanEvent>
     fun scan(
         bindKey: ByteArray?,
         targetMacAddress: String? = null,
         scanMode: Bpx1ScanMode = Bpx1ScanMode.LOW_LATENCY,
     ): Flow<Bpx1ScanEvent> = scan(bindKey)
+}
+
+interface Bpx1ConnectionTester {
     suspend fun checkConnection(macAddress: String): Bpx1ConnectionResult
+}
+
+interface Bpx1BackgroundScanRegistrar {
     fun startBackgroundScan(targetMacAddress: String): Boolean = false
     fun stopBackgroundScan() {}
 }
+
+/**
+ * Composed BPX1 BLE client facade (ISP: callers may depend on the narrower capability interfaces
+ * [Bpx1BluetoothAvailabilityProvider], [Bpx1Scanner], [Bpx1ConnectionTester], or
+ * [Bpx1BackgroundScanRegistrar]).
+ */
+interface Bpx1BleClient :
+    Bpx1BluetoothAvailabilityProvider,
+    Bpx1Scanner,
+    Bpx1ConnectionTester,
+    Bpx1BackgroundScanRegistrar
 
 @Singleton
 class AndroidBpx1BleClient @Inject constructor(

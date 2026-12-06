@@ -5,13 +5,14 @@ import com.driezy.medlog.capability.bpx1.Bpx1BluetoothAvailability
 import com.driezy.medlog.capability.bpx1.Bpx1DeviceConfiguration
 import com.driezy.medlog.capability.bpx1.Bpx1DeviceStore
 import com.driezy.medlog.capability.bpx1.Bpx1Measurement
+import com.driezy.medlog.capability.bpx1.Bpx1MiBeaconDecoder
 import com.driezy.medlog.capability.bpx1.Bpx1Protocol
 import com.driezy.medlog.capability.bpx1.Bpx1ScanEvent
 import com.driezy.medlog.capability.bpx1.Bpx1ScanMode
 import com.driezy.medlog.capability.bpx1.Bpx1TimestampSource
+import com.driezy.medlog.di.ApplicationScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.BufferOverflow
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -31,6 +33,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -51,7 +54,7 @@ data class Bpx1ServiceStatus(
     val mode: Bpx1ServiceMode = Bpx1ServiceMode.UNCONFIGURED,
     val isDeviceNearby: Boolean = false,
     val lastMeasurement: Bpx1Measurement? = null,
-    val lastSyncedAtMillis: Long? = null,
+    val lastSyncedAtMillis: Long? = configuration.lastSyncedAtMillis,
     val sessionImportedCount: Int = 0,
 ) {
     val isAutoSyncActive: Boolean
@@ -62,6 +65,9 @@ sealed interface Bpx1AutoSyncEvent {
     data class MeasurementAutoImported(val measurement: Bpx1Measurement, val sessionImportedCount: Int) :
         Bpx1AutoSyncEvent
 }
+
+/** 待消费的自动导入提示（SSOT）：避免全局 Snackbar 与健康页 Banner 重复弹出或配置变更丢失。 */
+data class Bpx1PendingAutoSyncNotice(val id: Long, val measurement: Bpx1Measurement, val sessionImportedCount: Int)
 
 /**
  * Application-scoped coordinator for seamless BPX1 blood-pressure monitor syncing.
@@ -76,27 +82,13 @@ sealed interface Bpx1AutoSyncEvent {
  *    5-scans-per-30-seconds rate limit.
  */
 @Singleton
-class Bpx1SyncService(
+class Bpx1SyncService @Inject constructor(
     private val deviceStore: Bpx1DeviceStore,
     private val bleClient: Bpx1BleClient,
     private val importer: Bpx1MeasurementImporter,
     private val clock: Clock,
-    scope: CoroutineScope,
+    @ApplicationScope scope: CoroutineScope,
 ) {
-    @Inject
-    constructor(
-        deviceStore: Bpx1DeviceStore,
-        bleClient: Bpx1BleClient,
-        importer: Bpx1MeasurementImporter,
-        clock: Clock,
-    ) : this(
-        deviceStore = deviceStore,
-        bleClient = bleClient,
-        importer = importer,
-        clock = clock,
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-    )
-
     constructor(
         deviceStore: Bpx1DeviceStore,
         bleClient: Bpx1BleClient,
@@ -138,6 +130,14 @@ class Bpx1SyncService(
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     val events: SharedFlow<Bpx1AutoSyncEvent> = _events.asSharedFlow()
+
+    private val noticeIdCounter = AtomicLong(0L)
+    private val _pendingAutoSyncNotice = MutableStateFlow<Bpx1PendingAutoSyncNotice?>(null)
+    val pendingAutoSyncNotice: StateFlow<Bpx1PendingAutoSyncNotice?> = _pendingAutoSyncNotice.asStateFlow()
+
+    fun consumeAutoSyncNotice(id: Long) {
+        _pendingAutoSyncNotice.update { current -> if (current?.id == id) null else current }
+    }
 
     private var passiveScanJob: Job? = null
     private var lastProcessedBurstKey: String? = null
@@ -246,6 +246,11 @@ class Bpx1SyncService(
             )
         }
         if (isAutoSync) {
+            _pendingAutoSyncNotice.value = Bpx1PendingAutoSyncNotice(
+                id = noticeIdCounter.incrementAndGet(),
+                measurement = measurement,
+                sessionImportedCount = updatedSessionCount,
+            )
             _events.tryEmit(
                 Bpx1AutoSyncEvent.MeasurementAutoImported(
                     measurement = measurement,
@@ -253,6 +258,53 @@ class Bpx1SyncService(
                 ),
             )
         }
+    }
+
+    /** 根据当前配置重新注册或停止后台硬件卸载扫描（SSOT）。 */
+    suspend fun rearmBackgroundScan() {
+        val config = deviceStore.configuration.first()
+        if (config.isConfigured && config.autoImport) {
+            bleClient.startBackgroundScan(config.macAddress)
+        } else {
+            bleClient.stopBackgroundScan()
+        }
+    }
+
+    /**
+     * 解码并导入后台扫描广播包（SSOT：与前台自动同步共享同一去重与导入逻辑）。
+     * @return 成功写入 Room 的测量结果，若未匹配/重复/非测量包则返回 null。
+     */
+    suspend fun processBackgroundAdvertisement(
+        sourceAddress: String,
+        serviceData: ByteArray,
+        receivedAtMillis: Long,
+    ): Bpx1Measurement? {
+        val config = deviceStore.configuration.first()
+        if (!config.isConfigured || !config.autoImport) return null
+        val bindKey = deviceStore.getBindKey() ?: return null
+        val configuredMac = Bpx1Protocol.normalizeMac(config.macAddress)
+        val normalizedSource = runCatching { Bpx1Protocol.normalizeMac(sourceAddress) }.getOrNull() ?: return null
+        if (!normalizedSource.equals(configuredMac, ignoreCase = true)) return null
+
+        val advertisement = Bpx1MiBeaconDecoder.decode(
+            serviceData = serviceData,
+            sourceMac = normalizedSource,
+            bindKey = bindKey,
+            receivedAtMillis = receivedAtMillis,
+        ) ?: return null
+        val measurement = advertisement.measurement ?: return null
+        val burstKey = burstKeyFor(configuredMac, measurement)
+        if (burstKey == lastProcessedBurstKey) return null
+        lastProcessedBurstKey = burstKey
+
+        val importResult = importer.import(configuredMac, measurement)
+        if (!importResult.inserted) return null
+        recordImportedMeasurement(
+            measurement = measurement,
+            importedCount = importResult.importedCount,
+            isAutoSync = false,
+        )
+        return measurement
     }
 
     fun markDeviceNearby() {

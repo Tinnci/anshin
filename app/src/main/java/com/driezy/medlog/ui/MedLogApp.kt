@@ -36,7 +36,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.driezy.medlog.R
-import com.driezy.medlog.capability.bpx1.application.Bpx1AutoSyncEvent
 import com.driezy.medlog.capability.update.model.AppUpdateState
 import com.driezy.medlog.capability.update.ui.AppUpdateDialog
 import com.driezy.medlog.feature.health.HealthScreen
@@ -145,34 +144,32 @@ fun MedLogApp() {
                 TOP_LEVEL_DESTINATIONS.any { currentDestination.hasRoute(it.route::class) }
             )
 
-    LaunchedEffect(appViewModel, navController, featureFlags.enableHealthModule) {
-        appViewModel.bpx1Events.collect { event ->
-            if (event is Bpx1AutoSyncEvent.MeasurementAutoImported) {
-                if (navController.currentDestination?.hasRoute(Route.Health::class) == true) {
-                    return@collect
+    val pendingBpx1Notice by appViewModel.pendingBpx1Notice.collectAsStateWithLifecycle()
+    val isOnHealthTab = currentDestination?.hasRoute(Route.Health::class) == true
+    LaunchedEffect(pendingBpx1Notice?.id, isOnHealthTab) {
+        val notice = pendingBpx1Notice ?: return@LaunchedEffect
+        if (isOnHealthTab) return@LaunchedEffect
+        appViewModel.consumeBpx1Notice(notice.id)
+        performHaptic(MedLogHapticEffect.CONFIRM)
+        val message = resources.getString(
+            R.string.bpx1_auto_sync_toast,
+            notice.measurement.systolic,
+            notice.measurement.diastolic,
+            notice.measurement.heartRate,
+        )
+        val actionLabel = if (featureFlags.enableHealthModule) viewLabel else null
+        val result = globalSnackbarHostState.showSnackbar(
+            message = message,
+            actionLabel = actionLabel,
+            duration = SnackbarDuration.Short,
+        )
+        if (result == SnackbarResult.ActionPerformed && featureFlags.enableHealthModule) {
+            navController.navigate(Route.Health) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
                 }
-                performHaptic(MedLogHapticEffect.CONFIRM)
-                val message = resources.getString(
-                    R.string.bpx1_auto_sync_toast,
-                    event.measurement.systolic,
-                    event.measurement.diastolic,
-                    event.measurement.heartRate,
-                )
-                val actionLabel = if (featureFlags.enableHealthModule) viewLabel else null
-                val result = globalSnackbarHostState.showSnackbar(
-                    message = message,
-                    actionLabel = actionLabel,
-                    duration = SnackbarDuration.Short,
-                )
-                if (result == SnackbarResult.ActionPerformed && featureFlags.enableHealthModule) {
-                    navController.navigate(Route.Health) {
-                        popUpTo(navController.graph.findStartDestination().id) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
+                launchSingleTop = true
+                restoreState = true
             }
         }
     }
@@ -212,6 +209,9 @@ fun MedLogApp() {
     val updateDownloadState by appViewModel.updateDownloadState.collectAsStateWithLifecycle()
     val showUpdateDialog by appViewModel.showUpdateDialog.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    CollectUiEffects(appViewModel.installApkEvents) { apkPath ->
+        runCatching { context.startActivity(appViewModel.createInstallIntent(apkPath)) }
+    }
     if (showUpdateDialog && updateState is AppUpdateState.UpdateAvailable) {
         val info = (updateState as AppUpdateState.UpdateAvailable).updateInfo
         AppUpdateDialog(
@@ -221,9 +221,7 @@ fun MedLogApp() {
             onDownload = {
                 val url = info.downloadUrl
                 if (url != null && url.endsWith(".apk", ignoreCase = true)) {
-                    appViewModel.downloadUpdate(info) { installIntent ->
-                        runCatching { context.startActivity(installIntent) }
-                    }
+                    appViewModel.downloadUpdate(info)
                 } else {
                     runCatching {
                         val intent = Intent(Intent.ACTION_VIEW, (url ?: info.releaseUrl).toUri()).apply {

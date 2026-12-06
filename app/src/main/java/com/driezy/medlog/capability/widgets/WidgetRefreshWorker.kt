@@ -1,30 +1,30 @@
 package com.driezy.medlog.capability.widgets
 
 import android.content.Context
-import androidx.glance.appwidget.updateAll
+import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
 
 /**
  * 定期刷新所有 Glance 桌面小组件的 WorkManager Worker。
  *
- * 每 15 分钟（WorkManager 最小周期）运行一次，确保：
- * - 「今日进度」小组件数据与 Room 保持同步
- * - 「下次服药」倒计时随时间推移自动更新
- *
- * 应用内用户操作（服药、撤销等）触发的即时刷新由 [WidgetRefresher] 直接调用
- * Glance updateAll()，无需经过 WorkManager 调度（延迟更低）。
+ * SSOT：通过注入 [WidgetRefresher] 统一刷新所有已注册小组件，不再重复维护小组件清单。
  */
-class WidgetRefreshWorker(private val context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+@HiltWorker
+class WidgetRefreshWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted params: WorkerParameters,
+    private val widgetRefresher: WidgetRefresher,
+) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        MedLogWidget().updateAll(context)
-        NextDoseWidget().updateAll(context)
-        StreakWidget().updateAll(context)
+        widgetRefresher.refreshAll()
         return Result.success()
     }
 

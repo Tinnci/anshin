@@ -47,6 +47,7 @@ class SettingsAppearanceViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     fun onAction(action: SettingsUiAction) {
+        if (action !is SettingsUiAction.Appearance) return
         safeLaunch {
             when (action) {
                 is SettingsUiAction.SetThemeMode -> {
@@ -69,7 +70,6 @@ class SettingsAppearanceViewModel @Inject constructor(
                 is SettingsUiAction.SetUiDensityScale -> preferences.updateUiDensityScale(action.value)
                 is SettingsUiAction.SetAutoCollapse -> preferences.updateAutoCollapseCompletedGroups(action.enabled)
                 is SettingsUiAction.SetHomeHeroStyle -> preferences.updateHomeHeroStyle(action.value)
-                else -> Unit
             }
         }
     }
@@ -165,6 +165,7 @@ class SettingsModuleViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     fun onAction(action: SettingsUiAction) {
+        if (action !is SettingsUiAction.Module) return
         safeLaunch {
             when (action) {
                 is SettingsUiAction.SetSymptomDiary -> preferences.updateFeatureFlags(
@@ -192,7 +193,6 @@ class SettingsModuleViewModel @Inject constructor(
                         ReminderReconcileReason.MEDICATION_CHANGED,
                     )
                 }
-                else -> Unit
             }
         }
     }
@@ -251,6 +251,7 @@ class SettingsWidgetViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     fun onAction(action: SettingsUiAction) {
+        if (action !is SettingsUiAction.Widget) return
         safeLaunch {
             when (action) {
                 is SettingsUiAction.SetWidgetShowActions -> preferences.updateWidgetShowActions(action.enabled)
@@ -261,7 +262,6 @@ class SettingsWidgetViewModel @Inject constructor(
                     densityScale = action.densityScale,
                     textScale = action.textScale,
                 )
-                else -> Unit
             }
             widgetRefresher.refreshAll()
         }

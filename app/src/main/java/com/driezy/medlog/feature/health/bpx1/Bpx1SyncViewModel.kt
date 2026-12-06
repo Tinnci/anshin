@@ -1,17 +1,18 @@
 package com.driezy.medlog.feature.health.bpx1
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.driezy.medlog.capability.bpx1.Bpx1Measurement
 import com.driezy.medlog.capability.bpx1.application.Bpx1SyncFailure
 import com.driezy.medlog.capability.bpx1.application.Bpx1SyncState
 import com.driezy.medlog.capability.bpx1.application.SyncBpx1MeasurementsUseCase
+import com.driezy.medlog.ui.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -33,7 +34,7 @@ data class Bpx1SyncUiState(
 )
 
 @HiltViewModel
-class Bpx1SyncViewModel @Inject constructor(private val syncUseCase: SyncBpx1MeasurementsUseCase) : ViewModel() {
+class Bpx1SyncViewModel @Inject constructor(private val syncUseCase: SyncBpx1MeasurementsUseCase) : BaseViewModel() {
     private val _uiState = MutableStateFlow(Bpx1SyncUiState())
     val uiState: StateFlow<Bpx1SyncUiState> = _uiState.asStateFlow()
 
@@ -44,66 +45,68 @@ class Bpx1SyncViewModel @Inject constructor(private val syncUseCase: SyncBpx1Mea
 
     fun startSync() {
         if (syncJob?.isActive == true) return
-        syncJob = viewModelScope.launch {
+        syncJob = safeLaunch {
             _uiState.value = Bpx1SyncUiState()
-            syncUseCase.sync(confirmBeforeImport = true) { state ->
-                when (state) {
-                    Bpx1SyncState.NeedsConfiguration -> {
-                        _uiState.update { it.copy(isNeedsConfiguration = true) }
-                    }
-                    is Bpx1SyncState.Scanning -> {
-                        val seconds = (state.durationMillis / 1_000L).toInt()
-                        _uiState.update {
-                            it.copy(isScanning = true, scanDurationSeconds = seconds, remainingSeconds = seconds)
+            var awaitingConfirmation = false
+            syncUseCase.syncFlow(confirmBeforeImport = true)
+                .takeWhile { !awaitingConfirmation }
+                .collect { state ->
+                    when (state) {
+                        Bpx1SyncState.NeedsConfiguration -> {
+                            _uiState.update { it.copy(isNeedsConfiguration = true) }
                         }
-                        startCountdown(seconds)
-                    }
-                    Bpx1SyncState.DeviceDetected -> {
-                        _uiState.update { it.copy(deviceDetected = true) }
-                    }
-                    is Bpx1SyncState.MeasurementPendingConfirmation -> {
-                        countdownJob?.cancel()
-                        syncJob?.cancel()
-                        syncJob = null
-                        _uiState.update {
-                            it.copy(
-                                isScanning = false,
-                                deviceDetected = true,
-                                remainingSeconds = 0,
-                                pendingConfirmation = PendingBpx1Measurement(
-                                    macAddress = state.macAddress,
-                                    measurement = state.measurement,
-                                ),
-                            )
+                        is Bpx1SyncState.Scanning -> {
+                            val seconds = (state.durationMillis / 1_000L).toInt()
+                            _uiState.update {
+                                it.copy(isScanning = true, scanDurationSeconds = seconds, remainingSeconds = seconds)
+                            }
+                            startCountdown(seconds)
                         }
-                    }
-                    is Bpx1SyncState.MeasurementImported -> {
-                        _uiState.update {
-                            it.copy(
-                                isScanning = true,
-                                deviceDetected = true,
-                                lastImportedMeasurement = state.measurement,
-                                importedCount = state.importedCount,
-                            )
+                        Bpx1SyncState.DeviceDetected -> {
+                            _uiState.update { it.copy(deviceDetected = true) }
                         }
-                    }
-                    is Bpx1SyncState.Finished -> {
-                        countdownJob?.cancel()
-                        _uiState.update {
-                            it.copy(
-                                isScanning = false,
-                                isFinished = true,
-                                deviceDetected = state.deviceDetected,
-                                remainingSeconds = 0,
-                            )
+                        is Bpx1SyncState.MeasurementPendingConfirmation -> {
+                            awaitingConfirmation = true
+                            countdownJob?.cancel()
+                            _uiState.update {
+                                it.copy(
+                                    isScanning = false,
+                                    deviceDetected = true,
+                                    remainingSeconds = 0,
+                                    pendingConfirmation = PendingBpx1Measurement(
+                                        macAddress = state.macAddress,
+                                        measurement = state.measurement,
+                                    ),
+                                )
+                            }
                         }
-                    }
-                    is Bpx1SyncState.Failed -> {
-                        countdownJob?.cancel()
-                        _uiState.update { it.copy(isScanning = false, failure = state.reason) }
+                        is Bpx1SyncState.MeasurementImported -> {
+                            _uiState.update {
+                                it.copy(
+                                    isScanning = true,
+                                    deviceDetected = true,
+                                    lastImportedMeasurement = state.measurement,
+                                    importedCount = state.importedCount,
+                                )
+                            }
+                        }
+                        is Bpx1SyncState.Finished -> {
+                            countdownJob?.cancel()
+                            _uiState.update {
+                                it.copy(
+                                    isScanning = false,
+                                    isFinished = true,
+                                    deviceDetected = state.deviceDetected,
+                                    remainingSeconds = 0,
+                                )
+                            }
+                        }
+                        is Bpx1SyncState.Failed -> {
+                            countdownJob?.cancel()
+                            _uiState.update { it.copy(isScanning = false, failure = state.reason) }
+                        }
                     }
                 }
-            }
         }
     }
 

@@ -10,6 +10,7 @@ data class TopBarAction(
     val icon: Int,
     val priority: TopBarActionPriority,
     val enabled: Boolean = true,
+    val onClick: (() -> Unit)? = null,
 )
 
 data class TopBarActionPlacement(val visible: List<TopBarAction>, val overflow: List<TopBarAction>)
@@ -26,7 +27,13 @@ fun placeTopBarActions(actions: List<TopBarAction>, widthClass: MainScreenWidthC
     return TopBarActionPlacement(visible = visible, overflow = overflow)
 }
 
-data class ScreenFab(val id: String, val label: String, val icon: Int, val enabled: Boolean = true)
+data class ScreenFab(
+    val id: String,
+    val label: String,
+    val icon: Int,
+    val enabled: Boolean = true,
+    val onClick: (() -> Unit)? = null,
+)
 
 data class ScreenEmptyState(
     val title: String,
@@ -34,6 +41,7 @@ data class ScreenEmptyState(
     val icon: Int? = null,
     val actionLabel: String? = null,
     val actionId: String? = null,
+    val onActionClick: (() -> Unit)? = null,
 )
 
 enum class ScreenContentPaddingMode { Default, WithFab, None }

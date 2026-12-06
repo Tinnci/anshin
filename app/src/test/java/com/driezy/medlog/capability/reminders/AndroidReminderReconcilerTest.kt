@@ -1,11 +1,15 @@
 package com.driezy.medlog.capability.reminders
 
+import com.driezy.medlog.capability.reminders.application.ProgressNotificationUseCase
 import com.driezy.medlog.capability.widgets.FakeWidgetRefresher
 import com.driezy.medlog.data.model.Medication
 import com.driezy.medlog.data.repository.FakeLogRepository
 import com.driezy.medlog.data.repository.FakeMedicationRepository
+import com.driezy.medlog.data.repository.SettingsPreferences
+import com.driezy.medlog.data.repository.UserPreferencesRepository
 import com.driezy.medlog.domain.ReminderReconcileReason
 import com.driezy.medlog.domain.model.MedicationId
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -14,6 +18,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
+import java.time.Clock
 
 class AndroidReminderReconcilerTest {
     private lateinit var medications: FakeMedicationRepository
@@ -28,7 +33,18 @@ class AndroidReminderReconcilerTest {
         alarms = mock()
         notifications = mock()
         widgets = FakeWidgetRefresher()
-        reconciler = AndroidReminderReconciler(medications, FakeLogRepository(), alarms, notifications, widgets)
+        val prefsRepository: UserPreferencesRepository = mock()
+        whenever(prefsRepository.settingsFlow).thenReturn(flowOf(SettingsPreferences()))
+        reconciler = AndroidReminderReconciler(
+            medications = medications,
+            logs = FakeLogRepository(),
+            prefsRepository = prefsRepository,
+            alarmScheduler = alarms,
+            notificationHelper = notifications,
+            progressNotif = ProgressNotificationUseCase(notifications),
+            widgetRefresher = widgets,
+            clock = Clock.systemUTC(),
+        )
     }
 
     @Test

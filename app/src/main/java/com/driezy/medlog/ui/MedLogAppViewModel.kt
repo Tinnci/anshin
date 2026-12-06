@@ -48,19 +48,26 @@ class MedLogAppViewModel @Inject constructor(
         bpx1SyncService.setForegroundActive(active)
     }
 
-    val bpx1Events = bpx1SyncService.events
+    val pendingBpx1Notice = bpx1SyncService.pendingAutoSyncNotice
+
+    fun consumeBpx1Notice(id: Long) {
+        bpx1SyncService.consumeAutoSyncNotice(id)
+    }
     val updateState = appUpdateManager.updateState
     val updateDownloadState = appUpdateManager.downloadState
     val showUpdateDialog = appUpdateManager.showUpdateDialog
+
+    private val _installApkEvents = Channel<String>(Channel.BUFFERED)
+    val installApkEvents: Flow<String> = _installApkEvents.receiveAsFlow()
 
     fun dismissUpdateDialog() {
         appUpdateManager.dismissUpdateDialog()
     }
 
-    fun downloadUpdate(updateInfo: AppUpdateInfo, onReadyToInstall: (Intent) -> Unit) {
+    fun downloadUpdate(updateInfo: AppUpdateInfo) {
         safeLaunch {
             appUpdateManager.downloadUpdate(updateInfo).onSuccess { apkFile ->
-                onReadyToInstall(appUpdateManager.createInstallIntent(apkFile))
+                _installApkEvents.send(apkFile.absolutePath)
             }
         }
     }

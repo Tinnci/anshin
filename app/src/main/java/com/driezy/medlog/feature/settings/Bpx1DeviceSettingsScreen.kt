@@ -92,6 +92,7 @@ import com.driezy.medlog.capability.qr.QrScannerPage
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
+import com.driezy.medlog.ui.util.CollectUiEffects
 import com.driezy.medlog.ui.util.MedLogHapticEffect
 import com.driezy.medlog.ui.util.rememberMedLogHaptics
 import kotlinx.coroutines.launch
@@ -179,21 +180,19 @@ fun Bpx1DeviceSettingsScreen(onBack: () -> Unit, viewModel: Bpx1DeviceSettingsVi
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                is Bpx1SettingsUiEffect.Message -> {
-                    when (effect.value) {
-                        Bpx1SettingsMessage.CONFIGURATION_SAVED,
-                        Bpx1SettingsMessage.MEASUREMENT_IMPORTED,
-                        -> performHaptic(MedLogHapticEffect.CONFIRM)
-                        Bpx1SettingsMessage.SCAN_FAILED -> performHaptic(MedLogHapticEffect.REJECT)
-                        Bpx1SettingsMessage.CONFIGURATION_CLEARED -> performHaptic(MedLogHapticEffect.TOGGLE)
-                    }
-                    snackbarHostState.showSnackbar(
-                        messageResources.getString(effect.value.stringRes()),
-                    )
+    CollectUiEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is Bpx1SettingsUiEffect.Message -> {
+                when (effect.value) {
+                    Bpx1SettingsMessage.CONFIGURATION_SAVED,
+                    Bpx1SettingsMessage.MEASUREMENT_IMPORTED,
+                    -> performHaptic(MedLogHapticEffect.CONFIRM)
+                    Bpx1SettingsMessage.SCAN_FAILED -> performHaptic(MedLogHapticEffect.REJECT)
+                    Bpx1SettingsMessage.CONFIGURATION_CLEARED -> performHaptic(MedLogHapticEffect.TOGGLE)
                 }
+                snackbarHostState.showSnackbar(
+                    messageResources.getString(effect.value.stringRes()),
+                )
             }
         }
     }

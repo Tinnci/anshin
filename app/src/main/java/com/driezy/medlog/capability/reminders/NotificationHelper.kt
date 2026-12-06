@@ -27,7 +27,9 @@ const val CHANNEL_LOW_STOCK = "low_stock"
 const val CHANNEL_PROGRESS = "med_progress" // 持久性今日进度通知
 const val CHANNEL_EARLY_REMINDER = "early_reminder" // 提前预告提醒
 const val CHANNEL_FOLLOW_UP = "follow_up" // 漏服再提醒
+private const val CHANNEL_BPX1_SYNC = "bpx1_background_sync" // BPX1 后台同步通知
 private const val NOTIF_ID_PROGRESS = 9999
+private const val NOTIF_ID_BPX1_SYNC = 4202
 const val EXTRA_MED_ID = "med_id"
 const val EXTRA_MED_NAME = "med_name"
 const val EXTRA_TIME_INDEX = "time_index" // 提醒时间在列表中的索引
@@ -161,8 +163,13 @@ class NotificationHelper @Inject constructor(
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 300, 150, 300, 150, 300) // 三连震第警示
         }
+        val bpx1SyncChannel = NotificationChannel(
+            CHANNEL_BPX1_SYNC,
+            context.getString(R.string.bpx1_bg_sync_channel_name),
+            NotificationManager.IMPORTANCE_LOW,
+        )
         notificationManager.createNotificationChannels(
-            listOf(reminderChannel, stockChannel, progressChannel, earlyChannel, followUpChannel),
+            listOf(reminderChannel, stockChannel, progressChannel, earlyChannel, followUpChannel, bpx1SyncChannel),
         )
     }
     // ─── 今日进度持久性通知（Live Activity 风格）─────────────────────────────
@@ -423,6 +430,29 @@ class NotificationHelper @Inject constructor(
             .setTicker(context.resources.getQuantityString(R.plurals.notif_early_ticker, minutesBefore, minutesBefore))
             .build()
         notificationManager.notify(notificationId, notification)
+    }
+
+    /**
+     * 发送 BPX1 血压计后台自动导入成功通知（SSOT：复用统一渠道与小图标）。
+     */
+    fun showBpx1ImportedNotification(systolic: Int, diastolic: Int, heartRate: Int) {
+        if (!notificationManager.areNotificationsEnabled()) return
+        val notification = NotificationCompat.Builder(context, CHANNEL_BPX1_SYNC)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(notificationColor)
+            .setContentTitle(context.getString(R.string.bpx1_bg_sync_notif_title))
+            .setContentText(
+                context.getString(
+                    R.string.bpx1_bg_sync_notif_body,
+                    systolic,
+                    diastolic,
+                    heartRate,
+                ),
+            )
+            .setContentIntent(openAppPendingIntent)
+            .setAutoCancel(true)
+            .build()
+        notificationManager.notify(NOTIF_ID_BPX1_SYNC, notification)
     }
 
     // ─── 漏服再提醒通知 ─────────────────────────────────────────

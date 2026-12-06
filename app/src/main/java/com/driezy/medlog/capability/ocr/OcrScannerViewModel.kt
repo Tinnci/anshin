@@ -58,4 +58,9 @@ class OcrScannerViewModel @Inject constructor(@param:MlKitOcr private val pipeli
     fun onRetry() {
         _uiState.update { OcrScannerUiState() }
     }
+
+    override fun onCleared() {
+        (pipeline as? AutoCloseable)?.close()
+        super.onCleared()
+    }
 }

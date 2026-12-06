@@ -80,11 +80,9 @@ fun WelcomeScreen(onFinished: () -> Unit, viewModel: WelcomeViewModel = hiltView
         ActivityResultContracts.RequestPermission(),
     ) { granted -> notificationGranted = granted }
 
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                WelcomeUiEffect.Finished -> onFinished()
-            }
+    com.driezy.medlog.ui.util.CollectUiEffects(viewModel.effects) { effect ->
+        when (effect) {
+            WelcomeUiEffect.Finished -> onFinished()
         }
     }
     WelcomeContent(

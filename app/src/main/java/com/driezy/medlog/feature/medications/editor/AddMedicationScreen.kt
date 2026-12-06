@@ -17,6 +17,7 @@ import com.driezy.medlog.ui.components.TopBarAction
 import com.driezy.medlog.ui.components.TopBarActionPriority
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
+import com.driezy.medlog.ui.util.CollectUiEffects
 import com.driezy.medlog.ui.util.MedLogHapticEffect
 import com.driezy.medlog.ui.util.icon
 import com.driezy.medlog.ui.util.rememberDrugCategoryLabels
@@ -51,11 +52,9 @@ fun AddMedicationScreen(
             viewModel.onAction(AddMedicationUiAction.PrefillDrug(drugName, resolvedCategory))
         }
     }
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                AddMedicationUiEffect.Saved -> onSaved()
-            }
+    CollectUiEffects(viewModel.effects) { effect ->
+        when (effect) {
+            AddMedicationUiEffect.Saved -> onSaved()
         }
     }
     AddMedicationContent(

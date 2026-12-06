@@ -55,11 +55,9 @@ fun MedicationDetailScreen(
     RefreshWhileVisible { viewModel.onAction(DetailUiAction.RefreshTime) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(medicationId) { viewModel.onAction(DetailUiAction.Load(medicationId)) }
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                DetailUiEffect.NavigateBack -> onBack()
-            }
+    com.driezy.medlog.ui.util.CollectUiEffects(viewModel.effects) { effect ->
+        when (effect) {
+            DetailUiEffect.NavigateBack -> onBack()
         }
     }
     MedicationDetailContent(uiState, onBack, onEdit, viewModel::onAction)

@@ -7,6 +7,8 @@ import com.driezy.medlog.capability.bpx1.Bpx1Measurement
 import com.driezy.medlog.capability.bpx1.Bpx1Protocol
 import com.driezy.medlog.capability.bpx1.Bpx1ScanEvent
 import com.driezy.medlog.capability.bpx1.Bpx1ScanMode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -54,6 +56,15 @@ class SyncBpx1MeasurementsUseCase @Inject constructor(
     private val syncService: Bpx1SyncService? = null,
 ) {
     fun isConfigured(): Boolean = deviceStore.configuration.value.isConfigured
+
+    fun syncFlow(
+        scanDurationMillis: Long = DEFAULT_SCAN_DURATION_MILLIS,
+        confirmBeforeImport: Boolean = false,
+    ): Flow<Bpx1SyncState> = flow {
+        sync(scanDurationMillis = scanDurationMillis, confirmBeforeImport = confirmBeforeImport) { state ->
+            emit(state)
+        }
+    }
 
     suspend fun sync(
         scanDurationMillis: Long = DEFAULT_SCAN_DURATION_MILLIS,

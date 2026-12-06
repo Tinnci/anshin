@@ -19,33 +19,40 @@ import com.driezy.medlog.data.repository.WidgetThemeMode
 import com.driezy.medlog.ui.theme.ThemePalette
 
 sealed interface SettingsUiAction {
-    data class SetThemeMode(val value: ThemeMode) : SettingsUiAction
-    data class SetDynamicColor(val enabled: Boolean) : SettingsUiAction
-    data class SetThemePalette(val value: ThemePalette) : SettingsUiAction
-    data class SetFontMode(val value: FontMode) : SettingsUiAction
-    data class SetAppTextScale(val value: AppTextScale) : SettingsUiAction
-    data class SetUiDensityScale(val value: UiDensityScale) : SettingsUiAction
-    data class SetAutoCollapse(val enabled: Boolean) : SettingsUiAction
-    data class SetHomeHeroStyle(val value: HomeHeroStyle) : SettingsUiAction
+    sealed interface Appearance : SettingsUiAction
+    sealed interface Reminder : SettingsUiAction
+    sealed interface Module : SettingsUiAction
+    sealed interface Intelligence : SettingsUiAction
+    sealed interface Widget : SettingsUiAction
+    sealed interface Data : SettingsUiAction
 
-    data class SetPersistentReminder(val enabled: Boolean) : SettingsUiAction
-    data class SetPersistentInterval(val minutes: Int) : SettingsUiAction
-    data class UpdateRoutineTime(val slot: RoutineTimeSlot, val time: RoutineTime) : SettingsUiAction
-    data class SetTravelMode(val enabled: Boolean) : SettingsUiAction
-    data class SetEarlyReminder(val minutes: Int) : SettingsUiAction
+    data class SetThemeMode(val value: ThemeMode) : Appearance
+    data class SetDynamicColor(val enabled: Boolean) : Appearance
+    data class SetThemePalette(val value: ThemePalette) : Appearance
+    data class SetFontMode(val value: FontMode) : Appearance
+    data class SetAppTextScale(val value: AppTextScale) : Appearance
+    data class SetUiDensityScale(val value: UiDensityScale) : Appearance
+    data class SetAutoCollapse(val enabled: Boolean) : Appearance
+    data class SetHomeHeroStyle(val value: HomeHeroStyle) : Appearance
+
+    data class SetPersistentReminder(val enabled: Boolean) : Reminder
+    data class SetPersistentInterval(val minutes: Int) : Reminder
+    data class UpdateRoutineTime(val slot: RoutineTimeSlot, val time: RoutineTime) : Reminder
+    data class SetTravelMode(val enabled: Boolean) : Reminder
+    data class SetEarlyReminder(val minutes: Int) : Reminder
     data class SetFollowUp(val enabled: Boolean? = null, val delayMinutes: Int? = null, val maxCount: Int? = null) :
-        SettingsUiAction
-    data object PermissionsRecovered : SettingsUiAction
+        Reminder
+    data object PermissionsRecovered : Reminder
 
-    data class SetSymptomDiary(val enabled: Boolean) : SettingsUiAction
-    data class SetDrugInteraction(val enabled: Boolean) : SettingsUiAction
-    data class SetDrugDatabase(val enabled: Boolean) : SettingsUiAction
-    data class SetTcmInCatalog(val enabled: Boolean) : SettingsUiAction
-    data class SetHealthModule(val enabled: Boolean) : SettingsUiAction
-    data class SetTimePeriodMode(val enabled: Boolean) : SettingsUiAction
-    data class UnarchiveMedication(val id: Long) : SettingsUiAction
+    data class SetSymptomDiary(val enabled: Boolean) : Module
+    data class SetDrugInteraction(val enabled: Boolean) : Module
+    data class SetDrugDatabase(val enabled: Boolean) : Module
+    data class SetTcmInCatalog(val enabled: Boolean) : Module
+    data class SetHealthModule(val enabled: Boolean) : Module
+    data class SetTimePeriodMode(val enabled: Boolean) : Module
+    data class UnarchiveMedication(val id: Long) : Module
 
-    data class SetOcrModel(val value: OcrModelType) : SettingsUiAction
+    data class SetOcrModel(val value: OcrModelType) : Intelligence
     data class SetCloudAi(
         val enabled: Boolean? = null,
         val imageAnalysisEnabled: Boolean? = null,
@@ -58,29 +65,37 @@ sealed interface SettingsUiAction {
         val openAiCompatibleBaseUrl: String? = null,
         val openAiCompatibleAuthMode: OpenAiCompatibleCloudAuthMode? = null,
         val openAiCompatibleProviderName: String? = null,
-    ) : SettingsUiAction
-    data class SaveCloudApiKey(val value: String) : SettingsUiAction
-    data class ImportCloudApiKey(val raw: String) : SettingsUiAction
-    data object ClearCloudApiKey : SettingsUiAction
-    data object RefreshCloudModels : SettingsUiAction
-    data class ApplyCloudEndpointPreset(val preset: CloudAiEndpointPreset) : SettingsUiAction
+    ) : Intelligence
+    data class SaveCloudApiKey(val value: String) : Intelligence
+    data class ImportCloudApiKey(val raw: String) : Intelligence
+    data object ClearCloudApiKey : Intelligence
+    data object RefreshCloudModels : Intelligence
+    data class ApplyCloudEndpointPreset(val preset: CloudAiEndpointPreset) : Intelligence
+    data object RefreshAiUsage : Intelligence
 
-    data class SetWidgetShowActions(val enabled: Boolean) : SettingsUiAction
+    data class SetWidgetShowActions(val enabled: Boolean) : Widget
     data class SetWidgetAppearance(
         val themeMode: WidgetThemeMode? = null,
         val colorSource: WidgetColorSource? = null,
         val palette: ThemePalette? = null,
         val densityScale: WidgetDensityScale? = null,
         val textScale: WidgetTextScale? = null,
-    ) : SettingsUiAction
+    ) : Widget
 
-    data object RefreshAiUsage : SettingsUiAction
-    data object ResetWelcome : SettingsUiAction
-    data class Backup(val uri: Uri) : SettingsUiAction
-    data class Restore(val uri: Uri) : SettingsUiAction
+    data object ResetWelcome : Data
+    data class Backup(val uri: Uri) : Data
+    data class Restore(val uri: Uri) : Data
+}
+
+/** 类型化的设置页提示消息（DIP：ViewModel 不再依赖 Android Context 解析字符串资源）。 */
+sealed interface SettingsUiMessage {
+    data object BackupSucceeded : SettingsUiMessage
+    data object InvalidBackupFile : SettingsUiMessage
+    data class AlreadyUpToDate(val version: String) : SettingsUiMessage
+    data class ErrorDetail(val detail: String?) : SettingsUiMessage
 }
 
 sealed interface SettingsUiEffect {
-    data class Message(val text: String) : SettingsUiEffect
+    data class Message(val message: SettingsUiMessage) : SettingsUiEffect
     data object RestartApplication : SettingsUiEffect
 }

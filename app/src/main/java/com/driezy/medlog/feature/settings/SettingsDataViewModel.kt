@@ -1,8 +1,6 @@
 package com.driezy.medlog.feature.settings
 
-import android.content.Context
 import androidx.lifecycle.viewModelScope
-import com.driezy.medlog.R
 import com.driezy.medlog.capability.update.application.AppUpdateManager
 import com.driezy.medlog.capability.update.model.AppUpdateState
 import com.driezy.medlog.data.repository.OnboardingPreferences
@@ -12,7 +10,7 @@ import com.driezy.medlog.feature.settings.application.BackupRestoreUseCase
 import com.driezy.medlog.ui.BaseViewModel
 import com.driezy.medlog.util.AppLog
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,7 +26,6 @@ class SettingsDataViewModel @Inject constructor(
     private val onboardingPreferences: OnboardingPreferences,
     private val updatePreferences: UpdatePreferences,
     private val appUpdateManager: AppUpdateManager,
-    @param:ApplicationContext private val context: Context,
 ) : BaseViewModel() {
     private val _inProgress = MutableStateFlow(false)
     val inProgress = _inProgress.asStateFlow()
@@ -46,11 +43,11 @@ class SettingsDataViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UpdateChannel.STABLE)
 
     fun onAction(action: SettingsUiAction) {
+        if (action !is SettingsUiAction.Data) return
         when (action) {
             is SettingsUiAction.Backup -> backup(action)
             is SettingsUiAction.Restore -> restore(action)
             SettingsUiAction.ResetWelcome -> safeLaunch { onboardingPreferences.updateHasSeenWelcome(false) }
-            else -> Unit
         }
     }
 
@@ -59,13 +56,11 @@ class SettingsDataViewModel @Inject constructor(
             val result = appUpdateManager.checkForUpdates(isUserInitiated = true)
             if (result is AppUpdateState.UpToDate) {
                 effectChannel.send(
-                    SettingsUiEffect.Message(
-                        context.getString(R.string.update_status_latest_msg, result.version),
-                    ),
+                    SettingsUiEffect.Message(SettingsUiMessage.AlreadyUpToDate(result.version)),
                 )
             } else if (result is AppUpdateState.Error) {
                 effectChannel.send(
-                    SettingsUiEffect.Message(result.message),
+                    SettingsUiEffect.Message(SettingsUiMessage.ErrorDetail(result.message)),
                 )
             }
         }
@@ -95,36 +90,45 @@ class SettingsDataViewModel @Inject constructor(
     private fun backup(action: SettingsUiAction.Backup) {
         safeLaunch {
             _inProgress.value = true
-            runCatching { backupRestore.backup(action.uri) }
-                .onSuccess {
-                    effectChannel.send(SettingsUiEffect.Message(context.getString(R.string.settings_backup_success)))
-                }
-                .onFailure { error ->
-                    AppLog.e("SettingsDataVM", "Backup failed", error)
-                    effectChannel.send(SettingsUiEffect.Message(error.localizedMessage ?: "Unknown error"))
-                }
-            _inProgress.value = false
+            try {
+                runCatching { backupRestore.backup(action.uri) }
+                    .onSuccess {
+                        effectChannel.send(SettingsUiEffect.Message(SettingsUiMessage.BackupSucceeded))
+                    }
+                    .onFailure { error ->
+                        if (error is CancellationException) throw error
+                        AppLog.e("SettingsDataVM", "Backup failed", error)
+                        effectChannel.send(
+                            SettingsUiEffect.Message(SettingsUiMessage.ErrorDetail(error.localizedMessage)),
+                        )
+                    }
+            } finally {
+                _inProgress.value = false
+            }
         }
     }
 
     private fun restore(action: SettingsUiAction.Restore) {
         safeLaunch {
             _inProgress.value = true
-            runCatching { backupRestore.restore(action.uri) }
-                .onSuccess {
-                    _inProgress.value = false
-                    effectChannel.send(SettingsUiEffect.RestartApplication)
-                }
-                .onFailure { error ->
-                    AppLog.e("SettingsDataVM", "Restore failed", error)
-                    val message = if (error is IllegalArgumentException) {
-                        context.getString(R.string.settings_backup_invalid_file)
-                    } else {
-                        error.localizedMessage ?: "Unknown error"
+            try {
+                runCatching { backupRestore.restore(action.uri) }
+                    .onSuccess {
+                        effectChannel.send(SettingsUiEffect.RestartApplication)
                     }
-                    effectChannel.send(SettingsUiEffect.Message(message))
-                    _inProgress.value = false
-                }
+                    .onFailure { error ->
+                        if (error is CancellationException) throw error
+                        AppLog.e("SettingsDataVM", "Restore failed", error)
+                        val message = if (error is IllegalArgumentException) {
+                            SettingsUiMessage.InvalidBackupFile
+                        } else {
+                            SettingsUiMessage.ErrorDetail(error.localizedMessage)
+                        }
+                        effectChannel.send(SettingsUiEffect.Message(message))
+                    }
+            } finally {
+                _inProgress.value = false
+            }
         }
     }
 }

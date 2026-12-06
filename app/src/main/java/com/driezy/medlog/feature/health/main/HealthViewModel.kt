@@ -3,7 +3,6 @@ package com.driezy.medlog.feature.health
 import androidx.lifecycle.viewModelScope
 import com.driezy.medlog.capability.ai.AiApiKeyStore
 import com.driezy.medlog.capability.bpx1.Bpx1Measurement
-import com.driezy.medlog.capability.bpx1.application.Bpx1AutoSyncEvent
 import com.driezy.medlog.capability.bpx1.application.Bpx1ServiceStatus
 import com.driezy.medlog.capability.bpx1.application.Bpx1SyncService
 import com.driezy.medlog.capability.voice.VoiceInputController
@@ -162,7 +161,10 @@ class HealthViewModel @Inject constructor(
             HealthUiAction.Bpx1SyncOpened -> _uiState.update { it.copy(showBpx1Sync = true) }
             HealthUiAction.Bpx1SyncDismissed -> _uiState.update { it.copy(showBpx1Sync = false) }
             HealthUiAction.Bpx1SyncDone -> finishBpx1Sync()
-            HealthUiAction.Bpx1AutoSyncBannerConsumed -> _uiState.update { it.copy(autoSyncedBpx1Measurement = null) }
+            HealthUiAction.Bpx1AutoSyncBannerConsumed -> {
+                bpx1SyncService.pendingAutoSyncNotice.value?.id?.let(bpx1SyncService::consumeAutoSyncNotice)
+                _uiState.update { it.copy(autoSyncedBpx1Measurement = null) }
+            }
             HealthUiAction.Bpx1SyncRefreshed -> bpx1SyncService.refreshAvailabilityAndPermissions()
             is HealthUiAction.OcrMetricApplied -> applyOcrMetric(action.metric)
             is HealthUiAction.EditStarted -> startEdit(action.record)
@@ -188,12 +190,8 @@ class HealthViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            bpx1SyncService.events.collect { event ->
-                when (event) {
-                    is Bpx1AutoSyncEvent.MeasurementAutoImported -> {
-                        _uiState.update { it.copy(autoSyncedBpx1Measurement = event.measurement) }
-                    }
-                }
+            bpx1SyncService.pendingAutoSyncNotice.collect { notice ->
+                _uiState.update { it.copy(autoSyncedBpx1Measurement = notice?.measurement) }
             }
         }
     }

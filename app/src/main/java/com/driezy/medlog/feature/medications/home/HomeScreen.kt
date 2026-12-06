@@ -61,40 +61,38 @@ fun HomeScreen(
 
     @Suppress("LocalContextResourcesRead") // resources 在组合时捕获，用于 LaunchedEffect 中的 plurals
     val importResources = context.resources
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                is HomeUiEffect.DoseSaved -> {
-                    val message = importResources.getString(
-                        if (effect.change.after ==
-                            null
-                        ) {
-                            R.string.dose_record_removed
-                        } else {
-                            R.string.dose_record_saved
-                        },
-                    )
-                    val result = snackbarHostState.showSnackbar(
-                        message,
-                        actionLabel = importResources.getString(R.string.home_snackbar_undo),
-                    )
-                    if (result ==
-                        SnackbarResult.ActionPerformed
+    com.driezy.medlog.ui.util.CollectUiEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is HomeUiEffect.DoseSaved -> {
+                val message = importResources.getString(
+                    if (effect.change.after ==
+                        null
                     ) {
-                        viewModel.onAction(HomeUiAction.RestoreDose(effect.change))
-                    }
-                }
-                is HomeUiEffect.Failed -> snackbarHostState.showSnackbar(
-                    importResources.getString(R.string.dose_record_failed),
+                        R.string.dose_record_removed
+                    } else {
+                        R.string.dose_record_saved
+                    },
                 )
-                is HomeUiEffect.ImportSucceeded -> {
-                    val message = importResources.getQuantityString(
-                        R.plurals.qr_import_success,
-                        effect.count,
-                        effect.count,
-                    )
-                    snackbarHostState.showSnackbar(message)
+                val result = snackbarHostState.showSnackbar(
+                    message,
+                    actionLabel = importResources.getString(R.string.home_snackbar_undo),
+                )
+                if (result ==
+                    SnackbarResult.ActionPerformed
+                ) {
+                    viewModel.onAction(HomeUiAction.RestoreDose(effect.change))
                 }
+            }
+            is HomeUiEffect.Failed -> snackbarHostState.showSnackbar(
+                importResources.getString(R.string.dose_record_failed),
+            )
+            is HomeUiEffect.ImportSucceeded -> {
+                val message = importResources.getQuantityString(
+                    R.plurals.qr_import_success,
+                    effect.count,
+                    effect.count,
+                )
+                snackbarHostState.showSnackbar(message)
             }
         }
     }

@@ -138,7 +138,7 @@ fun MedLogScreenScaffold(
         floatingActionButton = {
             chromeState.fab?.let { fab ->
                 ExtendedFloatingActionButton(
-                    onClick = { onChromeAction(fab.id) },
+                    onClick = { fab.onClick?.invoke() ?: onChromeAction(fab.id) },
                     icon = { MedLogIcon(fab.icon, contentDescription = fab.label) },
                     text = { Text(fab.label) },
                     expanded = !isLandscape,
@@ -184,7 +184,7 @@ fun PriorityTopBarActions(
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             placement.visible.forEach { action ->
                 IconButton(
-                    onClick = { onAction(action.id) },
+                    onClick = { action.onClick?.invoke() ?: onAction(action.id) },
                     enabled = action.enabled,
                 ) {
                     MedLogIcon(action.icon, contentDescription = action.label)
@@ -230,7 +230,7 @@ fun PriorityTopBarActions(
                                 enabled = action.enabled,
                                 onClick = {
                                     expanded = false
-                                    onAction(action.id)
+                                    action.onClick?.invoke() ?: onAction(action.id)
                                 },
                             )
                         }
@@ -361,9 +361,10 @@ private fun ScreenEmptyStateContent(
             }
             val actionLabel = state.actionLabel
             val actionId = state.actionId
-            if (actionLabel != null && actionId != null) {
+            val actionCallback = state.onActionClick
+            if (actionLabel != null && (actionCallback != null || actionId != null)) {
                 Spacer(Modifier.size(MedLogSpacing.Small))
-                Button(onClick = { onAction(actionId) }) {
+                Button(onClick = { actionCallback?.invoke() ?: actionId?.let(onAction) }) {
                     Text(actionLabel)
                 }
             }

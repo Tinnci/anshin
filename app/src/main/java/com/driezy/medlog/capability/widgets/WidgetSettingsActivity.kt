@@ -17,16 +17,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
 import com.driezy.medlog.R
 import com.driezy.medlog.data.repository.ThemeMode
 import com.driezy.medlog.data.repository.WidgetColorSource
 import com.driezy.medlog.data.repository.WidgetDensityScale
 import com.driezy.medlog.data.repository.WidgetTextScale
 import com.driezy.medlog.data.repository.WidgetThemeMode
+import com.driezy.medlog.di.ApplicationScope
 import com.driezy.medlog.feature.settings.SettingsUiAction
 import com.driezy.medlog.feature.settings.SettingsWidgetViewModel
 import com.driezy.medlog.ui.icons.MedLogIcon
@@ -35,7 +34,9 @@ import com.driezy.medlog.ui.theme.MedLogTheme
 import com.driezy.medlog.ui.theme.ThemePalette
 import com.driezy.medlog.ui.theme.applyMedLogSystemBars
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /**
  * 小组件设置 Activity—支持两种入口：
@@ -47,9 +48,15 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class WidgetSettingsActivity : ComponentActivity() {
 
+    @Inject lateinit var widgetRefresher: WidgetRefresher
+
+    @Inject
+    @ApplicationScope
+    lateinit var applicationScope: CoroutineScope
+
     override fun onStop() {
         super.onStop()
-        lifecycleScope.launch { refreshPlacedWidgets() }
+        applicationScope.launch { widgetRefresher.refreshAll() }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -147,19 +154,6 @@ class WidgetSettingsActivity : ComponentActivity() {
                     },
                 )
             }
-        }
-    }
-
-    private suspend fun refreshPlacedWidgets() {
-        val manager = GlanceAppWidgetManager(applicationContext)
-        manager.getGlanceIds(MedLogWidget::class.java).forEach { id ->
-            MedLogWidget().update(applicationContext, id)
-        }
-        manager.getGlanceIds(NextDoseWidget::class.java).forEach { id ->
-            NextDoseWidget().update(applicationContext, id)
-        }
-        manager.getGlanceIds(StreakWidget::class.java).forEach { id ->
-            StreakWidget().update(applicationContext, id)
         }
     }
 }
