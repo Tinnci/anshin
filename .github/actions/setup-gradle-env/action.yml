@@ -1,0 +1,27 @@
+name: Setup Android Gradle Environment
+description: Sets up JDK 21 (Temurin) and Gradle with consistent caching across workflows.
+
+inputs:
+  cache-read-only:
+    description: Whether Gradle cache should be read-only
+    required: false
+    default: "false"
+  cache-cleanup:
+    description: Gradle cache cleanup policy
+    required: false
+    default: "on-success"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up JDK 21
+      uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      with:
+        java-version: "21"
+        distribution: temurin
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      with:
+        cache-cleanup: ${{ inputs.cache-cleanup }}
+        cache-read-only: ${{ inputs.cache-read-only }}

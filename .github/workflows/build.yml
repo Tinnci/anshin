@@ -6,6 +6,9 @@ on:
       - main
       - "feature/**"
       - "fix/**"
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
   pull_request:
     branches:
       - main
@@ -22,8 +25,84 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect Changed Paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      python: ${{ steps.filter.outputs.python }}
+      deps: ${{ steps.filter.outputs.deps }}
+      android_ui: ${{ steps.filter.outputs.android_ui }}
+      room_schema: ${{ steps.filter.outputs.room_schema }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Compute changed path scopes
+        id: filter
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "python=true" >> "$GITHUB_OUTPUT"
+            echo "deps=true" >> "$GITHUB_OUTPUT"
+            echo "android_ui=true" >> "$GITHUB_OUTPUT"
+            echo "room_schema=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE_SHA="${{ github.event.before }}"
+          fi
+
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "python=true" >> "$GITHUB_OUTPUT"
+            echo "deps=true" >> "$GITHUB_OUTPUT"
+            echo "android_ui=true" >> "$GITHUB_OUTPUT"
+            echo "room_schema=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          CHANGED="$(git diff --name-only "$BASE_SHA" "$GITHUB_SHA")"
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          has_match() {
+            printf '%s\n' "$CHANGED" | grep -Eq "$1"
+          }
+
+          if has_match '(^|/)(.*\.py|ruff\.toml)$|^\.github/workflows/build\.yml$'; then
+            echo "python=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "python=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if has_match '(^|/)(libs\.versions\.toml|settings\.gradle\.kts|build\.gradle\.kts|gradle-wrapper\.properties)$'; then
+            echo "deps=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deps=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if has_match '^(app/|core/database/|core/ui/|feature/|gradle/|scripts/test-medication-flow\.sh|\.github/workflows/build\.yml|\.github/actions/)'; then
+            echo "android_ui=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "android_ui=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if has_match '^(core/database/|scripts/verify-room-schema\.sh|gradle/libs\.versions\.toml)'; then
+            echo "room_schema=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "room_schema=false" >> "$GITHUB_OUTPUT"
+          fi
+
   python-lint:
     name: Python Lint (Ruff)
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -36,10 +115,11 @@ jobs:
         with:
           args: "check ."
 
-  verify:
-    name: Verify & Unit Tests
+  build:
+    name: Build & Lint
+    needs: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
 
     steps:
       - name: Checkout
@@ -47,23 +127,18 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
-        with:
-          java-version: "21"
-          distribution: temurin
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Setup Android Gradle environment
+        uses: ./.github/actions/setup-gradle-env
         with:
           cache-cleanup: on-success
           cache-read-only: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
 
-      - name: Verify generated Room schemas are committed
-        run: bash scripts/verify-room-schema.sh
+      - name: Run ktlint, Detekt, PMD CPD, unit tests, Android Lint, and Debug APK build
+        run: ./gradlew ktlintCheck detekt cpdCheck test lintDebug assembleDebug --build-cache --configuration-cache --stacktrace
 
-      - name: Run ktlint, Detekt, PMD CPD, and unit tests
-        run: ./gradlew ktlintCheck detekt cpdCheck test --build-cache --configuration-cache --stacktrace
+      - name: Verify generated Room schemas are committed
+        if: needs.changes.outputs.room_schema == 'true'
+        run: bash scripts/verify-room-schema.sh
 
       - name: Upload Detekt report
         if: failure()
@@ -74,43 +149,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Upload unit test results
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-results-${{ github.run_number }}
-          path: "**/build/test-results/"
-          if-no-files-found: warn
-          retention-days: 7
-
-  build:
-    name: Build & Lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
-        with:
-          java-version: "21"
-          distribution: temurin
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          cache-cleanup: on-success
-          cache-read-only: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
-
-      - name: Lint and build Debug APK
-        run: ./gradlew lintDebug assembleDebug --build-cache --configuration-cache --stacktrace
-
       - name: Upload Lint report
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lint-report-${{ github.run_number }}
@@ -118,7 +158,17 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Upload unit test results
+        if: failure() || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ github.run_number }}
+          path: "**/build/test-results/"
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Upload Debug APK
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: debug-apk-${{ github.run_number }}
@@ -129,6 +179,8 @@ jobs:
 
   medication-flow:
     name: Medication UI & Room migrations
+    needs: changes
+    if: needs.changes.outputs.android_ui == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -138,33 +190,33 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up JDK 21
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+
+      - name: Setup Android Gradle environment
+        uses: ./.github/actions/setup-gradle-env
         with:
-          java-version: "21"
-          distribution: temurin
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          cache-read-only: true
+          cache-read-only: "true"
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+
       - name: Add Android SDK tools to PATH
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | sort -V | tail -n 1)
           dirname "$SDKMANAGER" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+
       - name: Cache API 35 system image
         id: cache-sysimg
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.ANDROID_HOME }}/system-images/android-35/google_apis/x86_64
           key: android-sysimg-35-google_apis-x86_64-v1
-      - name: Install and boot headless API 35 emulator
+
+      - name: Start headless API 35 emulator and pre-compile test APKs in parallel
         run: |
           mkdir -p "$HOME/.android/avd"
           mkdir -p "$HOME/.config/.android"
@@ -172,10 +224,10 @@ jobs:
           if [ "${{ steps.cache-sysimg.outputs.cache-hit }}" != "true" ]; then
             sdkmanager 'system-images;android-35;google_apis;x86_64'
           fi
-          sdkmanager 'emulator' 'platform-tools'
+          if [ ! -x "$ANDROID_HOME/emulator/emulator" ] || [ ! -x "$ANDROID_HOME/platform-tools/adb" ]; then
+            sdkmanager 'emulator' 'platform-tools'
+          fi
           echo no | avdmanager --silent create avd --name medication-tests --package 'system-images;android-35;google_apis;x86_64' --force
-          echo "=== Configured AVDs ==="
-          "$ANDROID_HOME/emulator/emulator" -list-avds
           "$ANDROID_HOME/emulator/emulator" -avd medication-tests \
             -no-window \
             -no-audio \
@@ -184,6 +236,11 @@ jobs:
             -camera-back none \
             -camera-front none \
             -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+
+          # Overlap test APK compilation with emulator cold boot (~78s window).
+          ./gradlew :core:database:assembleDebugAndroidTest :app:assembleDebug :app:assembleDebugAndroidTest \
+            --build-cache --configuration-cache --stacktrace
+
           echo "Waiting for emulator device..."
           adb wait-for-device
           echo "Waiting for system boot completed..."
@@ -191,10 +248,12 @@ jobs:
           # shellcheck disable=SC2016
           timeout 360 bash -c 'until [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" == 1 ]]; do sleep 2; done'
           adb shell input keyevent 82
+
       - name: Test daily medication flow and migrations
         run: bash scripts/test-medication-flow.sh
+
       - name: Upload device test results
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: medication-flow-results-${{ github.run_number }}
@@ -203,13 +262,15 @@ jobs:
             **/build/reports/androidTests/
             ${{ runner.temp }}/emulator.log
           retention-days: 7
+
       - name: Stop emulator
         if: always()
         run: adb emu kill || true
 
   dependency-graph:
     name: Submit resolved dependencies
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: changes
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.changes.outputs.deps == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

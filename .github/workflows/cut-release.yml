@@ -24,6 +24,11 @@ on:
         required: true
         default: true
         type: boolean
+      wait_for_ci:
+        description: "Poll until an in-progress CI Build finishes (false = fail fast to save runner minutes)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -70,6 +75,10 @@ jobs:
             fi
             if [ "$status" = "missing" ] && [ "$attempt" -ge 4 ]; then
               echo "::error::No CI Build run found for $HEAD_SHA. Push to main or disable require_ci."
+              exit 1
+            fi
+            if [ "${{ inputs.wait_for_ci }}" != "true" ]; then
+              echo "::error::CI Build on $HEAD_SHA is not completed yet (status=$status, $url). Wait for CI to finish or re-run with wait_for_ci=true."
               exit 1
             fi
             echo "Waiting for CI Build on $HEAD_SHA (status=$status, attempt=$attempt/160)..."
