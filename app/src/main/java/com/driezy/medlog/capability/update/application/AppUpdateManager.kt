@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import java.io.File
+import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -18,6 +19,7 @@ class AppUpdateManager @Inject constructor(
     private val checkAppUpdateUseCase: CheckAppUpdateUseCase,
     private val updatePreferences: UpdatePreferences,
     private val apkDownloader: ApkUpdateDownloader,
+    private val clock: Clock,
 ) {
     private val _updateState = MutableStateFlow<AppUpdateState>(AppUpdateState.Idle)
     val updateState: StateFlow<AppUpdateState> = _updateState.asStateFlow()
@@ -35,14 +37,15 @@ class AppUpdateManager @Inject constructor(
         val result = checkAppUpdateUseCase(channel = channel)
         val newState = result.fold(
             onSuccess = { info: AppUpdateInfo ->
-                updatePreferences.updateLastUpdateCheckTime(System.currentTimeMillis())
+                val checkedAt = clock.millis()
+                updatePreferences.updateLastUpdateCheckTime(checkedAt)
                 if (info.isUpdateAvailable) {
                     if (isUserInitiated) {
                         _showUpdateDialog.value = true
                     }
                     AppUpdateState.UpdateAvailable(info)
                 } else {
-                    AppUpdateState.UpToDate(info.currentVersion)
+                    AppUpdateState.UpToDate(info.currentVersion, checkedAt = checkedAt)
                 }
             },
             onFailure = { error ->
@@ -57,7 +60,7 @@ class AppUpdateManager @Inject constructor(
         val prefState = updatePreferences.update.first()
         if (!prefState.autoCheckUpdates) return
         val lastCheck = prefState.lastUpdateCheckTime
-        val now = System.currentTimeMillis()
+        val now = clock.millis()
         if (now - lastCheck < 24 * 60 * 60 * 1000L) return
 
         val result = checkAppUpdateUseCase(channel = prefState.updateChannel)

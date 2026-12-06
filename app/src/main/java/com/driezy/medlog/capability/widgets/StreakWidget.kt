@@ -31,6 +31,7 @@ import androidx.glance.text.TextStyle
 import com.driezy.medlog.R
 import com.driezy.medlog.data.local.settingsDataStore
 import com.driezy.medlog.data.model.LogStatus
+import com.driezy.medlog.data.repository.reminderZone
 import com.driezy.medlog.domain.StreakCalculator
 import com.driezy.medlog.ui.MainActivity
 import com.driezy.medlog.util.AppLog
@@ -60,8 +61,8 @@ class StreakWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val ep = EntryPointAccessors.fromApplication(context.applicationContext, WidgetEntryPoint::class.java)
         val clock = ep.clock()
-        val zone = clock.zone
-        val today = LocalDate.now(clock)
+        val zone = ep.preferences().settingsFlow.first().reminderZone(clock.zone)
+        val today = LocalDate.now(clock.withZone(zone))
         val medications = ep.medicationRepository().getActiveOnce()
         // PRN（按需）药品无固定服药计划，不计入每日完成判断
         val scheduledMeds = medications.filter { !it.isPRN }

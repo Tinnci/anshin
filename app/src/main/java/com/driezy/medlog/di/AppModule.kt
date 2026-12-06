@@ -46,6 +46,7 @@ import com.driezy.medlog.data.repository.UserPreferencesRepository
 import com.driezy.medlog.data.repository.WidgetPreferences
 import com.driezy.medlog.domain.ReminderPlanner
 import com.driezy.medlog.domain.ReminderReconciler
+import com.driezy.medlog.domain.SystemDefaultClock
 import com.driezy.medlog.domain.ReminderReconciliationQueue
 import com.driezy.medlog.interaction.DrugAliasNormalizer
 import com.driezy.medlog.interaction.normalizeDrugKey
@@ -150,7 +151,7 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideClock(): Clock = Clock.systemDefaultZone()
+    fun provideClock(): Clock = SystemDefaultClock
 
     @Provides
     @Singleton

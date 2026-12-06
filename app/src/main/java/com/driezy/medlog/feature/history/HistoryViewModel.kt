@@ -155,7 +155,7 @@ class HistoryViewModel @Inject constructor(
             val scheduledDate = Instant.ofEpochMilli(log.scheduledTimeMs)
                 .atZone(zone)
                 .toLocalDate()
-            val revisionType = if (scheduledDate < LocalDate.now(clock)) {
+            val revisionType = if (scheduledDate < LocalDate.now(clock.withZone(zone))) {
                 LogRevisionType.RETROACTIVE_EDIT
             } else {
                 LogRevisionType.SAME_DAY_EDIT

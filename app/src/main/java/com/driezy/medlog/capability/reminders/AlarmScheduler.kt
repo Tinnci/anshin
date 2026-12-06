@@ -10,14 +10,11 @@ import com.driezy.medlog.data.model.Medication
 import com.driezy.medlog.data.model.toDomainSchedule
 import com.driezy.medlog.data.repository.UserPreferencesRepository
 import com.driezy.medlog.data.repository.reminderZone
-import com.driezy.medlog.di.ApplicationScope
 import com.driezy.medlog.domain.ReminderPlanner
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.time.Instant
-import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -45,27 +42,10 @@ class AlarmScheduler @Inject constructor(
     private val prefsRepository: UserPreferencesRepository,
     private val reminderPlanner: ReminderPlanner,
     private val clock: Clock,
-    @param:ApplicationScope private val scope: CoroutineScope,
 ) {
     private val alarmManager =
         context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     private val projectionRegistry = context.getSharedPreferences(ALARM_PROJECTION_PREFERENCES, Context.MODE_PRIVATE)
-
-    /** 旅行模式：家乡时区，由后台协程实时同步 */
-    @Volatile private var reminderZoneId: ZoneId = clock.zone
-
-    /** 提前预告提醒分钟数（0 = 关闭），由 DataStore 实时同步 */
-    @Volatile private var earlyReminderMinutes: Int = 0
-
-    init {
-        // 监听旅行模式 / 家乡时区变化
-        scope.launch {
-            prefsRepository.settingsFlow.collect { prefs ->
-                reminderZoneId = prefs.reminderZone(clock.zone)
-                earlyReminderMinutes = prefs.earlyReminderMinutes
-            }
-        }
-    }
 
     // ─── 调度 ──────────────────────────────────────────────────────────────
 
@@ -75,19 +55,29 @@ class AlarmScheduler @Inject constructor(
      *
      * 间隔给药（[Medication.intervalHours] > 0）：
      *   以最后实际服用时间或计划开始时间为锚点，跳过已经处理的剂量。
+     *
+     * SSOT：每次调度直接从 [prefsRepository] 同步读取当前旅行模式时区与提前提醒分钟数，
+     * 避免本地缓存与 DataStore 写入之间的异步竞态。
      */
-    fun scheduleAllReminders(medication: Medication, lastTakenMs: Long? = null, handled: Set<Instant> = emptySet()) {
+    suspend fun scheduleAllReminders(
+        medication: Medication,
+        lastTakenMs: Long? = null,
+        handled: Set<Instant> = emptySet(),
+    ) {
+        val prefs = prefsRepository.settingsFlow.first()
+        val zoneId = prefs.reminderZone(clock.zone)
+        val earlyMinutes = prefs.earlyReminderMinutes
         reminderPlanner.nextOccurrences(
             schedule = medication.toDomainSchedule(),
             endAt = medication.endDate?.let(Instant::ofEpochMilli),
-            zoneId = reminderZoneId,
+            zoneId = zoneId,
             lastTakenAt = lastTakenMs?.let(Instant::ofEpochMilli),
             startAt = Instant.ofEpochMilli(medication.startDate),
             handled = handled,
         ).forEach { occurrence ->
             val triggerMs = occurrence.scheduledAt.toEpochMilli()
             scheduleAlarmSlot(medication, occurrence.slotIndex, triggerMs)
-            scheduleEarlyReminderIfNeeded(medication, occurrence.slotIndex, triggerMs)
+            scheduleEarlyReminderIfNeeded(medication, occurrence.slotIndex, triggerMs, earlyMinutes)
         }
     }
 
@@ -119,24 +109,27 @@ class AlarmScheduler @Inject constructor(
      * 固定时钟计划以本次计划时间为下界，避免用户提前服药后又收到同一剂提醒；
      * 间隔给药则从实际服药时间（若有）重新计算间隔。
      */
-    fun scheduleNextReminderAfterDose(
+    suspend fun scheduleNextReminderAfterDose(
         medication: Medication,
         timeIndex: Int,
         scheduledTimeMs: Long,
         actualTakenTimeMs: Long? = null,
     ) {
+        val prefs = prefsRepository.settingsFlow.first()
+        val zoneId = prefs.reminderZone(clock.zone)
+        val earlyMinutes = prefs.earlyReminderMinutes
         val afterMs = actualTakenTimeMs ?: maxOf(scheduledTimeMs, clock.millis())
         val triggerMs = reminderPlanner.nextOccurrenceForSlot(
             schedule = medication.toDomainSchedule(),
             slotIndex = timeIndex,
             after = Instant.ofEpochMilli(afterMs),
             endAt = medication.endDate?.let(Instant::ofEpochMilli),
-            zoneId = reminderZoneId,
+            zoneId = zoneId,
             startAt = Instant.ofEpochMilli(medication.startDate),
             lastTakenAt = actualTakenTimeMs?.let(Instant::ofEpochMilli),
         )?.scheduledAt?.toEpochMilli() ?: return
         scheduleAlarmSlot(medication, timeIndex, triggerMs)
-        scheduleEarlyReminderIfNeeded(medication, timeIndex, triggerMs)
+        scheduleEarlyReminderIfNeeded(medication, timeIndex, triggerMs, earlyMinutes)
     }
 
     // ─── 取消 ──────────────────────────────────────────────────────────────
@@ -289,10 +282,14 @@ class AlarmScheduler @Inject constructor(
      * 若用户开启了「提前 N 分钟预告」，则为指定时间槽调度一个提前预告闹钟。
      * 如果 [mainTriggerMs] 减去偏移后已过去或不足 1 分钟，则跳过。
      */
-    private fun scheduleEarlyReminderIfNeeded(medication: Medication, timeIndex: Int, mainTriggerMs: Long) {
-        val mins = earlyReminderMinutes
-        if (mins <= 0) return
-        val earlyTriggerMs = mainTriggerMs - mins * 60_000L
+    private fun scheduleEarlyReminderIfNeeded(
+        medication: Medication,
+        timeIndex: Int,
+        mainTriggerMs: Long,
+        earlyMinutes: Int,
+    ) {
+        if (earlyMinutes <= 0) return
+        val earlyTriggerMs = mainTriggerMs - earlyMinutes * 60_000L
         if (earlyTriggerMs <= clock.millis() + 60_000L) return // 时机已过
         val requestCode = (medication.id * 100 + timeIndex).toInt() + EARLY_REMINDER_CODE_OFFSET
         val intent = PendingIntent.getBroadcast(
@@ -303,7 +300,7 @@ class AlarmScheduler @Inject constructor(
                 putExtra(EXTRA_MED_NAME, medication.name)
                 putExtra(EXTRA_TIME_INDEX, timeIndex)
                 putExtra(EXTRA_IS_EARLY, true)
-                putExtra("early_minutes", mins)
+                putExtra("early_minutes", earlyMinutes)
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
