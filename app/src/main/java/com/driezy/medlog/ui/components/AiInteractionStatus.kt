@@ -8,6 +8,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +35,7 @@ import com.driezy.medlog.feature.health.application.AiExecutionStatus
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
+import com.driezy.medlog.ui.theme.energyGradient
 
 enum class AiInteractionVisualState {
     RUNNING,
@@ -124,11 +127,15 @@ fun AiInteractionStatusPill(status: AiExecutionStatus, isRunning: Boolean, modif
     }
     val labelMotion = motionScheme.fastEffectsSpec<Float>()
 
+    val isDark = isSystemInDarkTheme()
+    val energyBorder = aiStatusEnergyBorder(presentation.visualState, isDark)
+
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,
         color = containerColor,
         contentColor = contentColor,
+        border = energyBorder,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -168,3 +175,11 @@ fun AiInteractionStatusPill(status: AiExecutionStatus, isRunning: Boolean, modif
         }
     }
 }
+
+@Composable
+private fun aiStatusEnergyBorder(visualState: AiInteractionVisualState, isDark: Boolean): BorderStroke? =
+    if (visualState == AiInteractionVisualState.RUNNING) {
+        BorderStroke(1.5.dp, MaterialTheme.colorScheme.energyGradient(isDark = isDark).horizontalBrush())
+    } else {
+        null
+    }

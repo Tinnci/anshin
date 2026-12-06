@@ -67,4 +67,40 @@ class ThemePaletteTest {
         assertTrue(ThemePalette.ANSHIN.allowsDynamicColor)
         assertTrue(ThemePalette.MEADOW.allowsDynamicColor.not())
     }
+
+    @Test
+    fun `energy gradient shifts hue across stops for every palette in light and dark modes`() {
+        ThemePalette.entries.forEach { palette ->
+            listOf(false, true).forEach { isDark ->
+                val gradient = palette.colorScheme(darkTheme = isDark).energyGradient(isDark = isDark)
+                assertEquals(3, gradient.stops.size)
+                assertNotEquals(
+                    "${palette.name} (dark=$isDark) core and bridge stops should rotate hue.",
+                    gradient.coreStop.toArgb(),
+                    gradient.bridgeStop.toArgb(),
+                )
+                assertNotEquals(
+                    "${palette.name} (dark=$isDark) bridge and highlight stops should rotate hue.",
+                    gradient.bridgeStop.toArgb(),
+                    gradient.highlightStop.toArgb(),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `light onPrimaryContainer roles use M3E Tone 30 chromatic foregrounds`() {
+        ThemePalette.entries.forEach { palette ->
+            val onContainer = palette.lightColorScheme.onPrimaryContainer
+            val hsl = rgbToHsl(onContainer.red, onContainer.green, onContainer.blue)
+            assertTrue(
+                "${palette.name} onPrimaryContainer should sit above near-black Tone 10 (lightness=${hsl[2]}).",
+                hsl[2] >= 0.14f,
+            )
+            assertTrue(
+                "${palette.name} onPrimaryContainer should retain chromatic saturation (sat=${hsl[1]}).",
+                hsl[1] >= 0.30f,
+            )
+        }
+    }
 }

@@ -27,6 +27,11 @@ class MedLogTypographyTest {
             MedLogEmphasizedTypography.titleMedium,
             MedLogEmphasizedTypography.labelLarge,
             MedLogEmphasizedTypography.bodyLarge,
+        ).forEach { style ->
+            assertSame(MedLogEmphasizedFontFamily, style.fontFamily)
+        }
+
+        listOf(
             MedLogEditorialTypography.progressNumeral,
             MedLogEditorialTypography.progressTotal,
             MedLogEditorialTypography.celebrationWord,

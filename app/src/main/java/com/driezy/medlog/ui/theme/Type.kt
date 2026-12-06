@@ -6,21 +6,64 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.driezy.medlog.R
 import com.driezy.medlog.data.repository.FontMode
 
-val MedLogFontFamily = FontFamily(
-    Font(R.font.google_sans_flex_regular, FontWeight.Normal),
-    Font(R.font.google_sans_flex_medium, FontWeight.Medium),
-    Font(R.font.google_sans_flex_semibold, FontWeight.SemiBold),
-    Font(R.font.google_sans_flex_bold, FontWeight.Bold),
+/**
+ * Creates a single-style [FontFamily] backed by the open-source Google Sans Flex
+ * variable font with explicit axis coordinates (`wght`, `ROND`, `opsz`, `wdth`, `slnt`).
+ */
+fun googleSansFlexVariableFamily(
+    weight: FontWeight = FontWeight.Normal,
+    roundness: Float = 0f,
+    opticalSize: Float = 14f,
+    width: Float = 100f,
+    slant: Float = 0f,
+): FontFamily = FontFamily(
+    Font(
+        resId = R.font.google_sans_flex_variable,
+        weight = weight,
+        variationSettings = FontVariation.Settings(
+            FontVariation.weight(weight.weight),
+            FontVariation.Setting("ROND", roundness.coerceIn(0f, 100f)),
+            FontVariation.Setting("opsz", opticalSize.coerceIn(6f, 144f)),
+            FontVariation.Setting("wdth", width.coerceIn(25f, 151f)),
+            FontVariation.Setting("slnt", slant.coerceIn(-10f, 0f)),
+        ),
+    ),
 )
 
-private fun FontMode.resolvedFontFamily(): FontFamily? = when (this) {
+private fun variableSlice(weight: FontWeight, roundness: Float, opticalSize: Float): Font = Font(
+    resId = R.font.google_sans_flex_variable,
+    weight = weight,
+    variationSettings = FontVariation.Settings(
+        FontVariation.weight(weight.weight),
+        FontVariation.Setting("ROND", roundness),
+        FontVariation.Setting("opsz", opticalSize),
+    ),
+)
+
+val MedLogFontFamily = FontFamily(
+    variableSlice(FontWeight.Normal, roundness = 0f, opticalSize = 14f),
+    variableSlice(FontWeight.Medium, roundness = 0f, opticalSize = 14f),
+    variableSlice(FontWeight.SemiBold, roundness = 0f, opticalSize = 18f),
+    variableSlice(FontWeight.Bold, roundness = 0f, opticalSize = 20f),
+)
+
+/** Expressive M3E font family with softened rounded terminals (`ROND=50`) and display `opsz`. */
+val MedLogEmphasizedFontFamily = FontFamily(
+    variableSlice(FontWeight.Normal, roundness = 50f, opticalSize = 20f),
+    variableSlice(FontWeight.Medium, roundness = 50f, opticalSize = 24f),
+    variableSlice(FontWeight.SemiBold, roundness = 50f, opticalSize = 24f),
+    variableSlice(FontWeight.Bold, roundness = 50f, opticalSize = 28f),
+)
+
+private fun FontMode.resolvedFontFamily(emphasized: Boolean = false): FontFamily? = when (this) {
     FontMode.SYSTEM -> null
-    FontMode.ANSHIN -> MedLogFontFamily
+    FontMode.ANSHIN -> if (emphasized) MedLogEmphasizedFontFamily else MedLogFontFamily
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -171,7 +214,7 @@ data class EmphasizedTypography(
 )
 
 fun medLogEmphasizedTypography(fontMode: FontMode): EmphasizedTypography {
-    val fontFamily = fontMode.resolvedFontFamily()
+    val fontFamily = fontMode.resolvedFontFamily(emphasized = true)
     return EmphasizedTypography(
         // ── Display (Emphasized) ─────────────────────────────────────────────────
         displayLarge = TextStyle(
