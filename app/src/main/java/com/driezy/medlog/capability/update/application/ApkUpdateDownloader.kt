@@ -5,11 +5,10 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import com.driezy.medlog.BuildConfig
 import com.driezy.medlog.capability.update.model.AppUpdateInfo
+import com.driezy.medlog.capability.update.remote.GitHubMirrorFailoverClient
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -19,7 +18,7 @@ import javax.inject.Singleton
 @Singleton
 class ApkUpdateDownloader @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val okHttpClient: OkHttpClient,
+    private val mirrorFailoverClient: GitHubMirrorFailoverClient,
 ) {
     suspend fun downloadAndVerify(
         updateInfo: AppUpdateInfo,
@@ -35,17 +34,12 @@ class ApkUpdateDownloader @Inject constructor(
             val finalFile = File(updatesDir, fileName)
 
             val userAgent = "Anshin-Android/${BuildConfig.VERSION_NAME}"
-            val digest = MessageDigest.getInstance("SHA-256")
             try {
-                val request = Request.Builder()
-                    .url(downloadUrl)
-                    .header("User-Agent", userAgent)
-                    .get()
-                    .build()
-                okHttpClient.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) {
-                        throw IOException("APK download failed with HTTP ${response.code}")
-                    }
+                val actualSha256 = mirrorFailoverClient.executeWithFailover(
+                    targetUrl = downloadUrl,
+                    userAgent = userAgent,
+                ) { response, _ ->
+                    val digest = MessageDigest.getInstance("SHA-256")
                     val body = response.body
                     val totalBytes = body.contentLength().takeIf { it > 0L } ?: updateInfo.fileSize
                     body.byteStream().use { input ->
@@ -66,10 +60,10 @@ class ApkUpdateDownloader @Inject constructor(
                             }
                         }
                     }
+                    digest.digest().joinToString("") { byte -> "%02x".format(byte.toInt() and 0xFF) }
                 }
 
                 onVerifying()
-                val actualSha256 = digest.digest().joinToString("") { byte -> "%02x".format(byte.toInt() and 0xFF) }
                 val sumsUrl = updateInfo.sha256SumsUrl
                 if (!sumsUrl.isNullOrBlank()) {
                     val expected = fetchExpectedSha256(sumsUrl, fileName, userAgent)
@@ -103,19 +97,14 @@ class ApkUpdateDownloader @Inject constructor(
         }
     }
 
-    private fun fetchExpectedSha256(sumsUrl: String, fileName: String, userAgent: String): String? {
-        val request = Request.Builder()
-            .url(sumsUrl)
-            .header("User-Agent", userAgent)
-            .get()
-            .build()
-        return runCatching {
-            okHttpClient.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@use null
-                parseExpectedSha256(response.body.string(), fileName)
-            }
-        }.getOrNull()
-    }
+    private fun fetchExpectedSha256(sumsUrl: String, fileName: String, userAgent: String): String? = runCatching {
+        mirrorFailoverClient.executeWithFailover(
+            targetUrl = sumsUrl,
+            userAgent = userAgent,
+        ) { response, _ ->
+            parseExpectedSha256(response.body.string(), fileName)
+        }
+    }.getOrNull()
 
     private fun sanitizeFileName(raw: String): String =
         raw.substringAfterLast('/').substringAfterLast('\\').ifBlank { "Anshin-update.apk" }

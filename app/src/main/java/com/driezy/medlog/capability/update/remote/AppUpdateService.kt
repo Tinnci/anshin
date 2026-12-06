@@ -7,7 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -18,22 +17,20 @@ interface AppUpdateService {
 }
 
 @Singleton
-class GitHubReleaseClient @Inject constructor(private val okHttpClient: OkHttpClient) : AppUpdateService {
-
-    private var defaultMirrors: List<String> = AkamsMirrorDiscovery.DEFAULT_MIRRORS
-    private var akamsBaseUrl: String = AkamsMirrorDiscovery.AKAMS_BASE_URL
-
-    @Volatile
-    private var cachedAkamsMirrors: List<String>? = null
+class GitHubReleaseClient @Inject constructor(private val mirrorFailoverClient: GitHubMirrorFailoverClient) :
+    AppUpdateService {
 
     internal constructor(
         okHttpClient: OkHttpClient,
         defaultMirrors: List<String> = AkamsMirrorDiscovery.DEFAULT_MIRRORS,
         akamsBaseUrl: String = AkamsMirrorDiscovery.AKAMS_BASE_URL,
-    ) : this(okHttpClient) {
-        this.defaultMirrors = defaultMirrors
-        this.akamsBaseUrl = akamsBaseUrl
-    }
+    ) : this(
+        GitHubMirrorFailoverClient(
+            okHttpClient = okHttpClient,
+            defaultMirrors = defaultMirrors,
+            akamsBaseUrl = akamsBaseUrl,
+        ),
+    )
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -49,69 +46,30 @@ class GitHubReleaseClient @Inject constructor(private val okHttpClient: OkHttpCl
                 UpdateChannel.STABLE -> LATEST_RELEASE_URL
                 UpdateChannel.DEV -> ALL_RELEASES_URL
             }
-            var lastError: Throwable? = null
-
-            runCatching { executeChannelRequest(targetUrl, userAgent, channel) }
-                .onSuccess { return@withContext Result.success(it) }
-                .onFailure { lastError = it }
-
-            val triedMirrors = LinkedHashSet<String>()
-            for (mirror in defaultMirrors) {
-                triedMirrors.add(mirror)
-                runCatching {
-                    val proxied = AkamsMirrorDiscovery.proxiedUrl(mirror, targetUrl)
-                    val release = executeChannelRequest(proxied, userAgent, channel)
-                    AkamsMirrorDiscovery.rewriteReleaseForMirror(release, mirror)
-                }.onSuccess { return@withContext Result.success(it) }
-                    .onFailure { lastError = it }
-            }
-
-            val discovered = cachedAkamsMirrors ?: AkamsMirrorDiscovery.discoverMirrors(
-                okHttpClient = okHttpClient,
-                userAgent = userAgent,
-                akamsBaseUrl = akamsBaseUrl,
-            ).also { cachedAkamsMirrors = it }
-
-            for (mirror in discovered) {
-                if (!triedMirrors.add(mirror)) continue
-                runCatching {
-                    val proxied = AkamsMirrorDiscovery.proxiedUrl(mirror, targetUrl)
-                    val release = executeChannelRequest(proxied, userAgent, channel)
-                    AkamsMirrorDiscovery.rewriteReleaseForMirror(release, mirror)
-                }.onSuccess { return@withContext Result.success(it) }
-                    .onFailure { lastError = it }
-            }
-
-            Result.failure(lastError ?: IOException("Failed to fetch latest release"))
-        }
-
-    private fun executeChannelRequest(url: String, userAgent: String, channel: UpdateChannel): GitHubReleaseDto {
-        val body = executeGetBody(url, userAgent)
-        return when (channel) {
-            UpdateChannel.STABLE -> json.decodeFromString<GitHubReleaseDto>(body)
-            UpdateChannel.DEV -> {
-                val releases = json.decodeFromString<List<GitHubReleaseDto>>(body)
-                selectLatestReleaseForChannel(releases, channel)
-                    ?: throw IOException("No eligible release found for channel $channel")
+            runCatching {
+                mirrorFailoverClient.executeWithFailover(
+                    targetUrl = targetUrl,
+                    userAgent = userAgent,
+                    extraHeaders = mapOf("Accept" to "application/vnd.github.v3+json"),
+                ) { response, usedMirror ->
+                    val body = response.body.string()
+                    if (body.isBlank()) throw IOException("Empty response body from GitHub API")
+                    val release = decodeReleaseForChannel(body, channel)
+                    if (usedMirror != null) {
+                        AkamsMirrorDiscovery.rewriteReleaseForMirror(release, usedMirror)
+                    } else {
+                        release
+                    }
+                }
             }
         }
-    }
 
-    private fun executeGetBody(url: String, userAgent: String): String {
-        val request = Request.Builder()
-            .url(url)
-            .header("User-Agent", userAgent)
-            .header("Accept", "application/vnd.github.v3+json")
-            .get()
-            .build()
-
-        okHttpClient.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-                throw IOException("GitHub API error HTTP ${response.code}: ${response.message}")
-            }
-            val body = response.body.string()
-            if (body.isBlank()) throw IOException("Empty response body from GitHub API")
-            return body
+    private fun decodeReleaseForChannel(body: String, channel: UpdateChannel): GitHubReleaseDto = when (channel) {
+        UpdateChannel.STABLE -> json.decodeFromString<GitHubReleaseDto>(body)
+        UpdateChannel.DEV -> {
+            val releases = json.decodeFromString<List<GitHubReleaseDto>>(body)
+            selectLatestReleaseForChannel(releases, channel)
+                ?: throw IOException("No eligible release found for channel $channel")
         }
     }
 
