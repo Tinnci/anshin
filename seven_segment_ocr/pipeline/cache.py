@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .schema import PipelineConfig, TaskConfig, pipeline_config_to_dict
+from .schema import PipelineConfig, TaskConfig
 
 CACHE_VERSION = 1
 

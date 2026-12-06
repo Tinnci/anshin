@@ -7,14 +7,21 @@ import subprocess
 import sys
 import time
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from .cache import artifact_paths, cache_entry_is_valid, compute_task_hash, load_task_cache, save_task_cache
 from .datasets import inspect_dataset, prepare_detection_dataset, prepare_recognition_dataset
 from .events import EventWriter
-from .graph import blocked_by_failure, dependency_closure, descendant_closure, ordered_task_ids, ready_task_ids, tasks_by_id
+from .graph import (
+    blocked_by_failure,
+    dependency_closure,
+    descendant_closure,
+    ordered_task_ids,
+    ready_task_ids,
+    tasks_by_id,
+)
 from .schema import DatasetConfig, PipelineConfig, TaskConfig, pipeline_config_to_dict, write_pipeline_json
 
 
@@ -164,7 +171,7 @@ def run_pipeline(
                         "status": "completed",
                         "input_hash": task_report[task_id].get("input_hash"),
                         "artifacts": task_artifacts,
-                        "completed_at": datetime.now(timezone.utc).isoformat(),
+                        "completed_at": datetime.now(UTC).isoformat(),
                     }
                     save_task_cache(run_dir, cache)
                     event_writer.task_finished(task.id, task.type, {"status": "ok", "artifacts": task_artifacts})
@@ -175,7 +182,7 @@ def run_pipeline(
                         "status": "failed",
                         "input_hash": task_report[task_id].get("input_hash"),
                         "artifacts": [],
-                        "completed_at": datetime.now(timezone.utc).isoformat(),
+                        "completed_at": datetime.now(UTC).isoformat(),
                     }
                     save_task_cache(run_dir, cache)
                     event_writer.task_failed(task.id, task.type, exc)
@@ -408,7 +415,7 @@ def _run_subprocess_task(
 
 
 def _run_inference_task(task: TaskConfig, *, project_dir: Path, run_dir: Path) -> list[dict[str, str]]:
-    from ocr_model_eval import evaluate_onnx_model, LabeledSample
+    from ocr_model_eval import LabeledSample, evaluate_onnx_model
 
     params = task.params
     image_path = _resolve(Path(str(params["image"])), project_dir)

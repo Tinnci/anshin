@@ -9,15 +9,15 @@ YOLOv11-nano 数码管检测器 - Kaggle GPU 训练脚本
 3. 导出 ONNX 模型
 """
 
-import os
-import sys
-import random
 import math
+import os
+import random
 import shutil
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
+import torch
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 # ── 安装 ultralytics ──
 os.system("pip install -q ultralytics")
@@ -36,7 +36,6 @@ print("=" * 60)
 print("YOLOv11-nano 数码管检测器训练")
 print("=" * 60)
 
-import torch
 device_name = "N/A"
 if torch.cuda.is_available():
     device_name = torch.cuda.get_device_name(0)
@@ -125,9 +124,7 @@ def render_number(text, digit_width=40, digit_height=70, thickness=6,
     for ch in chars:
         if ch == ".":
             total_w += thickness * 2 + spacing
-        elif ch == "/":
-            total_w += digit_width // 2 + spacing
-        elif ch == " ":
+        elif ch == "/" or ch == " ":
             total_w += digit_width // 2 + spacing
         elif ch == "-":
             total_w += digit_width + spacing
@@ -169,7 +166,7 @@ def render_number(text, digit_width=40, digit_height=70, thickness=6,
             d = int(ch)
             segs = DIGIT_SEGMENTS[d]
             seg_names = ["a", "b", "c", "d", "e", "f", "g"]
-            for seg_name, on in zip(seg_names, segs):
+            for seg_name, on in zip(seg_names, segs, strict=False):
                 color = fg if on else (dim if show_dim else bg_color)
                 _draw_segment(draw, seg_name, cx, padding, digit_width, digit_height, thickness, color, gap)
             cx += digit_width + spacing
@@ -238,7 +235,7 @@ def augment_lcd(img, difficulty="normal"):
     # 反光 (hard)
     if difficulty == "hard" and random.random() < 0.3:
         arr = np.array(img, dtype=np.float32)
-        w, h = img.size
+        _w, h = img.size
         cy = random.randint(0, h - 1)
         spread = random.randint(h // 4, h // 2)
         for y in range(h):
@@ -481,7 +478,7 @@ def train_and_export():
 
     # 训练
     print(f"\n🏋️ 开始训练 (epochs={EPOCHS}, batch={BATCH_SIZE})...")
-    results = model.train(
+    model.train(
         data=str(DATA_DIR / "data.yaml"),
         epochs=EPOCHS,
         batch=BATCH_SIZE,

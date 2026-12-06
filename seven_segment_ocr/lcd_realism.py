@@ -5,8 +5,6 @@ import os
 import random
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
-
 from lcd_rendering import (
     _perlin_noise_2d,
     add_background_clutter,
@@ -28,6 +26,7 @@ from lcd_rendering import (
     perspective_transform,
     random_rotate,
 )
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 # ── 医疗标签干扰文字 ──────────────────────────────────
 
@@ -71,7 +70,6 @@ MEDICAL_LABELS = {
 
 def _try_load_font(size: int):
     """尝试加载支持 CJK 的字体，失败则返回默认字体。"""
-    from PIL import ImageFont
 
     candidates = [
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",

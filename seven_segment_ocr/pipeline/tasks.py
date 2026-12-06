@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from .schema import SUPPORTED_TASK_TYPES
 
-
 DATASET_TASKS = {
     "dataset.inspect",
     "dataset.prepare_recognition",

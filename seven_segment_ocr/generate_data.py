@@ -27,10 +27,9 @@ import random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
-
-from lcd_rendering import LCD_THEMES, embed_with_margin, pick_lcd_theme, render_number
 from lcd_realism import add_medical_label, augment_image
+from lcd_rendering import LCD_THEMES, embed_with_margin, pick_lcd_theme, render_number
+from PIL import Image
 
 
 def generate_single_digit_dataset(
@@ -257,7 +256,7 @@ def preview(output_dir: Path) -> None:
 
     print("生成预览图片...")
     for j, theme in enumerate(LCD_THEMES):
-        for i, text in enumerate(samples):
+        for _i, text in enumerate(samples):
             img = render_number(
                 text,
                 digit_width=40,
@@ -272,7 +271,7 @@ def preview(output_dir: Path) -> None:
             img.save(preview_dir / f"theme{j}_{text.replace('/', '_').replace(' ', '_')}.png")
 
     # 增强变化样本: 三种难度各一张
-    for i, text in enumerate(samples):
+    for _i, text in enumerate(samples):
         for difficulty in ["easy", "normal", "hard"]:
             img = render_number(
                 text,

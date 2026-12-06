@@ -24,11 +24,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 import onnxruntime as ort
-from PIL import Image
 
 # 导入我们的数据生成器，用于生成测试集
 from generate_data import LCD_THEMES, augment_image, render_number
-
+from PIL import Image
 
 # ── 我们的 CRNN 推理 ──────────────────────────────────────
 
@@ -140,10 +139,7 @@ class OpenCVPipeline:
 
         try:
             # 检测
-            if self.det_type == "east":
-                detections, confidences = self.detector.detect(cv_img)
-            else:
-                detections, confidences = self.detector.detect(cv_img)
+            detections, _confidences = self.detector.detect(cv_img)
 
             if detections is not None and len(detections) > 0:
                 for det in detections:
@@ -171,7 +167,7 @@ class OpenCVPipeline:
                             else:
                                 texts.append("")
 
-        except Exception as e:
+        except Exception:
             pass  # 检测失败，返回空
 
         return boxes, texts
@@ -179,7 +175,7 @@ class OpenCVPipeline:
     def detect_only(self, cv_img: np.ndarray) -> list:
         """仅检测文本区域。"""
         try:
-            detections, confidences = self.detector.detect(cv_img)
+            detections, _confidences = self.detector.detect(cv_img)
             if detections is not None:
                 return list(detections)
         except Exception:
@@ -226,7 +222,7 @@ def generate_test_set(
     ]
 
     test_set = []
-    for i in range(num_samples):
+    for _i in range(num_samples):
         r = random.random()
         cumul = 0.0
         gen_func = random_generic
@@ -364,7 +360,7 @@ def run_benchmark(args):
                 # OpenCV pipeline: 检测 + 识别
                 cv_img = pil_to_cv(img)
                 # 放大到至少 320 像素宽（EAST 需要较大图片）
-                min_dim = 320 if pipeline.det_type == "east" else 320
+                min_dim = 320
                 if cv_img.shape[1] < min_dim or cv_img.shape[0] < min_dim:
                     scale = max(min_dim / cv_img.shape[1], min_dim / cv_img.shape[0])
                     new_w = int(cv_img.shape[1] * scale)

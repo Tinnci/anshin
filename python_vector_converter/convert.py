@@ -1,8 +1,8 @@
-import cv2
-import numpy as np
 import xml.etree.ElementTree as ET
 from xml.dom import minidom
 
+import cv2
+import numpy as np
 
 # ─── Smooth curve helpers ───────────────────────────────────────────────────
 

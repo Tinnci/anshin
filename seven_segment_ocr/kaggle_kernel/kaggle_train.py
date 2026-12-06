@@ -38,8 +38,18 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.utils.data import DataLoader, Dataset
+from lcd_synthesis import (
+    add_medical_label,
+    augment_geometric,
+    augment_image,
+    augment_photometric,
+    embed_with_margin,
+    pick_lcd_theme,
+    render_multiline_bp,
+    render_number,
+)
 from PIL import Image
+from torch.utils.data import DataLoader, Dataset
 
 # ─────────────────────────────────────────────────────────
 # TPU/GPU 设备检测 + 诊断工具
@@ -67,8 +77,8 @@ class WatchdogTimer:
         msg = (f"\n⚠️  WATCHDOG TIMEOUT: '{self.label}' 超时 "
                f"({elapsed:.0f}s > {self.timeout_sec}s 限制)")
         _flush_print(msg)
-        _flush_print(f"    这通常意味着 TPU/XLA 编译卡死或设备通信失败。")
-        _flush_print(f"    当前线程堆栈:")
+        _flush_print("    这通常意味着 TPU/XLA 编译卡死或设备通信失败。")
+        _flush_print("    当前线程堆栈:")
         # 打印所有线程堆栈用于诊断
         for tid, frame in sys._current_frames().items():
             if tid == threading.main_thread().ident:
@@ -76,7 +86,7 @@ class WatchdogTimer:
                 for line in traceback.format_stack(frame):
                     _flush_print(f"    {line.rstrip()}")
         if self.exit_on_timeout:
-            _flush_print(f"\n❌ exit_on_timeout=True, 强制退出进程 (exit code 1)")
+            _flush_print("\n❌ exit_on_timeout=True, 强制退出进程 (exit code 1)")
             os._exit(1)  # os._exit 以绕过 Python 清理（可能也卡住）
 
     def __enter__(self):
@@ -119,17 +129,6 @@ except ImportError:
 # 数据生成（完整的七段管渲染 + 增强管道）
 # ─────────────────────────────────────────────────────────
 
-from lcd_synthesis import (
-    add_medical_label,
-    augment_geometric,
-    augment_image,
-    augment_photometric,
-    embed_with_margin,
-    pick_lcd_theme,
-    render_multiline_bp,
-    render_number,
-)
-
 # ─────────────────────────────────────────────────────────
 # 数据集生成 (在内存中)
 # ─────────────────────────────────────────────────────────
@@ -147,9 +146,8 @@ def decode_prediction(indices):
     result = []
     prev = BLANK
     for idx in indices:
-        if idx != BLANK and idx != prev:
-            if idx in IDX_TO_CHAR:
-                result.append(IDX_TO_CHAR[idx])
+        if idx != BLANK and idx != prev and idx in IDX_TO_CHAR:
+            result.append(IDX_TO_CHAR[idx])
         prev = idx
     return "".join(result)
 
@@ -207,7 +205,7 @@ class OnTheFlySeqDataset(Dataset):
         random.seed(seed)
         np.random.seed(seed)
         self._cache = []
-        for i in range(self.virtual_size):
+        for _i in range(self.virtual_size):
             self._cache.append(self._generate_one(difficulty="normal"))
         random.setstate(old_rng)
         np.random.set_state(old_np_rng)
@@ -424,7 +422,7 @@ class LightSVTR(nn.Module):
 # ─────────────────────────────────────────────────────────
 
 def ctc_collate(batch):
-    images, labels, label_lengths, img_widths = zip(*batch)
+    images, labels, label_lengths, _img_widths = zip(*batch, strict=False)
     return torch.stack(images, 0), torch.cat(labels, 0), torch.tensor(label_lengths, dtype=torch.long), None
 
 # %%
@@ -456,22 +454,19 @@ train_loader = DataLoader(
 )
 val_loader = DataLoader(val_dataset, batch_size=BATCH_SIZE, shuffle=False, collate_fn=ctc_collate, num_workers=0, pin_memory=_pin)
 
-if MODEL_TYPE == "svtr":
-    model = LightSVTR().to(device)
-else:
-    model = LightCRNN().to(device)
+model = LightSVTR().to(device) if MODEL_TYPE == "svtr" else LightCRNN().to(device)
 optimizer = torch.optim.Adam(model.parameters(), lr=LR, weight_decay=1e-4)
 scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=EPOCHS, eta_min=1e-6)
 ctc_loss = nn.CTCLoss(blank=BLANK, zero_infinity=True)
 
 param_count = sum(p.numel() for p in model.parameters())
 print(f"模型: {model_label} ({param_count:,} 参数, {param_count * 4 / 1024:.0f} KB FP32)")
-print(f"输入尺寸: H=128, W=256 (v10 multi-line)")
-print(f"字符集: {repr(CHARS)} ({NUM_CLASSES} 类含 blank)")
+print("输入尺寸: H=128, W=256 (v10 multi-line)")
+print(f"字符集: {CHARS!r} ({NUM_CLASSES} 类含 blank)")
 print(f"训练集: {len(train_dataset)}/epoch (池 {OnTheFlySeqDataset.POOL_SIZE} 基础图+几何增强 × 在线光度增强), 验证集: {len(val_dataset)}")
 print(f"Epochs: {EPOCHS}, Batch: {BATCH_SIZE}, LR: {LR}")
-print(f"策略: 25% 多行BP + 75% 单行 | 池中 渲染+几何增强(重), __getitem__ 仅光度增强(轻)")
-print(f"课程学习: epoch 0-15% easy为主 → 15-40% normal为主 → 40%+ hard为主")
+print("策略: 25% 多行BP + 75% 单行 | 池中 渲染+几何增强(重), __getitem__ 仅光度增强(轻)")
+print("课程学习: epoch 0-15% easy为主 → 15-40% normal为主 → 40%+ hard为主")
 print()
 
 best_val_loss = float("inf")
@@ -647,7 +642,7 @@ for epoch in range(EPOCHS):
         print(f"  {'─' * 50}")
 
         # 样本预测
-        print(f"  🔍 样本预测 (最多8个):")
+        print("  🔍 样本预测 (最多8个):")
         for gt, raw, post in sample_preds:
             status = "✓" if post == gt else "✗"
             if raw != post:
@@ -657,7 +652,7 @@ for epoch in range(EPOCHS):
 
         # 错误样本
         if error_examples:
-            print(f"  ❌ 错误样本 (最多15个):")
+            print("  ❌ 错误样本 (最多15个):")
             for gt, raw, post in error_examples[:10]:
                 if raw != post:
                     print(f"    GT='{gt}' → Raw='{raw}' → Post='{post}'")
@@ -681,7 +676,7 @@ for epoch in range(EPOCHS):
         print(f"  {'─' * 50}\n")
 
 print(f"\n{'=' * 60}")
-print(f"✅ 训练完成!")
+print("✅ 训练完成!")
 print(f"  最佳验证 Loss: {best_val_loss:.4f}")
 print(f"  最佳准确率 (含后处理): {best_acc:.1%}")
 print(f"{'=' * 60}")
@@ -719,6 +714,6 @@ except ImportError:
 
 print(f"\n🎉 完成! 模型在: {onnx_path}")
 if MODEL_TYPE == "svtr":
-    print(f"   下载此文件并复制到 app/src/main/assets/svtr_seven_seg.onnx")
+    print("   下载此文件并复制到 app/src/main/assets/svtr_seven_seg.onnx")
 else:
-    print(f"   下载此文件并复制到 app/src/main/assets/crnn_seven_seg.onnx")
+    print("   下载此文件并复制到 app/src/main/assets/crnn_seven_seg.onnx")

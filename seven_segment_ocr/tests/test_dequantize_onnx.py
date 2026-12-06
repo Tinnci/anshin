@@ -5,9 +5,8 @@ from pathlib import Path
 import numpy as np
 import onnx
 import onnxruntime as ort
-from onnx import TensorProto, helper, numpy_helper
-
 from dequantize_onnx import convert_integer_ops_to_float
+from onnx import TensorProto, helper, numpy_helper
 
 
 def _make_dynamic_conv_integer_model(path: Path) -> None:

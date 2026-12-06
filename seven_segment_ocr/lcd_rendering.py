@@ -328,8 +328,8 @@ def add_motion_blur(img: Image.Image, kernel_size: int | None = None) -> Image.I
     kernel = np.zeros((kernel_size, kernel_size), dtype=np.float32)
     cx, cy = kernel_size // 2, kernel_size // 2
     for i in range(kernel_size):
-        x = int(round(cx + (i - cx) * math.cos(angle)))
-        y = int(round(cy + (i - cy) * math.sin(angle)))
+        x = round(cx + (i - cx) * math.cos(angle))
+        y = round(cy + (i - cy) * math.sin(angle))
         if 0 <= x < kernel_size and 0 <= y < kernel_size:
             kernel[y, x] = 1.0
     if kernel.sum() > 0:
@@ -410,7 +410,7 @@ def add_chromatic_aberration(
     if shift is None:
         shift = random.randint(1, 3)
     arr = np.array(img)
-    h, w = arr.shape[:2]
+    _h, w = arr.shape[:2]
     result = arr.copy()
     dx_r = random.choice([-shift, shift])
     dx_b = -dx_r
@@ -554,7 +554,7 @@ def draw_seven_segment_digit(
                 offset = (py - center_y) * math.tan(skew)
                 poly[i] = (px + offset, py)
 
-    for i, (on, poly) in enumerate(zip(segments, seg_polys)):
+    for on, poly in zip(segments, seg_polys, strict=False):
         if on and defect_rate > 0 and random.random() < defect_rate:
             if dim_color:
                 draw.polygon(poly, fill=dim_color)
@@ -601,15 +601,9 @@ def render_number(
     for ch in text:
         if ch in "0123456789":
             char_widths.append(digit_width)
-        elif ch == "/":
+        elif ch == "/" or ch == " " or ch == "-":
             char_widths.append(digit_width // 2)
-        elif ch == " ":
-            char_widths.append(digit_width // 2)
-        elif ch == "-":
-            char_widths.append(digit_width // 2)
-        elif ch == ".":
-            char_widths.append(thickness * 2)
-        elif ch == ":":
+        elif ch == "." or ch == ":":
             char_widths.append(thickness * 2)
         else:
             char_widths.append(digit_width // 3)
@@ -624,7 +618,7 @@ def render_number(
     draw = ImageDraw.Draw(img)
 
     cx = padding
-    for ch, cw in zip(text, char_widths):
+    for ch, cw in zip(text, char_widths, strict=False):
         cur_fg = _jitter_color(fg, 15) if jitter else fg
         if ch in "0123456789":
             draw_seven_segment_digit(
@@ -806,7 +800,7 @@ def perspective_transform(img: Image.Image, strength: float = 0.08) -> Image.Ima
 def _find_coeffs(source_coords, target_coords):
     """计算透视变换的 8 个系数。"""
     matrix = []
-    for s, t in zip(source_coords, target_coords):
+    for s, t in zip(source_coords, target_coords, strict=False):
         matrix.append([t[0], t[1], 1, 0, 0, 0, -s[0] * t[0], -s[0] * t[1]])
         matrix.append([0, 0, 0, t[0], t[1], 1, -s[1] * t[0], -s[1] * t[1]])
     A = np.array(matrix, dtype=np.float64)

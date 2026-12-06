@@ -5,7 +5,6 @@ import unittest.mock
 from pathlib import Path
 
 from PIL import Image
-
 from run_candidate_evaluation import main
 
 

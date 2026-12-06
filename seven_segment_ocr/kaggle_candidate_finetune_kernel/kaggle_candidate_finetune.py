@@ -17,7 +17,6 @@ import numpy as np
 import torch
 import yaml
 
-
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SCRIPT_DIR.parent
 DEFAULT_OUTPUT_DIR = Path("/kaggle/working/candidate_finetune")
@@ -42,7 +41,7 @@ def ensure_remote_file(relative_path: str, target_name: str | None = None) -> Pa
 
 
 try:
-    from kaggle_domain_adaptation_kernel.kaggle_domain_adaptation import (  # type: ignore  # noqa: E402
+    from kaggle_domain_adaptation_kernel.kaggle_domain_adaptation import (  # type: ignore
         Sample,
         assert_runtime_supported,
         cleanup_synthetic_images,
@@ -58,7 +57,7 @@ try:
     )
 except ModuleNotFoundError:
     ensure_remote_file("kaggle_domain_adaptation_kernel/kaggle_domain_adaptation.py")
-    from kaggle_domain_adaptation import (  # type: ignore  # noqa: E402
+    from kaggle_domain_adaptation import (  # type: ignore
         Sample,
         assert_runtime_supported,
         cleanup_synthetic_images,

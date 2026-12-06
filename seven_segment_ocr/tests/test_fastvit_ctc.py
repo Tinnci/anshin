@@ -3,11 +3,9 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-import numpy as np
 import torch
-from PIL import Image
-
 from fastvit_ctc import FastViTCTC, export_fastvit_onnx, set_backbone_trainable
+from PIL import Image
 from train_fastvit_ctc import preprocess_fastvit_image
 
 

@@ -6,10 +6,9 @@ from collections import OrderedDict
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
-
 from evaluate_parseq_onnx import decode_parseq_logits, evaluate_parseq_onnx, preprocess_parseq_image
 from export_parseq_onnx import load_parseq_for_export
+from PIL import Image
 
 
 class ParseqIntegrationTest(unittest.TestCase):
@@ -68,7 +67,7 @@ class ParseqIntegrationTest(unittest.TestCase):
     def test_evaluate_parseq_onnx_writes_importable_prediction_json(self):
         class Input:
             name = "input"
-            shape = ["batch", 3, 32, 128]
+            shape = ("batch", 3, 32, 128)
 
         class FakeSession:
             def __init__(self, *_args, **_kwargs):

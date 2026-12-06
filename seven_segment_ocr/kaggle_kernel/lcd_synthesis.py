@@ -216,7 +216,7 @@ def draw_seven_segment_digit(draw, digit, x, y, width, height, thickness, fg_col
         for poly in seg_polys:
             for i, (px, py) in enumerate(poly):
                 poly[i] = (px + (py - center_y) * math.tan(skew), py)
-    for i, (on, poly) in enumerate(zip(segments, seg_polys)):
+    for on, poly in zip(segments, seg_polys, strict=False):
         if on and defect_rate > 0 and random.random() < defect_rate:
             # 段缺陷：该亮的段不亮或变暗
             if dim_color:
@@ -244,13 +244,14 @@ def render_number(text, digit_width=40, digit_height=70, thickness=6, theme=None
     defect_rate = random.uniform(0.05, 0.15) if random.random() < 0.05 else 0.0
     char_widths = []
     for ch in text:
-        if ch in "0123456789": char_widths.append(digit_width)
-        elif ch == "/": char_widths.append(digit_width // 2)
-        elif ch == " ": char_widths.append(digit_width // 2)
-        elif ch == "-": char_widths.append(digit_width // 2)
-        elif ch == ".": char_widths.append(thickness * 2)
-        elif ch == ":": char_widths.append(thickness * 2)
-        else: char_widths.append(digit_width // 3)
+        if ch in "0123456789":
+            char_widths.append(digit_width)
+        elif ch in ("/", " ", "-"):
+            char_widths.append(digit_width // 2)
+        elif ch in (".", ":"):
+            char_widths.append(thickness * 2)
+        else:
+            char_widths.append(digit_width // 3)
     total_w = sum(char_widths) + spacing * (len(text) - 1) + padding * 2
     total_h = digit_height + padding * 2
     if use_textured_bg:
@@ -259,7 +260,7 @@ def render_number(text, digit_width=40, digit_height=70, thickness=6, theme=None
         img = Image.new("RGB", (total_w, total_h), bg)
     draw = ImageDraw.Draw(img)
     cx = padding
-    for ch, cw in zip(text, char_widths):
+    for ch, cw in zip(text, char_widths, strict=False):
         cur_fg = _jitter_color(fg, 15) if jitter else fg
         if ch in "0123456789":
             draw_seven_segment_digit(draw, int(ch), cx, padding, cw, digit_height, thickness, cur_fg, dim, gap, skew, seg_style=seg_style, defect_rate=defect_rate)
@@ -353,10 +354,7 @@ def render_multiline_bp(theme=None):
     total_h += pad
 
     use_tex = random.random() < 0.4
-    if use_tex:
-        img = generate_textured_background(total_w, total_h, bg)
-    else:
-        img = Image.new("RGB", (total_w, total_h), bg)
+    img = generate_textured_background(total_w, total_h, bg) if use_tex else Image.new("RGB", (total_w, total_h), bg)
     draw = ImageDraw.Draw(img)
 
     jitter = random.random() < 0.3
@@ -402,10 +400,7 @@ def render_multiline_bp(theme=None):
         glow = img.filter(ImageFilter.GaussianBlur(radius=max(1, sys_t // 2)))
         img = Image.blend(img, glow, alpha=0.3)
 
-    if has_pulse:
-        label = f"{sys_val}\n{dia_val}\n{pul_val}"
-    else:
-        label = f"{sys_val}\n{dia_val}"
+    label = f"{sys_val}\n{dia_val}\n{pul_val}" if has_pulse else f"{sys_val}\n{dia_val}"
 
     return img, label
 
@@ -619,7 +614,7 @@ def perspective_transform(img, strength=0.08):
     dst = [(coeffs[0],coeffs[1]),(w+coeffs[2],coeffs[3]),(w+coeffs[4],h+coeffs[5]),(coeffs[6],h+coeffs[7])]
     try:
         matrix = []
-        for s_pt, t_pt in zip(src, dst):
+        for s_pt, t_pt in zip(src, dst, strict=False):
             matrix.append([t_pt[0],t_pt[1],1,0,0,0,-s_pt[0]*t_pt[0],-s_pt[0]*t_pt[1]])
             matrix.append([0,0,0,t_pt[0],t_pt[1],1,-s_pt[1]*t_pt[0],-s_pt[1]*t_pt[1]])
         A = np.array(matrix, dtype=np.float64)
@@ -725,8 +720,8 @@ def add_motion_blur(img, kernel_size=None):
     kernel = np.zeros((kernel_size, kernel_size), dtype=np.float32)
     cx, cy = kernel_size // 2, kernel_size // 2
     for i in range(kernel_size):
-        x = int(round(cx + (i - cx) * math.cos(angle)))
-        y = int(round(cy + (i - cy) * math.sin(angle)))
+        x = round(cx + (i - cx) * math.cos(angle))
+        y = round(cy + (i - cy) * math.sin(angle))
         if 0 <= x < kernel_size and 0 <= y < kernel_size:
             kernel[y, x] = 1.0
     if kernel.sum() > 0:
@@ -806,7 +801,7 @@ def add_chromatic_aberration(img, shift=None):
     if shift is None:
         shift = random.randint(1, 3)
     arr = np.array(img)
-    h, w = arr.shape[:2]
+    _h, w = arr.shape[:2]
     result = arr.copy()
     # 红通道向一个方向偏移，蓝通道向另一个方向偏移
     dx_r = random.choice([-shift, shift])

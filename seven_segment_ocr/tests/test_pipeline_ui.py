@@ -9,7 +9,6 @@ import yaml
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-import pipeline_ui
 from PySide6.QtWidgets import QApplication
 
 

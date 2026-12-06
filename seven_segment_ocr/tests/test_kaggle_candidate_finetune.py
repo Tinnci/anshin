@@ -3,10 +3,9 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from PIL import Image
 import yaml
-
 from kaggle_candidate_finetune_kernel import kaggle_candidate_finetune as kernel
+from PIL import Image
 
 
 class KaggleCandidateFinetuneTest(unittest.TestCase):

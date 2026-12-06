@@ -13,17 +13,14 @@
 
 import argparse
 import csv
-import os
-import random
 from pathlib import Path
 
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.utils.data import DataLoader, Dataset
 from PIL import Image
-
+from torch.utils.data import DataLoader, Dataset
 
 # ── 字符集定义 ────────────────────────────────────────────
 # CTC blank = 0, 然后是 0-9, /, ., 空格, -
@@ -44,9 +41,8 @@ def decode_prediction(indices: list[int]) -> str:
     result = []
     prev = BLANK
     for idx in indices:
-        if idx != BLANK and idx != prev:
-            if idx in IDX_TO_CHAR:
-                result.append(IDX_TO_CHAR[idx])
+        if idx != BLANK and idx != prev and idx in IDX_TO_CHAR:
+            result.append(IDX_TO_CHAR[idx])
         prev = idx
     return "".join(result)
 
@@ -231,7 +227,7 @@ class DigitClassifier(nn.Module):
 # ── CTC collate ─────────────────────────────────────────
 def ctc_collate(batch):
     """CTC 训练用的 collate 函数。"""
-    images, labels, label_lengths, img_widths = zip(*batch)
+    images, labels, label_lengths, _img_widths = zip(*batch, strict=False)
     images = torch.stack(images, 0)
     # 拼接所有标签
     all_labels = torch.cat(labels, 0)

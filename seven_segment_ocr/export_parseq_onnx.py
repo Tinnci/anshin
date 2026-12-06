@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import torch
-
 
 DEFAULT_CHECKPOINT = Path("exported_candidates/parseq/parseq-bb5792a6.pt")
 DEFAULT_OUTPUT = Path("exported_candidates/parseq.onnx")

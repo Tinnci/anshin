@@ -8,9 +8,8 @@ import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
-
 from ocr_model_eval import load_labeled_dataset
+from PIL import Image
 
 
 def measure_onnx_directory(model_dir: str | Path) -> dict[str, int | str]:

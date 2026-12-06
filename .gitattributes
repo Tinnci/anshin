@@ -1,1 +1,8 @@
 *.json text eol=lf
+
+# GitHub Linguist: keep repository language statistics focused on the Android/Kotlin app
+seven_segment_ocr/** linguist-detectable=false
+python_vector_converter/** linguist-detectable=false
+scripts/** linguist-detectable=false
+screenshots/** linguist-vendored
+setup-hooks.sh linguist-detectable=false

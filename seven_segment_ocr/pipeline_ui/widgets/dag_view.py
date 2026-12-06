@@ -1,12 +1,17 @@
 from __future__ import annotations
 
-from PySide6.QtCore import QPointF, Qt, Signal
-from PySide6.QtGui import QColor, QPen
-from PySide6.QtWidgets import QGraphicsLineItem, QGraphicsRectItem, QGraphicsScene, QGraphicsTextItem, QGraphicsView, QMenu
-
 from pipeline.graph import ordered_task_ids
 from pipeline.schema import PipelineConfig
-
+from PySide6.QtCore import Signal
+from PySide6.QtGui import QColor, QPen
+from PySide6.QtWidgets import (
+    QGraphicsLineItem,
+    QGraphicsRectItem,
+    QGraphicsScene,
+    QGraphicsTextItem,
+    QGraphicsView,
+    QMenu,
+)
 
 STATE_COLORS = {
     "pending": QColor("#e5e7eb"),
@@ -75,13 +80,13 @@ class DagView(QGraphicsView):
     def node_state(self, task_id: str) -> str:
         return self._states.get(task_id, "pending")
 
-    def mousePressEvent(self, event):  # noqa: N802
+    def mousePressEvent(self, event):
         task_id = self._task_at(event.pos())
         if task_id:
             self.node_selected.emit(task_id)
         super().mousePressEvent(event)
 
-    def contextMenuEvent(self, event):  # noqa: N802
+    def contextMenuEvent(self, event):
         task_id = self._task_at(event.pos())
         if not task_id:
             return super().contextMenuEvent(event)

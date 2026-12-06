@@ -22,21 +22,17 @@ from __future__ import annotations
 
 import argparse
 import csv
-import json
-import re
 import signal
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
 
-from pypinyin import lazy_pinyin
-from rapidfuzz import fuzz
-
-from drug_category_rules import MISC_REHOME_RULES
 from drug_aliases import find_alias_semantic_warnings, load_alias_source
 from drug_catalog import load_catalog
-
+from drug_category_rules import MISC_REHOME_RULES
+from pypinyin import lazy_pinyin
+from rapidfuzz import fuzz
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RAW_BASE = PROJECT_ROOT / "scripts" / "data"
@@ -318,7 +314,7 @@ def external_enrichment(output_dir: Path, limit: int, timeout_seconds: int) -> N
             try:
                 compounds = run_with_timeout(
                     timeout_seconds,
-                    lambda: pcp.get_compounds(english_query, "name")[:3],
+                    lambda q=english_query: pcp.get_compounds(q, "name")[:3],
                 )
                 for compound in compounds:
                     pubchem_cids.append(str(compound.cid))
@@ -331,7 +327,7 @@ def external_enrichment(output_dir: Path, limit: int, timeout_seconds: int) -> N
             try:
                 chembl_hits = run_with_timeout(
                     timeout_seconds,
-                    lambda: molecule.search(english_query)[:3],
+                    lambda q=english_query: molecule.search(q)[:3],
                 )
                 chembl_ids = [hit.get("molecule_chembl_id", "") for hit in chembl_hits]
                 pref_names = [hit.get("pref_name", "") for hit in chembl_hits]

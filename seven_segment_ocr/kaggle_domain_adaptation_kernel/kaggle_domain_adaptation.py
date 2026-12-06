@@ -53,7 +53,6 @@ import torch.nn.functional as F
 from PIL import Image, ImageOps
 from torch.utils.data import DataLoader, Dataset
 
-
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SCRIPT_DIR.parent
 DEFAULT_OUTPUT_DIR = Path("/kaggle/working/domain_adaptation")
@@ -282,8 +281,8 @@ if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
 try:
-    from generate_data import generate_sequence_dataset  # type: ignore  # noqa: E402
-    from light_svtr import LightSVTR, export_onnx  # type: ignore  # noqa: E402
+    from generate_data import generate_sequence_dataset  # type: ignore
+    from light_svtr import LightSVTR, export_onnx  # type: ignore
 except ModuleNotFoundError:
     # `kaggle kernels push -p kaggle_domain_adaptation_kernel` uploads this
     # folder only. Fetch the shared training modules from the repository unless
@@ -306,8 +305,8 @@ except ModuleNotFoundError:
             urllib.request.urlretrieve(url, target)
     if str(module_dir) not in sys.path:
         sys.path.insert(0, str(module_dir))
-    from generate_data import generate_sequence_dataset  # type: ignore  # noqa: E402
-    from light_svtr import LightSVTR, export_onnx  # type: ignore  # noqa: E402
+    from generate_data import generate_sequence_dataset  # type: ignore
+    from light_svtr import LightSVTR, export_onnx  # type: ignore
 
 
 CHARS = "0123456789/. -\n"
@@ -331,7 +330,7 @@ def clean_label(label: str) -> str:
     label = label.replace("|", "\n")
     label = re.sub(r"\s+", " ", label)
     cleaned = "".join(ch for ch in label if ch in CHAR_TO_IDX)
-    return cleaned.strip(" /. -\n")
+    return re.sub(r"^[\s/.-]+|[\s/.-]+$", "", cleaned)
 
 
 def encode_label(text: str) -> list[int]:
@@ -504,7 +503,7 @@ class SevenSegmentManifestDataset(Dataset):
 
 
 def ctc_collate(batch):
-    images, labels, label_lengths, texts, sources = zip(*batch)
+    images, labels, label_lengths, texts, sources = zip(*batch, strict=False)
     return (
         torch.stack(images, 0),
         torch.cat(labels, 0),
@@ -762,7 +761,7 @@ def main() -> None:
 
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    if _STARTUP_OUTPUT_DIR == output_dir and _STARTUP_RUNTIME_INFO is not None:
+    if output_dir == _STARTUP_OUTPUT_DIR and _STARTUP_RUNTIME_INFO is not None:
         runtime_info = _STARTUP_RUNTIME_INFO
     else:
         runtime_info = collect_runtime_info()

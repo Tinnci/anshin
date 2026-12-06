@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-
 METRIC_KEYS = {
     "exact": ["exact", "exact_match", "exact_match_rate", "accuracy"],
     "cer": ["cer", "character_error_rate"],

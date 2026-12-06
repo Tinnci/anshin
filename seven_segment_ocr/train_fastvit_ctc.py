@@ -9,9 +9,6 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
-from PIL import Image, ImageOps
-from torch.utils.data import DataLoader, Dataset
-
 from fastvit_ctc import (
     IMAGENET_MEAN,
     IMAGENET_STD,
@@ -20,7 +17,8 @@ from fastvit_ctc import (
     set_backbone_trainable,
 )
 from ocr_model_eval import CHARSET, ctc_decode, load_labeled_dataset, summarize_text_metrics
-
+from PIL import Image, ImageOps
+from torch.utils.data import DataLoader, Dataset
 
 BLANK = 0
 CHAR_TO_IDX = {char: index + 1 for index, char in enumerate(CHARSET)}
@@ -30,7 +28,7 @@ NUM_CLASSES = len(CHARSET) + 1
 def preprocess_fastvit_image(image_path: str | Path, *, img_h: int = 128, img_w: int = 256) -> torch.Tensor:
     image = ImageOps.exif_transpose(Image.open(image_path)).convert("RGB")
     ratio = img_h / max(1, image.height)
-    new_width = max(1, min(img_w, int(round(image.width * ratio))))
+    new_width = max(1, min(img_w, round(image.width * ratio)))
     image = image.resize((new_width, img_h), Image.Resampling.BILINEAR)
     padded = Image.new("RGB", (img_w, img_h), (0, 0, 0))
     padded.paste(image, (0, 0))
@@ -56,7 +54,7 @@ class FastViTDataset(Dataset):
 
 
 def ctc_collate(batch):
-    images, labels, texts, filenames = zip(*batch)
+    images, labels, texts, filenames = zip(*batch, strict=False)
     label_lengths = torch.tensor([len(label) for label in labels], dtype=torch.long)
     labels_cat = torch.cat(labels) if labels else torch.empty(0, dtype=torch.long)
     return torch.stack(images), labels_cat, label_lengths, list(texts), list(filenames)

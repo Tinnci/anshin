@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +18,6 @@ from ocr_model_eval import (
     load_labeled_dataset,
     summarize_latencies,
 )
-
 
 PROJECT_DIR = Path(__file__).resolve().parent
 
@@ -264,7 +263,7 @@ def run_candidate_evaluation(
     }
     payload = {
         "schema_version": SCHEMA_VERSION,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "dataset": {
             "path": str(dataset.resolve()),
             "sample_count": len(selected_samples),

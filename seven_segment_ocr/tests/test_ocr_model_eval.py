@@ -5,14 +5,10 @@ from pathlib import Path
 
 import numpy as np
 import onnx
-from onnx import TensorProto, helper
-from PIL import Image
-
 from ocr_model_eval import (
     _load_paddleocr_metadata,
     _preprocess_for_onnx,
     _select_ctc_sample_logits,
-    ctc_decode,
     evaluate_imported_predictions,
     format_results_table,
     load_labeled_dataset,
@@ -23,6 +19,8 @@ from ocr_model_eval import (
     summarize_text_metrics,
     summarize_throughput,
 )
+from onnx import TensorProto, helper
+from PIL import Image
 
 
 class OcrModelEvalTest(unittest.TestCase):

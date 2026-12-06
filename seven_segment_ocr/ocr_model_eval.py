@@ -12,15 +12,14 @@ import csv
 import json
 import statistics
 import time
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Iterable, Sequence
 
 import numpy as np
-from PIL import Image, ImageOps
 import yaml
-
+from PIL import Image, ImageOps
 
 CHARSET = "0123456789/. -\n"
 SCHEMA_VERSION = 1
@@ -101,7 +100,7 @@ def summarize_latencies(latencies_ms: Iterable[float | None]) -> dict[str, float
     values = sorted(float(v) for v in latencies_ms if v is not None)
     if not values:
         return {"mean": None, "p50": None, "p95": None, "min": None, "max": None}
-    p95_index = min(len(values) - 1, int(round((len(values) - 1) * 0.95)))
+    p95_index = min(len(values) - 1, round((len(values) - 1) * 0.95))
     return {
         "mean": statistics.fmean(values),
         "p50": statistics.median(values),
@@ -200,7 +199,7 @@ def _preprocess_for_onnx(
 
     gray = ImageOps.exif_transpose(Image.open(image_path)).convert("L")
     ratio = height / max(1, gray.height)
-    new_width = max(1, min(width, int(round(gray.width * ratio))))
+    new_width = max(1, min(width, round(gray.width * ratio)))
     gray = gray.resize((new_width, height), Image.Resampling.LANCZOS)
     padded = Image.new("L", (width, height), 0)
     padded.paste(gray, (0, 0))
@@ -211,7 +210,7 @@ def _preprocess_for_onnx(
 def _preprocess_for_rgb_ctc(image_path: Path, *, height: int, width: int) -> np.ndarray:
     image = ImageOps.exif_transpose(Image.open(image_path)).convert("RGB")
     ratio = height / max(1, image.height)
-    new_width = max(1, min(width, int(round(image.width * ratio))))
+    new_width = max(1, min(width, round(image.width * ratio)))
     image = image.resize((new_width, height), Image.Resampling.BILINEAR)
     padded = Image.new("RGB", (width, height), (0, 0, 0))
     padded.paste(image, (0, 0))
@@ -699,7 +698,7 @@ def main(argv: list[str] | None = None) -> int:
 
     payload = {
         "schema_version": SCHEMA_VERSION,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "dataset": {
             "path": str(Path(args.dataset).resolve()),
             "sample_count": len(selected_samples),

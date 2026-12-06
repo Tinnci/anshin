@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import unicodedata
 from collections import defaultdict
-from typing import Iterable
+from collections.abc import Iterable
 
 from pypinyin import lazy_pinyin
-
 
 PRIMARY_SOURCE_OVERRIDES = {
     "复方樟脑乳膏": "tcm",

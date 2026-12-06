@@ -1,16 +1,25 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
-
-from PySide6.QtWidgets import QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from typing import Any, ClassVar
 
 from pipeline.leaderboard import scan_leaderboard
+from PySide6.QtWidgets import QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 
 class LeaderboardWidget(QWidget):
-    COLUMNS = ["run_name", "source", "model_id", "exact", "cer", "digit_accuracy", "latency_ms", "model_size_bytes", "status"]
-    COLUMN_LABELS = {
+    COLUMNS: ClassVar[tuple[str, ...]] = (
+        "run_name",
+        "source",
+        "model_id",
+        "exact",
+        "cer",
+        "digit_accuracy",
+        "latency_ms",
+        "model_size_bytes",
+        "status",
+    )
+    COLUMN_LABELS: ClassVar[dict[str, str]] = {
         "run_name": "运行名称",
         "source": "数据源",
         "model_id": "模型 ID",

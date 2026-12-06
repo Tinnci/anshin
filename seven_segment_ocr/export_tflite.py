@@ -13,8 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-
-from train import DigitClassifier, LightCRNN, NUM_CLASSES
+from train import DigitClassifier, LightCRNN
 
 
 def export_onnx(
@@ -148,11 +147,11 @@ def _export_tflite_via_onnx(onnx_path: str, tflite_path: str, sample_input: np.n
             sess = ort.InferenceSession(onnx_path)
             result = sess.run(None, {"image": sample_input})
             print(f"  ONNX 推理验证成功, 输出形状: {result[0].shape}")
-            print(f"  可以在 Android 上使用 ONNX Runtime Mobile 直接加载 .onnx 文件")
-        except ImportError:
+            print("  可以在 Android 上使用 ONNX Runtime Mobile 直接加载 .onnx 文件")
+        except ImportError as err:
             raise ImportError(
                 "需要安装 onnx-tf + tensorflow 或 onnxruntime 来验证/转换模型"
-            )
+            ) from err
 
 
 def main():

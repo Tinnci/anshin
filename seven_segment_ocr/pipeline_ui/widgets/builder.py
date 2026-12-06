@@ -5,9 +5,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from PySide6.QtWidgets import QLabel, QPlainTextEdit, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget
-
 from pipeline.schema import SUPPORTED_TASK_TYPES, PipelineConfig, parse_pipeline_config, pipeline_config_to_dict
+from PySide6.QtWidgets import QLabel, QPlainTextEdit, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget
 
 
 class ConfigBuilderWidget(QWidget):

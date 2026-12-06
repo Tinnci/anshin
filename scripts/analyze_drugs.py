@@ -6,16 +6,15 @@
 # ]
 # ///
 """分析和清理药品 JSON 数据库，输出整理后的标准格式"""
-import json
 import collections
 import hashlib
+import json
 import os
-import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from drug_category_rules import normalize_western_path
 from drug_aliases import build_clean_aliases, load_alias_source
 from drug_catalog import CATALOG_FILE, CATEGORIES_FILE, NAMES_FILE, SCHEMA_VERSION, write_catalog
+from drug_category_rules import normalize_western_path
 from drug_data_cleaning import build_drug_initials, merge_format_duplicate_records, should_keep_source_record
 from drug_localization import build_localization
 
@@ -51,7 +50,7 @@ def analyze(path, label):
     depth_dist = collections.Counter(len(p.split(" > ")) for p in all_paths)
 
     # 检测问题数据
-    empty_names = [k for k in data.keys() if not k.strip()]
+    empty_names = [k for k in data if not k.strip()]
     empty_paths = [k for k, v in data.items() if (isinstance(v, list) and not v) or (isinstance(v, str) and not v.strip())]
     dup_paths = {k: v for k, v in data.items() if isinstance(v, list) and len(set(v)) != len(v)}
 
@@ -61,13 +60,13 @@ def analyze(path, label):
     print(f"药品总数: {total}")
     print(f"单分类: {single_cat} | 多分类: {multi_cat}")
     print(f"分类路径总计: {len(all_paths)}")
-    print(f"\n路径深度分布:")
+    print("\n路径深度分布:")
     for depth in sorted(depth_dist):
         print(f"  {depth}级: {depth_dist[depth]} 条")
-    print(f"\n顶级分类 (前20):")
+    print("\n顶级分类 (前20):")
     for cat, cnt in top_cats.most_common(20):
         print(f"  {cnt:4d}  {cat}")
-    print(f"\n数据质量问题:")
+    print("\n数据质量问题:")
     print(f"  空药名: {len(empty_names)}")
     print(f"  空路径: {len(empty_paths)}")
     print(f"  路径内重复: {len(dup_paths)}")
@@ -91,10 +90,7 @@ def clean_and_normalize(data, source, normalize_path=None):
             continue
         if not should_keep_source_record(name, source):
             continue
-        if isinstance(paths, str):
-            paths = [paths.strip()]
-        else:
-            paths = [p.strip() for p in paths if p.strip()]
+        paths = [paths.strip()] if isinstance(paths, str) else [p.strip() for p in paths if p.strip()]
         if normalize_path is not None:
             paths = [normalize_path(p) for p in paths]
         # 路径内去重，保持顺序
@@ -190,7 +186,7 @@ def write_dataset_manifest(western_count, tcm_count, reviewed_alias_count, initi
     manifest = {
         **comparable_payload,
         "generatedAt": preserved_generated_at(DATASET_MANIFEST, comparable_payload)
-        or datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        or datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
     }
     with open(DATASET_MANIFEST, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
@@ -233,7 +229,7 @@ for top, sub in sorted(tree.items()):
     drug_count = count_tree(sub)
     print(f"\n[{top}] ({drug_count} 种药)")
     if isinstance(sub, dict):
-        for sec, sub2 in list(sorted(sub.items()))[:5]:
+        for sec, sub2 in sorted(sub.items())[:5]:
             c = count_tree(sub2)
             print(f"  ├─ {sec} ({c}种)")
 
@@ -245,7 +241,7 @@ for top, sub in sorted(tree_tcm.items()):
     drug_count = count_tree(sub)
     print(f"\n[{top}] ({drug_count} 种药)")
     if isinstance(sub, dict):
-        for sec, sub2 in list(sorted(sub.items()))[:5]:
+        for sec, sub2 in sorted(sub.items())[:5]:
             c = count_tree(sub2)
             print(f"  ├─ {sec} ({c}种)")
 

@@ -7,7 +7,6 @@ from typing import Any
 
 import yaml
 
-
 SUPPORTED_DATASET_KINDS = {"image_text", "voc", "yolo"}
 SUPPORTED_TASK_TYPES = {
     "dataset.inspect",
@@ -236,10 +235,7 @@ def write_pipeline_json(config: PipelineConfig, path: Path) -> None:
 
 def _read_config(path: Path) -> dict[str, Any]:
     text = path.read_text(encoding="utf-8")
-    if path.suffix.lower() == ".json":
-        raw = json.loads(text)
-    else:
-        raw = yaml.safe_load(text)
+    raw = json.loads(text) if path.suffix.lower() == ".json" else yaml.safe_load(text)
     if not isinstance(raw, dict):
         raise PipelineConfigError("pipeline config must be a mapping")
     return raw

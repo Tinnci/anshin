@@ -13,21 +13,19 @@ YOLO 检测数据生成器
 """
 
 import argparse
-import random
 import math
+import random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
-
 from generate_data import (
-    LCD_THEMES,
-    pick_lcd_theme,
-    render_number,
+    _perlin_noise_2d,
     augment_image,
     generate_textured_background,
-    _perlin_noise_2d,
+    pick_lcd_theme,
+    render_number,
 )
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 # ── 背景场景生成 ──────────────────────────────────────────
 
@@ -482,7 +480,7 @@ def preview(num: int = 8):
     for i in range(num):
         scene, labels = generate_detection_sample((640, 640))
         draw = ImageDraw.Draw(scene)
-        for cls, cx, cy, bw, bh in labels:
+        for _cls, cx, cy, bw, bh in labels:
             x1 = int((cx - bw / 2) * 640)
             y1 = int((cy - bh / 2) * 640)
             x2 = int((cx + bw / 2) * 640)

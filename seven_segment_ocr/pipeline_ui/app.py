@@ -15,7 +15,9 @@ if _qt_plugins.exists():
     os.environ.setdefault("QT_PLUGIN_PATH", str(_qt_plugins))
     os.environ.setdefault("QT_QPA_PLATFORM_PLUGIN_PATH", str(_qt_plugins / "platforms"))
 
-from PySide6.QtCore import Qt, QProcess, QTimer
+from pipeline.artifacts import collect_run_artifacts, read_json
+from pipeline.schema import load_pipeline_config
+from PySide6.QtCore import QProcess, Qt, QTimer
 from PySide6.QtGui import QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
@@ -25,8 +27,8 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMainWindow,
     QMessageBox,
-    QPushButton,
     QPlainTextEdit,
+    QPushButton,
     QSplitter,
     QTableWidget,
     QTableWidgetItem,
@@ -35,12 +37,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from pipeline.artifacts import collect_run_artifacts, read_json
-from pipeline.schema import load_pipeline_config
 from pipeline_ui.widgets.builder import ConfigBuilderWidget
 from pipeline_ui.widgets.dag_view import DagView
 from pipeline_ui.widgets.leaderboard import LeaderboardWidget
-
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
@@ -56,7 +55,7 @@ class MetricChart(QWidget):
         self.metrics = metrics
         self.update()
 
-    def paintEvent(self, event: Any) -> None:  # noqa: N802
+    def paintEvent(self, event: Any) -> None:
         painter = QPainter(self)
         painter.fillRect(self.rect(), Qt.GlobalColor.white)
         margin = 36

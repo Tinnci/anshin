@@ -55,7 +55,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-
 # ─────────────────────────────────────────────────────────
 # Building Blocks
 # ─────────────────────────────────────────────────────────
@@ -262,7 +261,7 @@ def export_onnx(
 
         onnx_model = onnx.load(output_path)
         onnx.checker.check_model(onnx_model)
-        print(f"  ONNX model check passed")
+        print("  ONNX model check passed")
     except ImportError:
         pass
     except Exception as e:
@@ -309,15 +308,15 @@ if __name__ == "__main__":
     model = LightSVTR(num_classes=16)
     stats = count_params(model)
 
-    print(f"\n参数量:")
+    print("\n参数量:")
     print(f"  CNN Backbone: {stats['backbone_cnn']:>8,}")
     print(f"  Transformer:  {stats['transformer']:>8,}")
     print(f"  CTC Head:     {stats['ctc_head']:>8,}")
-    print(f"  ─────────────────────")
+    print("  ─────────────────────")
     print(f"  Total:        {stats['total']:>8,} ({stats['total_mb']:.2f} MB FP32)")
 
     # Test forward pass with standard input
-    print(f"\nForward pass test:")
+    print("\nForward pass test:")
     x = torch.randn(2, 1, 128, 256)
     model.eval()
     with torch.no_grad():
@@ -325,10 +324,10 @@ if __name__ == "__main__":
     print(f"  Input:  {list(x.shape)}")
     print(f"  Output: {list(out.shape)}  (expected [64, 2, 16])")
     assert out.shape == (64, 2, 16), f"Shape mismatch: {out.shape}"
-    print(f"  ✓ Shape correct")
+    print("  ✓ Shape correct")
 
     # Test dynamic width
-    print(f"\nDynamic width test:")
+    print("\nDynamic width test:")
     for w in [128, 192, 256, 384]:
         x = torch.randn(1, 1, 128, w)
         with torch.no_grad():
@@ -339,7 +338,7 @@ if __name__ == "__main__":
         print("  ✓")
 
     # Test ONNX export
-    print(f"\nONNX export test:")
+    print("\nONNX export test:")
     try:
         export_onnx(model, "/tmp/light_svtr_test.onnx")
     except Exception as e:
@@ -359,4 +358,4 @@ if __name__ == "__main__":
     print(f"{'Receptive field':20s} {'Sequential':>12s} {'Global':>12s}")
     print(f"{'ONNX friendly':20s} {'LSTM loop':>12s} {'MatMul only':>12s}")
 
-    print(f"\n✅ All tests passed")
+    print("\n✅ All tests passed")

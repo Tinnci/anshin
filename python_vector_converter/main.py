@@ -1,7 +1,8 @@
 """Entry point: regenerate launcher icon Drawable XMLs from source PNGs."""
 
-from convert import png_to_vector_drawable
 import os
+
+from convert import png_to_vector_drawable
 
 # ─── Absolute paths (adjust if the Gemini temp dir changes) ─────────────────
 GEMINI_DIR = os.path.expanduser(

@@ -8,11 +8,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import tarfile
 import urllib.request
-import shutil
 from pathlib import Path
-
 
 PADDLE_INFERENCE_URLS = {
     "ppocrv5_mobile_rec": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv5_mobile_rec_infer.tar",
