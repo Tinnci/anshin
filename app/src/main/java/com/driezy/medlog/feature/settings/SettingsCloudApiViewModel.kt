@@ -167,7 +167,8 @@ class SettingsCloudApiViewModel @Inject constructor(
         val result = discoveryClient.fetch(config)
         val selected = result.selectBestModel(requireImageInput = true)
             ?: result.selectBestModel(requireImageInput = false)
-        if (result.isConnected && selected != null) {
+        // 仅在用户尚未配置模型时自动选用推荐模型，避免刷新列表时静默覆盖用户已选模型
+        if (result.isConnected && selected != null && ai.cloudAiModel.isBlank()) {
             preferences.updateCloudAiSettings(model = selected.id)
         }
         discovery.value = CloudModelDiscoveryState(

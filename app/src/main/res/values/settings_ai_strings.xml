@@ -92,4 +92,21 @@
     <string name="settings_ai_usage_summary">共 %1$d 次，成功 %2$d 次，错误 %3$d 次，缓存命中 %4$d 次</string>
     <string name="settings_ai_usage_last_error">最近错误：%s</string>
     <string name="settings_ai_endpoint_more_hint">已显示前 80 个预设，请输入关键词缩小范围。</string>
+    <string name="settings_ai_api_key_replace">更换 Key</string>
+    <string name="settings_ai_api_key_paste_toggle">粘贴导入 / .env</string>
+    <string name="settings_ai_model_browse_all">浏览与排序（%d）</string>
+    <string name="settings_ai_model_picker_title">选择云端模型</string>
+    <string name="settings_ai_model_search_label">搜索模型名称或 ID</string>
+    <string name="settings_ai_model_sort_recommended">推荐排序</string>
+    <string name="settings_ai_model_sort_name_asc">名称 A–Z</string>
+    <string name="settings_ai_model_sort_name_desc">名称 Z–A</string>
+    <string name="settings_ai_model_sort_context">上下文优先</string>
+    <string name="settings_ai_model_sort_vision">视觉优先</string>
+    <string name="settings_ai_model_filter_vision_only">仅看支持图片</string>
+    <string name="settings_ai_model_empty_filtered">没有符合筛选条件的模型</string>
+    <string name="settings_ai_model_custom_toggle">自定义模型 ID</string>
+    <string name="settings_ai_model_active_label">当前模型</string>
+    <string name="settings_ai_connection_section_title">连接与凭证</string>
+    <string name="settings_ai_connection_section_desc">选择服务商、配置 API Key 与可选自定义端点</string>
+    <string name="settings_ai_features_section_title">功能与隐私控制</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -36,6 +37,7 @@ import com.driezy.medlog.ui.theme.MedLogSpacing
 private val CloudAiProvider.needsCustomEndpoint: Boolean
     get() = this != CloudAiProvider.GEMINI
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CloudAiSettingsPanel(
     uiState: SettingsUiState,
@@ -58,7 +60,10 @@ internal fun CloudAiSettingsPanel(
 ) {
     val motionScheme = MaterialTheme.motionScheme
     var showProviderDetails by rememberSaveable(uiState.cloudAiProvider) {
-        mutableStateOf(uiState.cloudAiProvider == CloudAiProvider.OPENAI_COMPATIBLE)
+        mutableStateOf(
+            uiState.cloudAiProvider == CloudAiProvider.OPENAI_COMPATIBLE &&
+                uiState.openAiCompatibleBaseUrl.isBlank(),
+        )
     }
     val showConfiguredControls = uiState.cloudAiProviderHasApiKey
 
@@ -69,98 +74,116 @@ internal fun CloudAiSettingsPanel(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MedLogSpacing.Large)
-            .padding(bottom = MedLogSpacing.Medium),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Medium),
     ) {
-        CloudAiProviderSection(
-            uiState = uiState,
-            onProviderChange = onProviderChange,
-        )
-
-        AnimatedVisibility(
-            visible = uiState.cloudAiProvider.needsCustomEndpoint,
-            label = "cloud_ai_settings_animated",
-            enter = expandVertically(motionScheme.defaultSpatialSpec()) +
-                fadeIn(motionScheme.defaultEffectsSpec()),
-            exit = shrinkVertically(motionScheme.fastSpatialSpec()) +
-                fadeOut(motionScheme.fastEffectsSpec()),
+        // 卡片 1：服务商、API Key 与可选自定义端点
+        SettingsCard(
+            title = stringResource(R.string.settings_ai_connection_section_title),
+            subtitle = stringResource(R.string.settings_ai_connection_section_desc),
+            icon = MedLogIcons.Tune,
         ) {
-            ProviderDetailsDisclosureRow(
-                expanded = showProviderDetails,
-                onClick = { showProviderDetails = !showProviderDetails },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Medium)) {
+                CloudAiProviderSection(
+                    uiState = uiState,
+                    onProviderChange = onProviderChange,
+                )
+                HorizontalDivider(modifier = Modifier.padding(horizontal = MedLogSpacing.Large))
+                ApiKeyManagementSection(
+                    uiState = uiState,
+                    onApiKeySave = onApiKeySave,
+                    onApiKeyImport = onApiKeyImport,
+                    onApiKeyScan = onApiKeyScan,
+                    onApiKeyClear = onApiKeyClear,
+                )
+                AnimatedVisibility(
+                    visible = uiState.cloudAiProvider.needsCustomEndpoint,
+                    enter = expandVertically(motionScheme.defaultSpatialSpec()) +
+                        fadeIn(motionScheme.defaultEffectsSpec()),
+                    exit = shrinkVertically(motionScheme.fastSpatialSpec()) +
+                        fadeOut(motionScheme.fastEffectsSpec()),
+                ) {
+                    Column {
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = MedLogSpacing.Large))
+                        ProviderDetailsDisclosureRow(
+                            expanded = showProviderDetails,
+                            onClick = { showProviderDetails = !showProviderDetails },
+                        )
+                        AnimatedVisibility(
+                            visible = showProviderDetails,
+                            enter = expandVertically(motionScheme.defaultSpatialSpec()) +
+                                fadeIn(motionScheme.defaultEffectsSpec()),
+                            exit = shrinkVertically(motionScheme.fastSpatialSpec()) +
+                                fadeOut(motionScheme.fastEffectsSpec()),
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .padding(horizontal = MedLogSpacing.Large)
+                                    .padding(bottom = MedLogSpacing.Medium),
+                            ) {
+                                EndpointConfigSection(
+                                    uiState = uiState,
+                                    onMimoBaseUrlSave = onMimoBaseUrlSave,
+                                    onAnthropicBaseUrlSave = onAnthropicBaseUrlSave,
+                                    onOpenAiBaseUrlSave = onOpenAiBaseUrlSave,
+                                    onOpenAiAuthModeChange = onOpenAiAuthModeChange,
+                                    onOpenAiProviderNameSave = onOpenAiProviderNameSave,
+                                    onEndpointPresetSelect = onEndpointPresetSelect,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
 
-        AnimatedVisibility(
-            visible = showProviderDetails && uiState.cloudAiProvider.needsCustomEndpoint,
-            label = "cloud_ai_settings_animated",
-            enter = expandVertically(motionScheme.defaultSpatialSpec()) +
-                fadeIn(motionScheme.defaultEffectsSpec()),
-            exit = shrinkVertically(motionScheme.fastSpatialSpec()) +
-                fadeOut(motionScheme.fastEffectsSpec()),
-        ) {
-            EndpointConfigSection(
-                uiState = uiState,
-                onMimoBaseUrlSave = onMimoBaseUrlSave,
-                onAnthropicBaseUrlSave = onAnthropicBaseUrlSave,
-                onOpenAiBaseUrlSave = onOpenAiBaseUrlSave,
-                onOpenAiAuthModeChange = onOpenAiAuthModeChange,
-                onOpenAiProviderNameSave = onOpenAiProviderNameSave,
-                onEndpointPresetSelect = onEndpointPresetSelect,
-            )
-        }
-
-        ApiKeyManagementSection(
-            uiState = uiState,
-            onApiKeySave = onApiKeySave,
-            onApiKeyImport = onApiKeyImport,
-            onApiKeyScan = onApiKeyScan,
-            onApiKeyClear = onApiKeyClear,
-        )
-
+        // 卡片 2：模型查询、排序与选择
         AnimatedVisibility(
             visible = showConfiguredControls,
-            label = "cloud_ai_settings_animated",
             enter = expandVertically(motionScheme.defaultSpatialSpec()) +
                 fadeIn(motionScheme.defaultEffectsSpec()),
             exit = shrinkVertically(motionScheme.fastSpatialSpec()) +
                 fadeOut(motionScheme.fastEffectsSpec()),
         ) {
-            CloudAiModelSection(
-                uiState = uiState,
-                onModelSave = onModelSave,
-                onRefreshModels = onRefreshModels,
-            )
+            SettingsCard(
+                title = stringResource(R.string.settings_ai_model_section_title),
+                subtitle = stringResource(R.string.settings_ai_model_section_desc),
+                icon = MedLogIcons.AutoAwesome,
+            ) {
+                CloudAiModelSection(
+                    uiState = uiState,
+                    onModelSave = onModelSave,
+                    onRefreshModels = onRefreshModels,
+                )
+            }
         }
 
+        // 卡片 3：功能开关与 7 天使用统计
         AnimatedVisibility(
             visible = showConfiguredControls,
-            label = "cloud_ai_settings_animated",
             enter = expandVertically(motionScheme.defaultSpatialSpec()) +
                 fadeIn(motionScheme.defaultEffectsSpec()),
             exit = shrinkVertically(motionScheme.fastSpatialSpec()) +
                 fadeOut(motionScheme.fastEffectsSpec()),
         ) {
-            CloudAiFeatureToggles(
-                uiState = uiState,
-                onImageAnalysisChange = onImageAnalysisChange,
-                onHealthInsightsChange = onHealthInsightsChange,
-                onWifiOnlyChange = onWifiOnlyChange,
-            )
-        }
-
-        AnimatedVisibility(
-            visible = showConfiguredControls,
-            label = "cloud_ai_settings_animated",
-            enter = expandVertically(motionScheme.defaultSpatialSpec()) +
-                fadeIn(motionScheme.defaultEffectsSpec()),
-            exit = shrinkVertically(motionScheme.fastSpatialSpec()) +
-                fadeOut(motionScheme.fastEffectsSpec()),
-        ) {
-            CloudAiUsageSummaryCard(summary = uiState.aiUsageSummary)
+            SettingsCard(
+                title = stringResource(R.string.settings_ai_features_section_title),
+                icon = MedLogIcons.Settings,
+            ) {
+                CloudAiFeatureToggles(
+                    uiState = uiState,
+                    onImageAnalysisChange = onImageAnalysisChange,
+                    onHealthInsightsChange = onHealthInsightsChange,
+                    onWifiOnlyChange = onWifiOnlyChange,
+                )
+                Column(
+                    modifier = Modifier
+                        .padding(horizontal = MedLogSpacing.Large)
+                        .padding(top = MedLogSpacing.Small, bottom = MedLogSpacing.Medium),
+                ) {
+                    CloudAiUsageSummaryCard(summary = uiState.aiUsageSummary)
+                }
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.driezy.medlog.feature.settings
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -8,81 +9,80 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.driezy.medlog.R
 import com.driezy.medlog.capability.ai.CloudAiDiscoveredModel
+import com.driezy.medlog.capability.ai.CloudAiModelSortOrder
+import com.driezy.medlog.capability.ai.filterAndSortCloudModels
 import com.driezy.medlog.data.repository.CloudAiProvider
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
 
+private const val INLINE_PREVIEW_MODEL_LIMIT = 3
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CloudAiProviderSection(uiState: SettingsUiState, onProviderChange: (CloudAiProvider) -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MedLogSpacing.Large),
+        verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Small),
     ) {
-        Column(
-            modifier = Modifier.padding(MedLogSpacing.Medium),
-            verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Medium),
+        Text(
+            text = stringResource(R.string.settings_ai_provider_title),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+        )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(MedLogSpacing.Small),
+            verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Tiny),
         ) {
-            Text(
-                text = stringResource(R.string.settings_ai_provider_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MedLogSpacing.Small),
-                verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Tiny),
-            ) {
-                CloudAiProvider.entries.forEach { provider ->
-                    FilterChip(
-                        selected = uiState.cloudAiProvider == provider,
-                        onClick = { onProviderChange(provider) },
-                        label = { Text(provider.providerName) },
-                        leadingIcon = if (provider in uiState.cloudAiAvailableProviders) {
-                            {
-                                MedLogIcon(
-                                    MedLogIcons.CheckCircle,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                        } else {
-                            null
-                        },
-                    )
-                }
+            CloudAiProvider.entries.forEach { provider ->
+                FilterChip(
+                    selected = uiState.cloudAiProvider == provider,
+                    onClick = { onProviderChange(provider) },
+                    label = { Text(provider.providerName) },
+                    leadingIcon = if (provider in uiState.cloudAiAvailableProviders) {
+                        {
+                            MedLogIcon(
+                                MedLogIcons.CheckCircle,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                )
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CloudAiModelSection(
     uiState: SettingsUiState,
@@ -92,173 +92,255 @@ internal fun CloudAiModelSection(
     var modelDraft by rememberSaveable(uiState.cloudAiProvider, uiState.cloudAiModel) {
         mutableStateOf(uiState.cloudAiModel)
     }
-    val canCheckModels = uiState.cloudAiProviderHasApiKey
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Column(
-            modifier = Modifier.padding(MedLogSpacing.Medium),
-            verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Medium),
-        ) {
-            Text(
-                text = stringResource(R.string.settings_ai_model_section_title),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = stringResource(R.string.settings_ai_model_section_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            OutlinedTextField(
-                value = modelDraft,
-                onValueChange = { modelDraft = it },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                label = { Text(stringResource(R.string.settings_ai_model_label)) },
-                supportingText = {
-                    Text(stringResource(R.string.settings_ai_model_hint, uiState.cloudAiProvider.defaultModel))
-                },
-                trailingIcon = {
-                    TextButton(onClick = { onModelSave(modelDraft) }) {
-                        Text(stringResource(R.string.common_save))
-                    }
-                },
-            )
-            ModelDiscoveryStatusRow(
-                uiState = uiState,
-                canCheckModels = canCheckModels,
-                onRefreshModels = onRefreshModels,
-            )
-            DiscoveredModelRows(
-                uiState = uiState,
-                onModelSelect = { model ->
-                    modelDraft = model
-                    onModelSave(model)
-                },
-            )
-        }
+    var showModelPicker by rememberSaveable { mutableStateOf(false) }
+    var showCustomInput by rememberSaveable { mutableStateOf(false) }
+    var sortOrderName by rememberSaveable { mutableStateOf(CloudAiModelSortOrder.RECOMMENDED.name) }
+    val sortOrder = remember(sortOrderName) {
+        runCatching { CloudAiModelSortOrder.valueOf(sortOrderName) }.getOrDefault(CloudAiModelSortOrder.RECOMMENDED)
     }
-}
+    val canCheckModels = uiState.cloudAiProviderHasApiKey
+    val discovered = uiState.cloudAiDiscoveredModels
+    val activeModel = uiState.cloudAiModel.ifBlank { uiState.cloudAiProvider.defaultModel }
+    val activeDiscovered = remember(discovered, activeModel) { discovered.firstOrNull { it.id == activeModel } }
+    val previewModels = remember(discovered, sortOrder, activeModel) {
+        filterAndSortCloudModels(
+            models = discovered,
+            sortOrder = sortOrder,
+            selectedModelId = activeModel,
+        ).take(INLINE_PREVIEW_MODEL_LIMIT)
+    }
 
-@Composable
-private fun ModelDiscoveryStatusRow(uiState: SettingsUiState, canCheckModels: Boolean, onRefreshModels: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MedLogSpacing.Large)
+            .padding(bottom = MedLogSpacing.Medium),
+        verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Medium),
     ) {
-        val connected = uiState.cloudAiModelDiscoveryConnected
-        Text(
-            text = when {
-                !canCheckModels -> stringResource(R.string.settings_ai_models_key_required)
-                uiState.cloudAiModelDiscoveryInProgress -> stringResource(R.string.settings_ai_models_fetching)
-                connected == true && uiState.cloudAiDiscoveredModels.isNotEmpty() ->
-                    pluralStringResource(
-                        R.plurals.settings_ai_models_connected,
-                        uiState.cloudAiDiscoveredModels.size,
-                        uiState.cloudAiDiscoveredModels.size,
-                    )
-                connected == true -> stringResource(R.string.settings_ai_models_empty)
-                connected == false -> stringResource(
-                    R.string.settings_ai_models_failed,
-                    uiState.cloudAiModelDiscoveryError.orEmpty(),
-                )
-                else -> stringResource(R.string.settings_ai_models_not_checked)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
+        ActiveModelSummaryBanner(
+            activeModelId = activeModel,
+            discoveredModel = activeDiscovered,
         )
-        TextButton(
-            onClick = onRefreshModels,
-            enabled = canCheckModels && !uiState.cloudAiModelDiscoveryInProgress,
-        ) {
-            if (uiState.cloudAiModelDiscoveryInProgress) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp,
-                )
-            } else {
-                Text(stringResource(R.string.settings_ai_models_fetch))
+
+        ModelActionButtonsRow(
+            discoveredCount = discovered.size,
+            canCheckModels = canCheckModels,
+            isFetching = uiState.cloudAiModelDiscoveryInProgress,
+            onRefreshModels = onRefreshModels,
+            onOpenPicker = { showModelPicker = true },
+        )
+
+        ModelDiscoveryStatusText(uiState = uiState, canCheckModels = canCheckModels)
+
+        if (previewModels.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Small)) {
+                previewModels.forEach { model ->
+                    ModelPickerRowCard(
+                        model = model,
+                        selected = model.id == activeModel,
+                        onClick = {
+                            modelDraft = model.id
+                            onModelSave(model.id)
+                        },
+                    )
+                }
             }
         }
+
+        CustomModelDisclosure(
+            expanded = showCustomInput,
+            modelDraft = modelDraft,
+            defaultModel = uiState.cloudAiProvider.defaultModel,
+            onToggle = { showCustomInput = !showCustomInput },
+            onDraftChange = { modelDraft = it },
+            onSave = {
+                onModelSave(modelDraft.trim())
+                showCustomInput = false
+            },
+        )
+    }
+
+    if (showModelPicker) {
+        CloudAiModelPickerSheet(
+            models = discovered,
+            selectedModelId = activeModel,
+            isRefreshing = uiState.cloudAiModelDiscoveryInProgress,
+            sortOrder = sortOrder,
+            onSortOrderChange = { sortOrderName = it.name },
+            onRefreshModels = onRefreshModels,
+            onSelectModel = { modelId ->
+                modelDraft = modelId
+                onModelSave(modelId)
+            },
+            onDismiss = { showModelPicker = false },
+        )
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DiscoveredModelRows(uiState: SettingsUiState, onModelSelect: (String) -> Unit) {
-    if (uiState.cloudAiDiscoveredModels.isEmpty()) return
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        uiState.cloudAiDiscoveredModels.forEachIndexed { index, model ->
-            val selected = model.id == uiState.cloudAiModel
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .selectable(
-                        selected = selected,
-                        role = Role.RadioButton,
-                        onClick = { onModelSelect(model.id) },
-                    )
-                    .padding(vertical = MedLogSpacing.Small),
-                horizontalArrangement = Arrangement.spacedBy(MedLogSpacing.Small),
-                verticalAlignment = Alignment.Top,
-            ) {
-                RadioButton(
-                    selected = selected,
-                    onClick = { onModelSelect(model.id) },
+private fun ActiveModelSummaryBanner(activeModelId: String, discoveredModel: CloudAiDiscoveredModel?) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Column(
+            modifier = Modifier.padding(MedLogSpacing.Medium),
+            verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Tiny),
+        ) {
+            Text(
+                text = stringResource(R.string.settings_ai_model_active_label),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Text(
+                text = discoveredModel?.displayName ?: activeModelId,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (discoveredModel != null && discoveredModel.displayName != discoveredModel.id) {
+                Text(
+                    text = discoveredModel.id,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Column(
-                    modifier = Modifier.weight(1f),
+            }
+            if (discoveredModel != null) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(MedLogSpacing.Small),
                     verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Tiny),
                 ) {
-                    Text(
-                        text = model.displayName,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    if (model.displayName != model.id) {
+                    ModelCapabilityTags(discoveredModel)
+                    discoveredModel.contextWindow?.let { ctx ->
                         Text(
-                            text = model.id,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    ModelCapabilityTags(model)
-                    model.contextWindow?.let { contextWindow ->
-                        Text(
-                            text = stringResource(
-                                R.string.settings_ai_model_context_window,
-                                contextWindow.formatTokenCount(),
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    model.description?.takeIf { it.isNotBlank() }?.let { description ->
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = stringResource(R.string.settings_ai_model_context_window, ctx.formatTokenCount()),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
                     }
                 }
             }
-            if (index != uiState.cloudAiDiscoveredModels.lastIndex) {
-                HorizontalDivider()
+        }
+    }
+}
+
+@Composable
+private fun ModelActionButtonsRow(
+    discoveredCount: Int,
+    canCheckModels: Boolean,
+    isFetching: Boolean,
+    onRefreshModels: () -> Unit,
+    onOpenPicker: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(MedLogSpacing.Small),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FilledTonalButton(
+            onClick = onRefreshModels,
+            enabled = canCheckModels && !isFetching,
+        ) {
+            if (isFetching) {
+                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            } else {
+                Text(stringResource(R.string.settings_ai_models_fetch))
             }
+        }
+        if (discoveredCount > 0) {
+            OutlinedButton(
+                onClick = onOpenPicker,
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_ai_model_browse_all, discoveredCount),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModelDiscoveryStatusText(uiState: SettingsUiState, canCheckModels: Boolean) {
+    val connected = uiState.cloudAiModelDiscoveryConnected
+    Text(
+        text = when {
+            !canCheckModels -> stringResource(R.string.settings_ai_models_key_required)
+            uiState.cloudAiModelDiscoveryInProgress -> stringResource(R.string.settings_ai_models_fetching)
+            connected == true && uiState.cloudAiDiscoveredModels.isNotEmpty() ->
+                pluralStringResource(
+                    R.plurals.settings_ai_models_connected,
+                    uiState.cloudAiDiscoveredModels.size,
+                    uiState.cloudAiDiscoveredModels.size,
+                )
+            connected == true -> stringResource(R.string.settings_ai_models_empty)
+            connected == false -> stringResource(
+                R.string.settings_ai_models_failed,
+                uiState.cloudAiModelDiscoveryError.orEmpty(),
+            )
+            else -> stringResource(R.string.settings_ai_models_not_checked)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = if (connected == false) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+    )
+}
+
+@Composable
+private fun CustomModelDisclosure(
+    expanded: Boolean,
+    modelDraft: String,
+    defaultModel: String,
+    onToggle: () -> Unit,
+    onDraftChange: (String) -> Unit,
+    onSave: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Small)) {
+        TextButton(onClick = onToggle) {
+            MedLogIcon(
+                icon = if (expanded) MedLogIcons.ExpandLess else MedLogIcons.ExpandMore,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = stringResource(R.string.settings_ai_model_custom_toggle),
+                modifier = Modifier.padding(start = MedLogSpacing.Tiny),
+            )
+        }
+        AnimatedVisibility(visible = expanded) {
+            OutlinedTextField(
+                value = modelDraft,
+                onValueChange = onDraftChange,
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text(stringResource(R.string.settings_ai_model_label)) },
+                supportingText = {
+                    Text(stringResource(R.string.settings_ai_model_hint, defaultModel))
+                },
+                trailingIcon = {
+                    TextButton(onClick = onSave) {
+                        Text(stringResource(R.string.common_save))
+                    }
+                },
+            )
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ModelCapabilityTags(model: CloudAiDiscoveredModel) {
+internal fun ModelCapabilityTags(model: CloudAiDiscoveredModel) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(MedLogSpacing.Tiny),
         verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Tiny),
@@ -282,8 +364,8 @@ private fun ModelCapabilityTags(model: CloudAiDiscoveredModel) {
 private fun ModelCapabilityTag(text: String) {
     Surface(
         shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
     ) {
         Text(
             text = text,
@@ -293,7 +375,7 @@ private fun ModelCapabilityTag(text: String) {
     }
 }
 
-private fun Long.formatTokenCount(): String = toString()
+internal fun Long.formatTokenCount(): String = toString()
     .reversed()
     .chunked(3)
     .joinToString(",")

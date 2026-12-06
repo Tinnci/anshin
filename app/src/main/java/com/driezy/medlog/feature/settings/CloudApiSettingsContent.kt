@@ -5,6 +5,9 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -26,24 +29,30 @@ internal fun CloudApiSettingsContent(uiState: SettingsUiState, onAction: (Settin
     val motionScheme = MaterialTheme.motionScheme
     var showApiKeyScanner by rememberSaveable { mutableStateOf(false) }
 
-    SettingsCard(
-        title = stringResource(R.string.settings_ai_config_title),
-        subtitle = stringResource(R.string.settings_ai_config_desc),
-        icon = MedLogIcons.CloudUpload,
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Medium),
     ) {
-        CloudAiStatusSummary(
-            uiState = uiState,
-            modifier = Modifier
-                .padding(horizontal = MedLogSpacing.Large)
-                .padding(bottom = MedLogSpacing.Small),
-        )
-        SettingsSwitchRow(
-            title = stringResource(R.string.settings_ai_enable_title),
-            subtitle = stringResource(R.string.settings_ai_enable_subtitle),
-            checked = uiState.cloudAiEnabled,
-            onCheckedChange = { onAction(SettingsUiAction.SetCloudAi(enabled = it)) },
+        SettingsCard(
+            title = stringResource(R.string.settings_ai_config_title),
+            subtitle = stringResource(R.string.settings_ai_config_desc),
             icon = MedLogIcons.CloudUpload,
-        )
+        ) {
+            CloudAiStatusSummary(
+                uiState = uiState,
+                modifier = Modifier
+                    .padding(horizontal = MedLogSpacing.Large)
+                    .padding(bottom = MedLogSpacing.Small),
+            )
+            SettingsSwitchRow(
+                title = stringResource(R.string.settings_ai_enable_title),
+                subtitle = stringResource(R.string.settings_ai_enable_subtitle),
+                checked = uiState.cloudAiEnabled,
+                onCheckedChange = { onAction(SettingsUiAction.SetCloudAi(enabled = it)) },
+                icon = MedLogIcons.CloudUpload,
+            )
+        }
+
         AnimatedVisibility(
             visible = uiState.cloudAiEnabled,
             enter = expandVertically(motionScheme.defaultSpatialSpec()) + fadeIn(motionScheme.defaultEffectsSpec()),

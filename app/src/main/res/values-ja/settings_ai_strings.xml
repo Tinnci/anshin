@@ -92,4 +92,21 @@
     <string name="settings_ai_usage_summary">実行：%1$d · 成功：%2$d · エラー：%3$d · キャッシュヒット：%4$d</string>
     <string name="settings_ai_usage_last_error">最新のエラー：%s</string>
     <string name="settings_ai_endpoint_more_hint">先頭 80 件のプリセットを表示しています。検索で絞り込めます。</string>
+    <string name="settings_ai_api_key_replace">キーを変更</string>
+    <string name="settings_ai_api_key_paste_toggle">貼り付けインポート / .env</string>
+    <string name="settings_ai_model_browse_all">一覧と並び替え（%d）</string>
+    <string name="settings_ai_model_picker_title">クラウドモデルを選択</string>
+    <string name="settings_ai_model_search_label">モデル名または ID を検索</string>
+    <string name="settings_ai_model_sort_recommended">おすすめ順</string>
+    <string name="settings_ai_model_sort_name_asc">名前 A–Z</string>
+    <string name="settings_ai_model_sort_name_desc">名前 Z–A</string>
+    <string name="settings_ai_model_sort_context">コンテキスト長順</string>
+    <string name="settings_ai_model_sort_vision">画像対応優先</string>
+    <string name="settings_ai_model_filter_vision_only">画像対応のみ</string>
+    <string name="settings_ai_model_empty_filtered">条件に一致するモデルがありません</string>
+    <string name="settings_ai_model_custom_toggle">カスタムモデル ID</string>
+    <string name="settings_ai_model_active_label">現在のモデル</string>
+    <string name="settings_ai_connection_section_title">プロバイダーと認証</string>
+    <string name="settings_ai_connection_section_desc">プロバイダー選択、API キー設定、任意エンドポイント</string>
+    <string name="settings_ai_features_section_title">機能とプライバシー設定</string>
 </resources>

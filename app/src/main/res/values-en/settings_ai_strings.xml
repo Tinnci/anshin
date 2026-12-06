@@ -93,4 +93,21 @@
     <string name="settings_ai_usage_summary">Runs: %1$d · Successful: %2$d · Errors: %3$d · Cache hits: %4$d</string>
     <string name="settings_ai_usage_last_error">Latest error: %s</string>
     <string name="settings_ai_endpoint_more_hint">Showing the first 80 presets. Search to narrow down.</string>
+    <string name="settings_ai_api_key_replace">Replace key</string>
+    <string name="settings_ai_api_key_paste_toggle">Paste import / .env</string>
+    <string name="settings_ai_model_browse_all">Browse &amp; sort (%d)</string>
+    <string name="settings_ai_model_picker_title">Choose Cloud Model</string>
+    <string name="settings_ai_model_search_label">Search model name or ID</string>
+    <string name="settings_ai_model_sort_recommended">Recommended</string>
+    <string name="settings_ai_model_sort_name_asc">Name A–Z</string>
+    <string name="settings_ai_model_sort_name_desc">Name Z–A</string>
+    <string name="settings_ai_model_sort_context">Largest context</string>
+    <string name="settings_ai_model_sort_vision">Vision first</string>
+    <string name="settings_ai_model_filter_vision_only">Vision only</string>
+    <string name="settings_ai_model_empty_filtered">No models match the current filter</string>
+    <string name="settings_ai_model_custom_toggle">Custom model ID</string>
+    <string name="settings_ai_model_active_label">Active model</string>
+    <string name="settings_ai_connection_section_title">Provider &amp; Credentials</string>
+    <string name="settings_ai_connection_section_desc">Pick a provider, configure your API key, and optionally customize the endpoint</string>
+    <string name="settings_ai_features_section_title">Capabilities &amp; Privacy</string>
 </resources>
