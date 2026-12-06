@@ -9,18 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.driezy.medlog.R
@@ -29,6 +24,8 @@ import com.driezy.medlog.data.repository.FontMode
 import com.driezy.medlog.data.repository.HomeHeroStyle
 import com.driezy.medlog.data.repository.ThemeMode
 import com.driezy.medlog.data.repository.UiDensityScale
+import com.driezy.medlog.ui.components.expressive.LiquidPaletteBar
+import com.driezy.medlog.ui.components.expressive.SlidingThumbSegmentedControl
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
@@ -75,28 +72,13 @@ private fun ThemeSettingsCard(
             ThemeMode.LIGHT to stringResource(R.string.settings_theme_light),
             ThemeMode.DARK to stringResource(R.string.settings_theme_dark),
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = MedLogSpacing.Large, vertical = MedLogSpacing.Small),
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        ) {
-            modes.forEachIndexed { index, (mode, label) ->
-                ToggleButton(
-                    checked = uiState.themeMode == mode,
-                    onCheckedChange = { onAction(SettingsUiAction.SetThemeMode(mode)) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { role = Role.RadioButton },
-                    shapes = when (index) {
-                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        modes.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    },
-                ) {
-                    Text(label, style = MaterialTheme.typography.labelMedium)
-                }
-            }
+        SlidingThumbSegmentedControl(
+            options = modes,
+            selected = modes.firstOrNull { it.first == uiState.themeMode } ?: modes.first(),
+            onSelect = { (mode, _) -> onAction(SettingsUiAction.SetThemeMode(mode)) },
+            modifier = Modifier.padding(horizontal = MedLogSpacing.Large, vertical = MedLogSpacing.Small),
+        ) { (_, label), _ ->
+            Text(label, style = MaterialTheme.typography.labelMedium)
         }
         Column(
             modifier = Modifier
@@ -127,6 +109,28 @@ private fun ThemeSettingsCard(
                     )
                 }
             }
+            val activeScheme = if (uiState.useDynamicColor) {
+                MaterialTheme.colorScheme
+            } else {
+                uiState.themePalette.colorScheme(palettePreviewDark)
+            }
+            LiquidPaletteBar(
+                colors = listOf(
+                    activeScheme.primaryContainer,
+                    activeScheme.tertiary,
+                    activeScheme.secondary,
+                    activeScheme.primary,
+                ),
+                onRefresh = if (!uiState.useDynamicColor) {
+                    {
+                        val entries = ThemePalette.entries
+                        val nextIndex = (entries.indexOf(uiState.themePalette) + 1) % entries.size
+                        onAction(SettingsUiAction.SetThemePalette(entries[nextIndex]))
+                    }
+                } else {
+                    null
+                },
+            )
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             SettingsSwitchRow(

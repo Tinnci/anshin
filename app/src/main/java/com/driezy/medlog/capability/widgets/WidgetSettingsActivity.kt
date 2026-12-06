@@ -28,6 +28,8 @@ import com.driezy.medlog.data.repository.WidgetThemeMode
 import com.driezy.medlog.di.ApplicationScope
 import com.driezy.medlog.feature.settings.SettingsUiAction
 import com.driezy.medlog.feature.settings.SettingsWidgetViewModel
+import com.driezy.medlog.ui.components.expressive.EqualAreaAspectFrame
+import com.driezy.medlog.ui.components.expressive.SlidingThumbSegmentedControl
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogTheme
@@ -220,6 +222,14 @@ private fun WidgetSettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(top = 8.dp),
         ) {
+            WidgetEqualAreaPreviewSection(
+                widgetThemeMode = widgetThemeMode,
+                widgetColorSource = widgetColorSource,
+                widgetPalette = widgetPalette,
+                widgetDensityScale = widgetDensityScale,
+                widgetTextScale = widgetTextScale,
+                widgetShowActions = widgetShowActions,
+            )
             WidgetChoiceSection(
                 title = stringResource(R.string.widget_settings_theme_mode),
                 options = listOf(
@@ -299,6 +309,136 @@ private fun WidgetSettingsScreen(
 }
 
 @Composable
+private fun WidgetEqualAreaPreviewSection(
+    widgetThemeMode: WidgetThemeMode,
+    widgetColorSource: WidgetColorSource,
+    widgetPalette: ThemePalette,
+    widgetDensityScale: WidgetDensityScale,
+    widgetTextScale: WidgetTextScale,
+    widgetShowActions: Boolean,
+) {
+    val systemDark = isSystemInDarkTheme()
+    val previewDark = when (widgetThemeMode) {
+        WidgetThemeMode.DARK -> true
+        WidgetThemeMode.LIGHT -> false
+        WidgetThemeMode.SYSTEM, WidgetThemeMode.APP -> systemDark
+    }
+    val previewScheme = if (widgetColorSource == WidgetColorSource.CUSTOM_PALETTE) {
+        widgetPalette.colorScheme(previewDark)
+    } else {
+        MaterialTheme.colorScheme
+    }
+    val pad = when (widgetDensityScale) {
+        WidgetDensityScale.COMPACT -> 10.dp
+        WidgetDensityScale.STANDARD -> 14.dp
+        WidgetDensityScale.COMFORTABLE -> 18.dp
+    }
+    val fontScale = when (widgetTextScale) {
+        WidgetTextScale.STANDARD -> 1.0f
+        WidgetTextScale.LARGE -> 1.12f
+    }
+    val ratios = remember { listOf("4×2" to (4f / 3f), "2×2" to 1f, "4×4" to (3f / 4f)) }
+    var selectedLabel by remember { mutableStateOf("2×2") }
+    val selectedRatio = ratios.firstOrNull { it.first == selectedLabel }?.second ?: 1f
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        EqualAreaAspectFrame(
+            aspectRatio = selectedRatio,
+            targetAreaDpSquared = 16_900f,
+            stageSize = 164.dp,
+            cornerRadius = 22.dp,
+            containerColor = previewScheme.surfaceContainerHigh,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(pad),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = selectedLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = previewScheme.primary,
+                    )
+                    if (widgetShowActions) {
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = previewScheme.primaryContainer,
+                        ) {
+                            Text(
+                                text = "✓",
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = previewScheme.onPrimaryContainer,
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = "3 / 4",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontSize = MaterialTheme.typography.titleLarge.fontSize * fontScale,
+                    ),
+                    color = previewScheme.onSurface,
+                )
+                LinearProgressIndicator(
+                    progress = { 0.75f },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = previewScheme.primary,
+                    trackColor = previewScheme.surfaceContainerHighest,
+                )
+            }
+        }
+        SlidingThumbSegmentedControl(
+            options = ratios,
+            selected = ratios.firstOrNull { it.first == selectedLabel } ?: ratios[1],
+            onSelect = { (label, _) -> selectedLabel = label },
+            modifier = Modifier.width(240.dp),
+            height = 40.dp,
+        ) { (label, ratio), _ ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                EqualAreaRatioGlyph(aspectRatio = ratio)
+                Text(text = label, style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun EqualAreaRatioGlyph(aspectRatio: Float) {
+    val size = com.driezy.medlog.ui.components.expressive.EqualAreaAspectMath.computeSize(
+        aspectRatio = aspectRatio,
+        targetArea = 144f,
+    )
+    val strokeColor = LocalContentColor.current
+    androidx.compose.foundation.Canvas(modifier = Modifier.size(16.dp)) {
+        val w = size.width.dp.toPx().coerceAtMost(this.size.width - 2f)
+        val h = size.height.dp.toPx().coerceAtMost(this.size.height - 2f)
+        drawRoundRect(
+            color = strokeColor,
+            topLeft = androidx.compose.ui.geometry.Offset((this.size.width - w) / 2f, (this.size.height - h) / 2f),
+            size = androidx.compose.ui.geometry.Size(w, h),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()),
+        )
+    }
+}
+
+@Composable
 @OptIn(ExperimentalLayoutApi::class)
 private fun <T> WidgetChoiceSection(
     title: String,
@@ -313,16 +453,27 @@ private fun <T> WidgetChoiceSection(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(title, style = MaterialTheme.typography.labelLarge)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            options.forEach { (value, label) ->
-                FilterChip(
-                    selected = value == selected,
-                    onClick = { onSelected(value) },
-                    label = { Text(label) },
-                )
+        if (options.size in 2..3) {
+            SlidingThumbSegmentedControl(
+                options = options,
+                selected = options.firstOrNull { it.first == selected } ?: options.first(),
+                onSelect = { (value, _) -> onSelected(value) },
+                height = 40.dp,
+            ) { (_, label), _ ->
+                Text(label, style = MaterialTheme.typography.labelMedium)
+            }
+        } else {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                options.forEach { (value, label) ->
+                    FilterChip(
+                        selected = value == selected,
+                        onClick = { onSelected(value) },
+                        label = { Text(label) },
+                    )
+                }
             }
         }
     }
