@@ -62,8 +62,17 @@ jobs:
       - name: Verify generated Room schemas are committed
         run: bash scripts/verify-room-schema.sh
 
-      - name: Run ktlint and unit tests
-        run: ./gradlew ktlintCheck test --build-cache --configuration-cache --stacktrace
+      - name: Run ktlint, Detekt, PMD CPD, and unit tests
+        run: ./gradlew ktlintCheck detekt cpdCheck test --build-cache --configuration-cache --stacktrace
+
+      - name: Upload Detekt report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: detekt-report-${{ github.run_number }}
+          path: build/reports/detekt/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload unit test results
         if: always()

@@ -76,6 +76,11 @@
 -dontwarn org.slf4j.**
 -dontwarn java.lang.instrument.**
 
+# ── Dead-code report (R8 usage.txt) ───────────────────────────────────────────
+# Emits app/build/outputs/mapping/release/usage.txt listing stripped classes,
+# methods, and fields so cross-module unused public APIs can be audited.
+-printusage
+
 # ── Strip verbose/debug/info logs in release builds ───────────────────────────
 -assumenosideeffects class android.util.Log {
     public static boolean isLoggable(java.lang.String, int);

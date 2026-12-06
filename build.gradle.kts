@@ -30,7 +30,65 @@ plugins {
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.ktlint) apply false
+    alias(libs.plugins.detekt)
     alias(libs.plugins.room) apply false
+}
+
+val cpd: Configuration = configurations.create("cpd")
+
+dependencies {
+    cpd(libs.pmd.cli)
+    cpd(libs.pmd.kotlin)
+}
+
+detekt {
+    buildUponDefaultConfig.set(true)
+    allRules.set(false)
+    parallel.set(true)
+    config.setFrom(files("config/detekt/detekt.yml"))
+    baseline.set(file("config/detekt/baseline.xml"))
+    source.setFrom(
+        files(
+            "app/src/main/java",
+            "core/model/src/main/kotlin",
+            "core/database/src/main/kotlin",
+            "core/preferences/src/main/kotlin",
+            "core/ui/src/main/kotlin",
+            "capability/reminders/src/main/kotlin",
+            "feature/onboarding/src/main/kotlin",
+        ),
+    )
+}
+
+tasks.register<JavaExec>("cpdCheck") {
+    group = "verification"
+    description = "Runs PMD Copy/Paste Detector (CPD) across all Kotlin main sources."
+    classpath = cpd
+    mainClass.set("net.sourceforge.pmd.cli.PmdCli")
+    val cpdSourceDirs = listOf(
+        "app/src/main/java",
+        "core/model/src/main/kotlin",
+        "core/database/src/main/kotlin",
+        "core/preferences/src/main/kotlin",
+        "core/ui/src/main/kotlin",
+        "capability/reminders/src/main/kotlin",
+        "feature/onboarding/src/main/kotlin",
+    )
+    args = buildList {
+        add("cpd")
+        add("--language")
+        add("kotlin")
+        add("--minimum-tokens")
+        add("160")
+        add("--format")
+        add("text")
+        add("--ignore-identifiers")
+        add("--ignore-literals")
+        for (dir in cpdSourceDirs) {
+            add("--dir")
+            add(file(dir).absolutePath)
+        }
+    }
 }
 
 allprojects {

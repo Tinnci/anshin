@@ -1,0 +1,146 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:AkamsMirrorDiscovery.kt:AkamsMirrorDiscovery$trimmed == "localhost" || trimmed.endsWith(".localhost") || trimmed.endsWith(".local") || trimmed.endsWith(".internal")</ID>
+    <ID>ComplexCondition:Bpx1BleClient.kt:AndroidBpx1BleClient.&lt;no name provided&gt;$cached != null &amp;&amp; cached.bindKeyHash == bindKeyHash &amp;&amp; cached.serviceData.contentEquals(serviceData) &amp;&amp; cacheAgeMillis in 0L..FRAME_CACHE_TTL_MILLIS</ID>
+    <ID>ComplexCondition:Bpx1DeviceSettingsScreen.kt:!hasAutoShownGuide &amp;&amp; !uiState.configuration.isConfigured &amp;&amp; uiState.macInput.isBlank() &amp;&amp; uiState.bindKeyInput.isBlank()</ID>
+    <ID>ComplexCondition:Bpx1DeviceSettingsScreen.kt:uiState.discoveredDevices.isEmpty() &amp;&amp; uiState.hasAttemptedScan &amp;&amp; !uiState.isScanning &amp;&amp; !uiState.isConnecting</ID>
+    <ID>ComplexCondition:Bpx1Protocol.kt:AesCcm$key.size !in setOf(16, 24, 32) || nonce.size !in 7..13 || tag.size !in 4..16 || tag.size % 2 != 0</ID>
+    <ID>ComplexCondition:Bpx1Protocol.kt:Bpx1MiBeaconDecoder$systolic in 40..260 &amp;&amp; diastolic in 20..200 &amp;&amp; heartRate in 20..250 &amp;&amp; systolic &gt; diastolic</ID>
+    <ID>ComplexCondition:HealthMetricParser.kt:HealthMetricParser$sys in 70.0..250.0 &amp;&amp; dia in 30.0..150.0 &amp;&amp; sys &gt; dia &amp;&amp; pulsePressure in 15.0..120.0</ID>
+    <ID>ComplexCondition:HealthRecordSheet.kt:systolic != null &amp;&amp; diastolic != null &amp;&amp; systolic &gt; 0 &amp;&amp; diastolic &gt; 0</ID>
+    <ID>ComplexCondition:HealthSummaryComponents.kt:autoSyncedMeasurement == null &amp;&amp; config.lastSystolic != null &amp;&amp; config.lastDiastolic != null &amp;&amp; config.lastHeartRate != null</ID>
+    <ID>ComplexCondition:InteractionRuleEngine.kt:InteractionRuleEngine$(aMatchesGroupA &amp;&amp; bMatchesGroupB) || (aMatchesGroupB &amp;&amp; bMatchesGroupA)</ID>
+    <ID>ComplexCondition:OcrFrameInputPreprocessor.kt:OcrFrameInputPreprocessor$bounds.x == 0 &amp;&amp; bounds.y == 0 &amp;&amp; bounds.width == bitmap.width &amp;&amp; bounds.height == bitmap.height</ID>
+    <ID>ComplexCondition:UnifiedImportPayloadCodec.kt:UnifiedImportPayloadCodec$(first == '"' &amp;&amp; last == '"') || (first == '\'' &amp;&amp; last == '\'')</ID>
+    <ID>CyclomaticComplexMethod:AddMedicationBasicSections.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun MedicationBasicInfoSection</ID>
+    <ID>CyclomaticComplexMethod:AddMedicationViewModel.kt:AddMedicationViewModel$fun onAction</ID>
+    <ID>CyclomaticComplexMethod:AddMedicationViewModel.kt:AddMedicationViewModel$fun save</ID>
+    <ID>CyclomaticComplexMethod:ApkUpdateDownloader.kt:ApkUpdateDownloader$suspend fun downloadAndVerify: Result&lt;File&gt;</ID>
+    <ID>CyclomaticComplexMethod:Bpx1BackgroundScanReceiver.kt:Bpx1BackgroundScanReceiver$private fun handleScanResult</ID>
+    <ID>CyclomaticComplexMethod:Bpx1DeviceSettingsScreen.kt:@OptIn(ExperimentalLayoutApi::class) @Composable private fun Bpx1ActionsCard</ID>
+    <ID>CyclomaticComplexMethod:Bpx1DeviceSettingsScreen.kt:@OptIn(ExperimentalLayoutApi::class) @Composable private fun Bpx1ConfigurationCard</ID>
+    <ID>CyclomaticComplexMethod:Bpx1DeviceSettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun Bpx1DeviceSettingsScreen</ID>
+    <ID>CyclomaticComplexMethod:Bpx1Protocol.kt:Bpx1MiBeaconDecoder$fun decode: Bpx1Advertisement?</ID>
+    <ID>CyclomaticComplexMethod:Bpx1SyncDialog.kt:@Composable internal fun Bpx1SyncDialog</ID>
+    <ID>CyclomaticComplexMethod:CloudAiModelDiscoveryClient.kt:CloudAiModelDiscoveryClient$private fun String.looksImageCapable: Boolean</ID>
+    <ID>CyclomaticComplexMethod:CloudAiModelDiscoveryClient.kt:CloudAiModelDiscoveryClient$private fun parseModels: List&lt;CloudAiDiscoveredModel&gt;</ID>
+    <ID>CyclomaticComplexMethod:Drug.kt:Drug$fun relevanceScore: Float</ID>
+    <ID>CyclomaticComplexMethod:DrugsScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable private fun DrugsContent</ID>
+    <ID>CyclomaticComplexMethod:HealthBmiTrendComponents.kt:@Composable internal fun HealthTrendChart</ID>
+    <ID>CyclomaticComplexMethod:HealthIntelligenceEngine.kt:HealthIntelligenceEngine$private fun HealthInsight.localizeEn: HealthInsight</ID>
+    <ID>CyclomaticComplexMethod:HealthIntelligenceEngine.kt:HealthIntelligenceEngine$private fun HealthInsight.localizeJa: HealthInsight</ID>
+    <ID>CyclomaticComplexMethod:HealthIntelligenceEngine.kt:HealthIntelligenceEngine$private fun HealthInsight.localizeKo: HealthInsight</ID>
+    <ID>CyclomaticComplexMethod:HealthMetricParser.kt:HealthMetricParser$fun findPotentialBpPairs: List&lt;Pair&lt;Int, Int&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:HealthMetricParser.kt:HealthMetricParser$fun parseAll: OcrParseResult</ID>
+    <ID>CyclomaticComplexMethod:HealthMetricParser.kt:HealthMetricParser$private fun findBloodPressure: ParsedHealthMetric?</ID>
+    <ID>CyclomaticComplexMethod:HealthMetricParser.kt:HealthMetricParser$private fun findWeight: ParsedHealthMetric?</ID>
+    <ID>CyclomaticComplexMethod:HealthMetricParser.kt:HealthMetricParser$private fun plausibilityScore: Double</ID>
+    <ID>CyclomaticComplexMethod:HealthOcrScannerPage.kt:@Composable private fun CandidateNumberCard</ID>
+    <ID>CyclomaticComplexMethod:HealthOcrScannerPage.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun HealthMetricResultList</ID>
+    <ID>CyclomaticComplexMethod:HealthScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable private fun HealthContent</ID>
+    <ID>CyclomaticComplexMethod:HealthSummaryComponents.kt:@Composable private fun Bpx1HeroStatusRow</ID>
+    <ID>CyclomaticComplexMethod:HealthSummaryComponents.kt:@Composable private fun HealthStatCard</ID>
+    <ID>CyclomaticComplexMethod:HealthViewModel.kt:HealthViewModel$fun onAction</ID>
+    <ID>CyclomaticComplexMethod:HistoryComponents.kt:@Composable internal fun DayCell</ID>
+    <ID>CyclomaticComplexMethod:HistoryComponents.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun DayLogRow</ID>
+    <ID>CyclomaticComplexMethod:HomeHero.kt:@Composable private fun DoseTimeline</ID>
+    <ID>CyclomaticComplexMethod:HomeScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable private fun HomeContent</ID>
+    <ID>CyclomaticComplexMethod:MedLogAlarmReceiver.kt:MedLogAlarmReceiver$override fun onReceive</ID>
+    <ID>CyclomaticComplexMethod:MedLogApp.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable fun MedLogApp</ID>
+    <ID>CyclomaticComplexMethod:MedLogGlanceTheme.kt:@Composable internal fun MedLogGlanceTheme</ID>
+    <ID>CyclomaticComplexMethod:MedLogWidget.kt:@Composable private fun WidgetContent</ID>
+    <ID>CyclomaticComplexMethod:MedicationCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun MedicationCard</ID>
+    <ID>CyclomaticComplexMethod:MedicationDetailScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable private fun MedicationDetailContent</ID>
+    <ID>CyclomaticComplexMethod:MedicationDraftValidation.kt:@StringRes internal fun AddMedicationUiState.validationError: Int?</ID>
+    <ID>CyclomaticComplexMethod:MedicationQrDialog.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun MedicationQrDialog</ID>
+    <ID>CyclomaticComplexMethod:MyMedicationsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun MyMedicationsContent</ID>
+    <ID>CyclomaticComplexMethod:NextDoseWidget.kt:@Composable private fun NextDoseContent</ID>
+    <ID>CyclomaticComplexMethod:OcrTextRecognizer.kt:@SuppressLint("UnsafeOptInUsageError") internal fun processImage</ID>
+    <ID>CyclomaticComplexMethod:QrScannerPage.kt:@OptIn( ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalPhotoPickerComposeApi::class, ) @SuppressLint("NewApi") // Embedded picker calls are guarded by API 34 + U extension 15 below. @Composable fun QrScannerPage</ID>
+    <ID>CyclomaticComplexMethod:SettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SettingsScaffold</ID>
+    <ID>CyclomaticComplexMethod:SevenSegmentRecognizer.kt:SevenSegmentRecognizer$private fun splitRows: List&lt;Bitmap&gt;</ID>
+    <ID>CyclomaticComplexMethod:StreakWidget.kt:@Composable private fun StreakContent</ID>
+    <ID>CyclomaticComplexMethod:SymptomDiaryComponents.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun AddEditDiarySheet</ID>
+    <ID>CyclomaticComplexMethod:SymptomDiaryViewModel.kt:SymptomDiaryViewModel$fun onAction</ID>
+    <ID>CyclomaticComplexMethod:ToggleMedicationDoseUseCase.kt:ToggleMedicationDoseUseCase$private suspend fun recordOccurrence: DoseMutationResult</ID>
+    <ID>CyclomaticComplexMethod:UnifiedImportPayloadCodec.kt:UnifiedImportPayloadCodec$private fun cloudAiKeyImport: CloudAiApiKeyImport</ID>
+    <ID>CyclomaticComplexMethod:UnifiedImportPayloadCodec.kt:UnifiedImportPayloadCodec$private fun decodeEnvApiKey: CloudAiApiKeyImport?</ID>
+    <ID>CyclomaticComplexMethod:UserPreferencesRepository.kt:UserPreferencesRepository$override suspend fun updateCloudAiSettings</ID>
+    <ID>CyclomaticComplexMethod:VoiceInputControls.kt:@Composable internal fun VoiceInputUiState.messageText: String?</ID>
+    <ID>ExplicitItLambdaMultipleParameters:HomeScreen.kt:{ _, it -&gt; it.doseKey.listKey }</ID>
+    <ID>ForEachOnRange:SymptomDiaryComponents.kt:1..5</ID>
+    <ID>InvalidPackageDeclaration:HealthBmiTrendComponents.kt:package com.driezy.medlog.feature.health</ID>
+    <ID>InvalidPackageDeclaration:HealthInsightsComponents.kt:package com.driezy.medlog.feature.health</ID>
+    <ID>InvalidPackageDeclaration:HealthRecordListComponents.kt:package com.driezy.medlog.feature.health</ID>
+    <ID>InvalidPackageDeclaration:HealthRecordSheet.kt:package com.driezy.medlog.feature.health</ID>
+    <ID>InvalidPackageDeclaration:HealthScreen.kt:package com.driezy.medlog.feature.health</ID>
+    <ID>InvalidPackageDeclaration:HealthSummaryComponents.kt:package com.driezy.medlog.feature.health</ID>
+    <ID>InvalidPackageDeclaration:HealthViewModel.kt:package com.driezy.medlog.feature.health</ID>
+    <ID>LargeClass:HealthMetricParser.kt:HealthMetricParser</ID>
+    <ID>LongMethod:Bpx1Protocol.kt:Bpx1MiBeaconDecoder$fun decode: Bpx1Advertisement?</ID>
+    <ID>LongMethod:HealthAiPipelineCache.kt:HealthInsightResponseParser$fun parseStructured: AiStructuredResponse&lt;List&lt;HealthInsight&gt;&gt;</ID>
+    <ID>LongMethod:HealthMetricParser.kt:HealthMetricParser$private fun findBloodPressure: ParsedHealthMetric?</ID>
+    <ID>LongMethod:HomeViewModel.kt:HomeViewModel$@OptIn(ExperimentalCoroutinesApi::class) private fun observeMedications</ID>
+    <ID>LongMethod:MedLogAlarmReceiver.kt:MedLogAlarmReceiver$override fun onReceive</ID>
+    <ID>LongMethod:OcrTextRecognizer.kt:@SuppressLint("UnsafeOptInUsageError") internal fun processImage</ID>
+    <ID>LongMethod:SyncBpx1MeasurementsUseCase.kt:SyncBpx1MeasurementsUseCase$private suspend fun performSync</ID>
+    <ID>LongMethod:Type.kt:fun medLogEmphasizedTypography: EmphasizedTypography</ID>
+    <ID>LongMethod:Type.kt:fun medLogTypography: Typography</ID>
+    <ID>LongMethod:WidgetSettingsActivity.kt:WidgetSettingsActivity$override fun onCreate</ID>
+    <ID>LoopWithTooManyJumpStatements:ApkUpdateDownloader.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:Bpx1BackgroundScanReceiver.kt:Bpx1BackgroundScanReceiver$for</ID>
+    <ID>LoopWithTooManyJumpStatements:HealthMetricParser.kt:HealthMetricParser$for</ID>
+    <ID>LoopWithTooManyJumpStatements:OcrImagePreprocessor.kt:OcrImagePreprocessor$for</ID>
+    <ID>MatchingDeclarationName:AddMedicationScreen.kt:FormOption</ID>
+    <ID>MatchingDeclarationName:CloudAiUsageSummaryCard.kt:CloudAiUsageSummaryPresentation</ID>
+    <ID>MatchingDeclarationName:HapticFeedback.kt:MedLogHapticEffect</ID>
+    <ID>MatchingDeclarationName:ReminderReconciliation.kt:ReconcileRemindersUseCase</ID>
+    <ID>MatchingDeclarationName:RoutineScheduleEditor.kt:RoutineTimeSlotVisual</ID>
+    <ID>MatchingDeclarationName:SettingsInformationArchitecture.kt:SettingsHomeSection</ID>
+    <ID>MatchingDeclarationName:SettingsScreen.kt:SettingsScreenMode</ID>
+    <ID>MatchingDeclarationName:Spacing.kt:MedLogSpacing</ID>
+    <ID>MatchingDeclarationName:WidgetPreviewPager.kt:WidgetPreviewItem</ID>
+    <ID>MaxLineLength:DoubaoAsrWebSocketClient.kt:DoubaoAsrWebSocketClient$"${DoubaoAsrConstants.WEBSOCKET_URL}?aid=${DoubaoAsrConstants.AID}&amp;device_id=${credentials.deviceId}"</ID>
+    <ID>MaxLineLength:DoubaoAsrWebSocketClient.kt:DoubaoAsrWebSocketClient.&lt;no name provided&gt;$val message = "Failed to parse ASR response: ${error.message ?: error::class.java.simpleName}; bytes=${bytes.size}"</ID>
+    <ID>MaxLineLength:HealthAiPipelineCache.kt:"""(dose|dosage|medication|medicine|drug).{0,24}(increase|decrease|double|halve|adjust|change|stop|start|switch)"""</ID>
+    <ID>MaxLineLength:HealthAiPipelineCache.kt:"""(increase|decrease|double|halve|adjust|change|stop|start|switch).{0,24}(dose|dosage|medication|medicine|drug)"""</ID>
+    <ID>MaxLineLength:HealthMetricParser.kt:HealthMetricParser$"""(?:(?:glu(?:cose)?|blood\s*sugar|血糖|bs)\s*[:：]?\s*)(\d{1,2}(?:\.\d{1,2})?)\s*(?:mmol/L|mmol／L|mg/dL|mg／dL)?"""</ID>
+    <ID>MaxLineLength:HealthRecordDao.kt:HealthRecordDao$"SELECT * FROM health_records WHERE type = :type AND timestamp &gt;= :from AND timestamp &lt;= :to ORDER BY timestamp ASC"</ID>
+    <ID>MaxLineLength:MedLogDatabase.kt:MedLogDatabase.Companion.&lt;no name provided&gt;$"CREATE INDEX IF NOT EXISTS index_ai_analysis_cache_kind_createdAt ON ai_analysis_cache (kind, createdAt)"</ID>
+    <ID>MaxLineLength:MedLogDatabase.kt:MedLogDatabase.Companion.&lt;no name provided&gt;$"CREATE INDEX IF NOT EXISTS index_medication_logs_medicationId_scheduledTimeMs ON medication_logs (medicationId, scheduledTimeMs)"</ID>
+    <ID>MaxLineLength:MedicationLogDao.kt:MedicationLogDao$"DELETE FROM medication_logs WHERE medicationId = :medicationId AND scheduledTimeMs BETWEEN :startMs AND :endMs"</ID>
+    <ID>MaxLineLength:MedicationLogDao.kt:MedicationLogDao$"SELECT * FROM medication_logs WHERE medicationId = :medicationId AND scheduledTimeMs = :scheduledTimeMs LIMIT 1"</ID>
+    <ID>NestedBlockDepth:HealthMetricParser.kt:HealthMetricParser$fun extractNumbers: List&lt;ExtractedNumber&gt;</ID>
+    <ID>NestedBlockDepth:InteractionRuleEngine.kt:InteractionRuleEngine$fun check: List&lt;DrugInteraction&gt;</ID>
+    <ID>NestedBlockDepth:OcrImagePreprocessor.kt:OcrImagePreprocessor$@VisibleForTesting internal fun dilate: Bitmap</ID>
+    <ID>ReturnCount:Bpx1PairingQrParser.kt:Bpx1PairingQrParser$fun parse: Bpx1PairingQrPayload?</ID>
+    <ID>ReturnCount:Bpx1Protocol.kt:Bpx1MiBeaconDecoder$fun decode: Bpx1Advertisement?</ID>
+    <ID>ReturnCount:DoubaoVoiceInputController.kt:DoubaoVoiceInputController$private suspend fun receiveResponses: Boolean</ID>
+    <ID>ReturnCount:DoubaoVoiceInputController.kt:DoubaoVoiceInputController$private suspend fun runSession</ID>
+    <ID>ReturnCount:MedicationDraftValidation.kt:@StringRes internal fun AddMedicationUiState.validationError: Int?</ID>
+    <ID>ReturnCount:ScheduleOccurrences.kt:ScheduleOccurrences$fun next: ReminderOccurrence?</ID>
+    <ID>ReturnCount:UnifiedImportPayloadCodec.kt:UnifiedImportPayloadCodec$fun decode: UnifiedImportPayload</ID>
+    <ID>ReturnCount:UnifiedImportPayloadCodec.kt:UnifiedImportPayloadCodec$private fun decodeEnvApiKey: CloudAiApiKeyImport?</ID>
+    <ID>StringShouldBeRawString:DoubaoAsrProtocol.kt:DoubaoAsrProtocol$"{\"extra\":{},\"timestamp_ms\":${packet.timestampMs}}"</ID>
+    <ID>ThrowsCount:GeminiGenerateContentClient.kt:GeminiGenerateContentClient$private fun parseResponse: AiChatResponse</ID>
+    <ID>ThrowsCount:OpenAiCompatibleChatClient.kt:OpenAiCompatibleChatClient$private fun parseResponse: AiChatResponse</ID>
+    <ID>TooGenericExceptionCaught:ApkUpdateDownloader.kt:ApkUpdateDownloader$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:AppUpdateService.kt:GitHubReleaseClient$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:BaseViewModel.kt:BaseViewModel$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:DoubaoVoiceInputController.kt:DoubaoVoiceInputController$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:DrugDataSource.kt:DrugDataSource$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:HealthOcrImageCapture.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:HomeViewModel.kt:HomeViewModel$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:LcdDisplayDetector.kt:LcdDisplayDetector$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MedLogAlarmReceiver.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:OcrTextRecognizer.kt:e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SevenSegmentRecognizer.kt:SevenSegmentRecognizer$e: Exception</ID>
+    <ID>TooManyFunctions:AddMedicationViewModel.kt:AddMedicationViewModel : BaseViewModel</ID>
+    <ID>TooManyFunctions:AppModule.kt:DatabaseModule</ID>
+    <ID>TooManyFunctions:MedicationDao.kt:MedicationDao</ID>
+    <ID>TooManyFunctions:MedicationLogDao.kt:MedicationLogDao</ID>
+    <ID>TooManyFunctions:MedicationRepository.kt:MedicationRepository</ID>
+  </CurrentIssues>
+</SmellBaseline>
