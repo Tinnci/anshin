@@ -51,7 +51,7 @@ jobs:
 
       - name: Build Android Kotlin/Java sources
         if: matrix.language == 'java-kotlin'
-        run: ./gradlew :app:compileDebugKotlin --build-cache --no-daemon
+        run: ./gradlew :app:compileDebugKotlin --no-build-cache --rerun-tasks --no-daemon
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@52cf1852265d99e9bea071b03366fc777a602909 # codeql-bundle-v2.27.4
