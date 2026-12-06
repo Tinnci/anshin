@@ -28,10 +28,15 @@ permissions:
   contents: write
   actions: write
 
+concurrency:
+  group: cut-release
+  cancel-in-progress: false
+
 jobs:
   tag-and-release:
     name: Tag & Trigger Release
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout main (full history)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,22 +44,38 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Verify CI Build passed on main HEAD
+      - name: Wait for CI Build to pass on main HEAD
         if: ${{ inputs.require_ci }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          CONCL=$(gh run list \
-            --workflow=build.yml \
-            --commit="$GITHUB_SHA" \
-            --status=completed \
-            --limit 1 \
-            --json conclusion \
-            --jq '.[0].conclusion // ""')
-          if [ "$CONCL" != "success" ]; then
-            echo "::error::CI Build has not succeeded for $GITHUB_SHA (conclusion='$CONCL'). Wait for CI Build or disable require_ci."
-            exit 1
-          fi
+          HEAD_SHA="$(git rev-parse HEAD)"
+          for attempt in $(seq 1 160); do
+            read -r status conclusion url < <(
+              gh run list \
+                --workflow=build.yml \
+                --commit="$HEAD_SHA" \
+                --limit 1 \
+                --json status,conclusion,url \
+                --jq 'if length > 0 then "\(.[0].status // "") \(.[0].conclusion // "none") \(.[0].url // "-")" else "missing none -" end'
+            )
+            if [ "$status" = "completed" ]; then
+              if [ "$conclusion" = "success" ]; then
+                echo "CI Build passed on $HEAD_SHA ($url)"
+                exit 0
+              fi
+              echo "::error::CI Build on $HEAD_SHA finished with conclusion=$conclusion ($url)"
+              exit 1
+            fi
+            if [ "$status" = "missing" ] && [ "$attempt" -ge 4 ]; then
+              echo "::error::No CI Build run found for $HEAD_SHA. Push to main or disable require_ci."
+              exit 1
+            fi
+            echo "Waiting for CI Build on $HEAD_SHA (status=$status, attempt=$attempt/160)..."
+            sleep 15
+          done
+          echo "::error::Timed out waiting for CI Build on $HEAD_SHA ($url)"
+          exit 1
 
       - name: Compute, tag, and trigger release
         env:
@@ -81,16 +102,27 @@ jobs:
             NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
           fi
 
-          if git rev-parse "$NEW_TAG" >/dev/null 2>&1; then
+          if git show-ref --verify --quiet "refs/tags/$NEW_TAG"; then
             echo "::error::Tag $NEW_TAG already exists."
             exit 1
           fi
 
+          HEAD_SHA="$(git rev-parse HEAD)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$NEW_TAG" -m "Release $NEW_TAG"
-          git push origin "$NEW_TAG"
-          echo "Created and pushed tag $NEW_TAG"
+          git push --atomic origin "refs/tags/$NEW_TAG"
+          echo "Created and pushed tag $NEW_TAG at $HEAD_SHA"
 
           gh workflow run release.yml --ref "$NEW_TAG"
           echo "Triggered release.yml for $NEW_TAG"
+
+          {
+            echo "## Cut Release Summary"
+            echo
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Tag | \`$NEW_TAG\` |"
+            echo "| Commit | \`$HEAD_SHA\` |"
+            echo "| Bump | \`${{ inputs.bump }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
