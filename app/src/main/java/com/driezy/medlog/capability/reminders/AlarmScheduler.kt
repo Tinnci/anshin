@@ -18,7 +18,10 @@ import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private const val MAX_REMINDER_SLOTS = 20
+internal const val MAX_REMINDER_SLOTS = 20
+internal const val ACTION_REMINDER_TAKEN = "ACTION_TAKEN"
+internal const val ACTION_REMINDER_SKIP = "ACTION_SKIP"
+internal const val EXTRA_EARLY_MINUTES = "early_minutes"
 private const val ALARM_PROJECTION_PREFERENCES = "alarm_projection_registry"
 private const val REGISTERED_MEDICATION_IDS = "registered_medication_ids"
 
@@ -300,7 +303,7 @@ class AlarmScheduler @Inject constructor(
                 putExtra(EXTRA_MED_NAME, medication.name)
                 putExtra(EXTRA_TIME_INDEX, timeIndex)
                 putExtra(EXTRA_IS_EARLY, true)
-                putExtra("early_minutes", earlyMinutes)
+                putExtra(EXTRA_EARLY_MINUTES, earlyMinutes)
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

@@ -108,7 +108,7 @@ internal fun SettingsScaffold(
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val context = LocalContext.current
-    var showRestartDialog by remember { mutableStateOf(false) }
+    var showRestartDialog by rememberSaveable { mutableStateOf(false) }
     fun restartApplication() {
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         intent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -208,14 +208,12 @@ internal fun SettingsScaffold(
         }
     }
 
-    // 收集一次性事件
-    LaunchedEffect(Unit) {
-        dataEffects?.collect { effect ->
-            when (effect) {
-                is SettingsUiEffect.Message -> snackbarHostState.showSnackbar(effect.text)
-                SettingsUiEffect.RestartApplication -> {
-                    showRestartDialog = true
-                }
+    // 收集一次性事件（生命周期安全，key 绑定 dataEffects）
+    com.driezy.medlog.ui.util.CollectUiEffects(dataEffects) { effect ->
+        when (effect) {
+            is SettingsUiEffect.Message -> snackbarHostState.showSnackbar(effect.text)
+            SettingsUiEffect.RestartApplication -> {
+                showRestartDialog = true
             }
         }
     }

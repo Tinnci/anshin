@@ -31,6 +31,8 @@ fun BroadcastReceiver.goAsyncSafe(block: suspend CoroutineScope.() -> Unit) {
     CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
         try {
             block()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             AppLog.e(TAG, "Error in BroadcastReceiver async work", e)
         } finally {
@@ -75,7 +77,7 @@ class MedLogAlarmReceiver : BroadcastReceiver() {
         val scheduledMs = intent.getLongExtra(EXTRA_SCHEDULED_MS, nowMs)
 
         when (intent.action) {
-            "ACTION_TAKEN" -> {
+            ACTION_REMINDER_TAKEN -> {
                 goAsyncSafe {
                     val med = medicationRepo.getMedicationById(medId) ?: return@goAsyncSafe
                     val existingLog = logRepo.getLogForScheduledTime(medId, scheduledMs)
@@ -87,7 +89,7 @@ class MedLogAlarmReceiver : BroadcastReceiver() {
                     )
                 }
             }
-            "ACTION_SKIP" -> {
+            ACTION_REMINDER_SKIP -> {
                 goAsyncSafe {
                     val med = medicationRepo.getMedicationById(medId) ?: return@goAsyncSafe
                     val existingLog = logRepo.getLogForScheduledTime(medId, scheduledMs)
@@ -102,7 +104,7 @@ class MedLogAlarmReceiver : BroadcastReceiver() {
             else -> {
                 // 提前预告闹钟：只显示通知，不记录日志、不重新调度
                 if (isEarly) {
-                    val earlyMinutes = intent.getIntExtra("early_minutes", 15)
+                    val earlyMinutes = intent.getIntExtra(EXTRA_EARLY_MINUTES, 15)
                     goAsyncSafe {
                         val med = medicationRepo.getMedicationById(medId) ?: return@goAsyncSafe
                         notificationHelper.showEarlyReminderNotification(

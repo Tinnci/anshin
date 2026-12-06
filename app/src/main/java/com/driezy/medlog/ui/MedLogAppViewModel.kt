@@ -10,9 +10,12 @@ import com.driezy.medlog.data.repository.UserPreferencesRepository
 import com.driezy.medlog.ui.BaseViewModel
 import com.driezy.medlog.ui.navigation.Route
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import java.io.File
 import javax.inject.Inject
@@ -32,6 +35,13 @@ class MedLogAppViewModel @Inject constructor(
         safeLaunch {
             appUpdateManager.checkSilentlyIfDue()
         }
+    }
+
+    private val _navigationEvents = Channel<AppNavigationIntent>(Channel.BUFFERED)
+    val navigationEvents: Flow<AppNavigationIntent> = _navigationEvents.receiveAsFlow()
+
+    fun onNavigationIntent(intent: AppNavigationIntent) {
+        _navigationEvents.trySend(intent)
     }
 
     fun setAppForegroundActive(active: Boolean) {

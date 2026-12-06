@@ -46,9 +46,6 @@ private const val GROUP_REMINDERS = "com.driezy.medlog.REMINDERS"
 /** 打开主界面的 PendingIntent requestCode */
 private const val REQUEST_OPEN_APP = 10001
 
-/** 最大支持的提醒时间数量，也用于 cancel 所有时间槽 */
-private const val MAX_REMINDER_SLOTS = 20
-
 /**
  * 通知显示器。
  *
@@ -248,14 +245,14 @@ class NotificationHelper @Inject constructor(
         if (!notificationManager.areNotificationsEnabled()) return
         val notificationId = (medicationId * 100 + timeIndex).toInt()
         val takenIntent = Intent(context, MedLogAlarmReceiver::class.java).apply {
-            action = "ACTION_TAKEN"
+            action = ACTION_REMINDER_TAKEN
             putExtra(EXTRA_MED_ID, medicationId)
             putExtra(EXTRA_MED_NAME, medicationName)
             putExtra(EXTRA_TIME_INDEX, timeIndex)
             putExtra(EXTRA_SCHEDULED_MS, scheduledTimeMs)
         }
         val skipIntent = Intent(context, MedLogAlarmReceiver::class.java).apply {
-            action = "ACTION_SKIP"
+            action = ACTION_REMINDER_SKIP
             putExtra(EXTRA_MED_ID, medicationId)
             putExtra(EXTRA_MED_NAME, medicationName)
             putExtra(EXTRA_TIME_INDEX, timeIndex)
@@ -317,7 +314,10 @@ class NotificationHelper @Inject constructor(
      */
     fun cancelAllReminderNotifications(medicationId: Long) {
         for (i in 0 until MAX_REMINDER_SLOTS) {
-            notificationManager.cancel((medicationId * 100 + i).toInt())
+            val baseId = (medicationId * 100 + i).toInt()
+            notificationManager.cancel(baseId)
+            notificationManager.cancel(baseId + EARLY_REMINDER_CODE_OFFSET)
+            notificationManager.cancel(baseId + FOLLOW_UP_CODE_OFFSET)
         }
     }
 
@@ -394,7 +394,7 @@ class NotificationHelper @Inject constructor(
         timeIndex: Int = 0,
     ) {
         if (!notificationManager.areNotificationsEnabled()) return
-        val notificationId = (medicationId * 100 + timeIndex).toInt() + 50_000
+        val notificationId = (medicationId * 100 + timeIndex).toInt() + EARLY_REMINDER_CODE_OFFSET
         val notification = NotificationCompat.Builder(context, CHANNEL_EARLY_REMINDER)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(notificationColor)
@@ -442,14 +442,14 @@ class NotificationHelper @Inject constructor(
         if (!notificationManager.areNotificationsEnabled()) return
         val notificationId = (medicationId * 100 + timeIndex).toInt() + FOLLOW_UP_CODE_OFFSET
         val takenIntent = Intent(context, MedLogAlarmReceiver::class.java).apply {
-            action = "ACTION_TAKEN"
+            action = ACTION_REMINDER_TAKEN
             putExtra(EXTRA_MED_ID, medicationId)
             putExtra(EXTRA_MED_NAME, medicationName)
             putExtra(EXTRA_TIME_INDEX, timeIndex)
             putExtra(EXTRA_SCHEDULED_MS, scheduledTimeMs)
         }
         val skipIntent = Intent(context, MedLogAlarmReceiver::class.java).apply {
-            action = "ACTION_SKIP"
+            action = ACTION_REMINDER_SKIP
             putExtra(EXTRA_MED_ID, medicationId)
             putExtra(EXTRA_MED_NAME, medicationName)
             putExtra(EXTRA_TIME_INDEX, timeIndex)

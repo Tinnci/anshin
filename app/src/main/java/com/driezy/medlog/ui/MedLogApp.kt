@@ -62,12 +62,13 @@ import com.driezy.medlog.ui.navigation.TOP_LEVEL_DESTINATIONS
 import com.driezy.medlog.ui.navigation.TopLevelDestination
 import com.driezy.medlog.ui.util.medicationNameLanguage
 import com.driezy.medlog.ui.util.rememberDrugCategoryLabels
+import com.driezy.medlog.ui.util.CollectUiEffects
 import com.driezy.medlog.ui.util.MedLogHapticEffect
 import com.driezy.medlog.ui.util.rememberMedLogHaptics
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MedLogApp(openAddMedication: Boolean = false) {
+fun MedLogApp() {
     val appViewModel: MedLogAppViewModel = hiltViewModel()
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, appViewModel) {
@@ -101,10 +102,13 @@ fun MedLogApp(openAddMedication: Boolean = false) {
     val viewLabel = stringResource(R.string.bpx1_auto_sync_view)
     val performHaptic = rememberMedLogHaptics()
 
-    // 响应快捷方式"添加药品"intent
-    LaunchedEffect(openAddMedication) {
-        if (openAddMedication) {
-            navController.navigate(Route.AddMedication())
+    // 响应快捷方式 / 深链一次性导航事件（消费后不会因配置变更重复触发）
+    CollectUiEffects(appViewModel.navigationEvents) { navIntent ->
+        when (navIntent) {
+            AppNavigationIntent.OpenAddMedication -> navController.navigate(Route.AddMedication())
+            AppNavigationIntent.OpenHistory -> navController.navigate(Route.History) {
+                launchSingleTop = true
+            }
         }
     }
 

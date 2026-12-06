@@ -174,8 +174,7 @@ class SymptomDiaryViewModel @Inject constructor(
     // ── 关闭 Dialog ──────────────────────────────────────────────────────────
 
     fun dismissDialog() {
-        voiceInputController.stop()
-        acceptsVoiceInput = false
+        stopVoiceInput()
         dialogStateFlow.update { (_, draft) -> false to draft }
     }
 
@@ -221,7 +220,16 @@ class SymptomDiaryViewModel @Inject constructor(
 
     fun stopVoiceInput() {
         acceptsVoiceInput = false
+        transcriptAppender = null
+        voiceInputStateFlow.value = VoiceInputUiState()
         voiceInputController.stop()
+    }
+
+    override fun onCleared() {
+        if (acceptsVoiceInput) {
+            voiceInputController.stop()
+        }
+        super.onCleared()
     }
 
     // ── 保存 ─────────────────────────────────────────────────────────────────

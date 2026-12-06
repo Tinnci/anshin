@@ -38,22 +38,33 @@ class DoubaoVoiceInputController @Inject constructor(
 ) : VoiceInputController {
     private val _events = MutableSharedFlow<VoiceInputEvent>(extraBufferCapacity = 16)
     override val events: SharedFlow<VoiceInputEvent> = _events
+    private val sessionLock = Any()
     private var job: Job? = null
+    private var sessionToken: Long = 0L
 
     override fun start() {
-        if (job?.isActive == true) return
-        job = applicationScope.launch {
-            runSession()
+        synchronized(sessionLock) {
+            if (job?.isActive == true) return
+            sessionToken += 1L
+            job = applicationScope.launch {
+                runSession()
+            }
         }
     }
 
     override fun stop() {
-        val activeJob = job ?: return
+        val (activeJob, stoppedToken) = synchronized(sessionLock) {
+            val current = job ?: return
+            job = null
+            current to sessionToken
+        }
         applicationScope.launch {
             activeJob.cancelAndJoin()
-            _events.emit(VoiceInputEvent.Stopped)
+            val shouldEmitStopped = synchronized(sessionLock) { sessionToken == stoppedToken }
+            if (shouldEmitStopped) {
+                _events.emit(VoiceInputEvent.Stopped)
+            }
         }
-        job = null
     }
 
     private suspend fun runSession() {
