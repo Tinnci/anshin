@@ -78,7 +78,11 @@ private val gitCommitCount: String =
 
 android {
     namespace = "com.driezy.medlog"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.driezy.medlog"
