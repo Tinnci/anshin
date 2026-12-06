@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.driezy.medlog.BuildConfig
 import com.driezy.medlog.R
 import com.driezy.medlog.capability.update.model.AppUpdateState
+import com.driezy.medlog.data.repository.UpdateChannel
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
@@ -26,9 +27,11 @@ internal fun SettingsDataContent(
     onReplayWelcome: () -> Unit,
     updateState: AppUpdateState = AppUpdateState.Idle,
     autoCheckUpdates: Boolean = true,
+    updateChannel: UpdateChannel = UpdateChannel.STABLE,
     showUpdateDialog: Boolean = false,
     onCheckForUpdates: () -> Unit = {},
     onToggleAutoCheckUpdates: (Boolean) -> Unit = {},
+    onSelectUpdateChannel: (UpdateChannel) -> Unit = {},
     onOpenUpdateDialog: () -> Unit = {},
     onDismissUpdateDialog: () -> Unit = {},
 ) {
@@ -191,6 +194,11 @@ internal fun SettingsDataContent(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
         HorizontalDivider(modifier = Modifier.padding(horizontal = MedLogSpacing.Large))
+        UpdateChannelSettingRow(
+            updateChannel = updateChannel,
+            onSelectUpdateChannel = onSelectUpdateChannel,
+        )
+        HorizontalDivider(modifier = Modifier.padding(horizontal = MedLogSpacing.Large))
         ListItem(
             content = { Text(stringResource(R.string.settings_replay_title)) },
             supportingContent = { Text(stringResource(R.string.settings_replay_subtitle)) },
@@ -205,4 +213,45 @@ internal fun SettingsDataContent(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
     }
+}
+
+@Composable
+private fun UpdateChannelSettingRow(updateChannel: UpdateChannel, onSelectUpdateChannel: (UpdateChannel) -> Unit) {
+    ListItem(
+        content = { Text(stringResource(R.string.settings_update_channel_title)) },
+        supportingContent = {
+            Text(
+                stringResource(
+                    if (updateChannel == UpdateChannel.DEV) {
+                        R.string.settings_update_channel_dev_desc
+                    } else {
+                        R.string.settings_update_channel_stable_desc
+                    },
+                ),
+            )
+        },
+        trailingContent = {
+            SingleChoiceSegmentedButtonRow {
+                val channels = UpdateChannel.entries
+                channels.forEachIndexed { index, channel ->
+                    SegmentedButton(
+                        selected = updateChannel == channel,
+                        onClick = { onSelectUpdateChannel(channel) },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = channels.size),
+                    ) {
+                        Text(
+                            stringResource(
+                                if (channel == UpdateChannel.DEV) {
+                                    R.string.settings_update_channel_dev
+                                } else {
+                                    R.string.settings_update_channel_stable
+                                },
+                            ),
+                        )
+                    }
+                }
+            }
+        },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
 }

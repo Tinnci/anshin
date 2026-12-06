@@ -9,6 +9,11 @@
     <string name="settings_check_update_failed">Update check failed, tap to retry</string>
     <string name="settings_auto_check_updates_title">Auto-check for updates</string>
     <string name="settings_auto_check_updates_desc">Notify when a new release is available</string>
+    <string name="settings_update_channel_title">Update channel</string>
+    <string name="settings_update_channel_stable">Stable</string>
+    <string name="settings_update_channel_dev">Dev</string>
+    <string name="settings_update_channel_stable_desc">Receive official stable releases only</string>
+    <string name="settings_update_channel_dev_desc">Include RC and beta pre-releases</string>
     <string name="update_dialog_title">New Version Available</string>
     <string name="update_dialog_changelog_title">What\'s changed</string>
     <string name="update_action_download">Download</string>

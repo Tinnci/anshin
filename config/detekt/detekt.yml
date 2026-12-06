@@ -17,6 +17,7 @@ complexity:
     allowedFunctionsPerFile: 25
     allowedFunctionsPerClass: 25
     ignorePrivate: true
+    ignoreOverridden: true
     ignoreAnnotatedFunctions:
       - 'Preview'
 

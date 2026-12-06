@@ -9,6 +9,11 @@
     <string name="settings_check_update_failed">업데이트 확인 실패, 다시 시도</string>
     <string name="settings_auto_check_updates_title">자동 업데이트 확인</string>
     <string name="settings_auto_check_updates_desc">새 버전이 있을 때 알림을 받아 중요한 기능을 놓치지 마세요</string>
+    <string name="settings_update_channel_title">업데이트 채널</string>
+    <string name="settings_update_channel_stable">안정판</string>
+    <string name="settings_update_channel_dev">개발판</string>
+    <string name="settings_update_channel_stable_desc">공식 안정 릴리스만 받습니다</string>
+    <string name="settings_update_channel_dev_desc">RC 및 베타 프리릴리스 포함</string>
     <string name="update_dialog_title">새 버전 출시</string>
     <string name="update_dialog_changelog_title">업데이트 내용</string>
     <string name="update_action_download">다운로드</string>

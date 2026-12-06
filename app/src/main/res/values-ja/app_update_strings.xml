@@ -9,6 +9,11 @@
     <string name="settings_check_update_failed">アップデートの確認に失敗しました。再試行してください</string>
     <string name="settings_auto_check_updates_title">自動アップデート確認</string>
     <string name="settings_auto_check_updates_desc">新機能を見逃さないよう、更新がある際にお知らせします</string>
+    <string name="settings_update_channel_title">アップデートチャネル</string>
+    <string name="settings_update_channel_stable">安定版</string>
+    <string name="settings_update_channel_dev">開発版</string>
+    <string name="settings_update_channel_stable_desc">正式リリースのみを受け取ります</string>
+    <string name="settings_update_channel_dev_desc">RC・ベータなどのプレリリースも含みます</string>
     <string name="update_dialog_title">新しいバージョンがあります</string>
     <string name="update_dialog_changelog_title">更新内容</string>
     <string name="update_action_download">ダウンロード</string>

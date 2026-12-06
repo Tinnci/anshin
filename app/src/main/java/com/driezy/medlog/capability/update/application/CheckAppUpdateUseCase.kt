@@ -6,6 +6,7 @@ import com.driezy.medlog.capability.update.model.AppUpdateInfo
 import com.driezy.medlog.capability.update.model.SemVer
 import com.driezy.medlog.capability.update.remote.AppUpdateService
 import com.driezy.medlog.capability.update.remote.GitHubReleaseAssetDto
+import com.driezy.medlog.data.repository.UpdateChannel
 import javax.inject.Inject
 
 class CheckAppUpdateUseCase @Inject constructor(private val updateService: AppUpdateService) {
@@ -13,8 +14,9 @@ class CheckAppUpdateUseCase @Inject constructor(private val updateService: AppUp
     suspend operator fun invoke(
         currentVersionName: String = BuildConfig.VERSION_NAME,
         supportedAbis: Array<String> = runCatching { Build.SUPPORTED_ABIS }.getOrNull() ?: emptyArray(),
+        channel: UpdateChannel = UpdateChannel.STABLE,
     ): Result<AppUpdateInfo> = runCatching {
-        val release = updateService.fetchLatestRelease().getOrThrow()
+        val release = updateService.fetchLatestRelease(channel).getOrThrow()
         val latestTag = release.tagName.trim()
         val latestSemVer = SemVer.parseOrNull(latestTag)
             ?: throw IllegalStateException("Could not parse latest release version: $latestTag")
@@ -40,6 +42,8 @@ class CheckAppUpdateUseCase @Inject constructor(private val updateService: AppUp
             downloadFileName = bestAsset?.name,
             fileSize = bestAsset?.size ?: 0L,
             sha256SumsUrl = sha256SumsAsset?.browserDownloadUrl,
+            channel = channel,
+            isPrerelease = release.prerelease,
         )
     }
 

@@ -1,5 +1,7 @@
 package com.driezy.medlog.capability.update.model
 
+import com.driezy.medlog.data.repository.UpdateChannel
+
 data class AppUpdateInfo(
     val currentVersion: String,
     val latestVersion: String,
@@ -12,6 +14,8 @@ data class AppUpdateInfo(
     val downloadFileName: String?,
     val fileSize: Long,
     val sha256SumsUrl: String? = null,
+    val channel: UpdateChannel = UpdateChannel.STABLE,
+    val isPrerelease: Boolean = false,
 )
 
 sealed interface AppUpdateState {

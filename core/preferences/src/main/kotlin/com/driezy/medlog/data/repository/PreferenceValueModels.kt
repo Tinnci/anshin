@@ -100,3 +100,13 @@ enum class CloudAiProvider(val providerName: String, val defaultModel: String) {
 }
 
 enum class OpenAiCompatibleCloudAuthMode { API_KEY_HEADER, BEARER }
+
+enum class UpdateChannel {
+    STABLE,
+    DEV,
+    ;
+
+    companion object {
+        fun fromStoredName(name: String?): UpdateChannel = entries.firstOrNull { it.name == name } ?: STABLE
+    }
+}

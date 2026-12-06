@@ -15,6 +15,7 @@ fun DataSettingsScreen(
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val showUpdateDialog by viewModel.showUpdateDialog.collectAsStateWithLifecycle()
     val autoCheckUpdates by viewModel.autoCheckUpdates.collectAsStateWithLifecycle()
+    val updateChannel by viewModel.updateChannel.collectAsStateWithLifecycle()
 
     SettingsScaffold(
         mode = SettingsScreenMode.DATA,
@@ -27,8 +28,10 @@ fun DataSettingsScreen(
         updateState = updateState,
         showUpdateDialog = showUpdateDialog,
         autoCheckUpdates = autoCheckUpdates,
+        updateChannel = updateChannel,
         onCheckForUpdates = viewModel::checkForUpdates,
         onToggleAutoCheckUpdates = viewModel::setAutoCheckUpdates,
+        onSelectUpdateChannel = viewModel::setUpdateChannel,
         onOpenUpdateDialog = viewModel::openUpdateDialog,
         onDismissUpdateDialog = viewModel::dismissUpdateDialog,
     )

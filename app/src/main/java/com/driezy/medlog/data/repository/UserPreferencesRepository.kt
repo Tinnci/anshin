@@ -138,6 +138,7 @@ data class SettingsPreferences(
     // ── 版本更新偏好 ───────────────────────────────────────────────────────────
     val autoCheckUpdates: Boolean = true,
     val lastUpdateCheckTime: Long = 0L,
+    val updateChannel: UpdateChannel = UpdateChannel.STABLE,
 ) {
     fun cloudAiModelFor(provider: CloudAiProvider): String = when (provider) {
         CloudAiProvider.MIMO -> mimoCloudAiModel.ifBlank { provider.defaultModel }
@@ -265,6 +266,7 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
         // 版本更新检查
         val AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
         val LAST_UPDATE_CHECK_TIME = androidx.datastore.preferences.core.longPreferencesKey("last_update_check_time")
+        val UPDATE_CHANNEL = stringPreferencesKey("update_channel")
 
         private fun cloudAiModelKey(provider: CloudAiProvider): Preferences.Key<String> = when (provider) {
             CloudAiProvider.MIMO -> CLOUD_AI_MIMO_MODEL
@@ -387,6 +389,7 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
                 openAiCompatibleProviderName = prefs[OPENAI_COMPATIBLE_PROVIDER_NAME] ?: "OpenAI-compatible",
                 autoCheckUpdates = prefs[AUTO_CHECK_UPDATES] ?: true,
                 lastUpdateCheckTime = prefs[LAST_UPDATE_CHECK_TIME] ?: 0L,
+                updateChannel = UpdateChannel.fromStoredName(prefs[UPDATE_CHANNEL]),
             )
         }
 
@@ -465,6 +468,7 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
             UpdatePreferenceState(
                 autoCheckUpdates = it.autoCheckUpdates,
                 lastUpdateCheckTime = it.lastUpdateCheckTime,
+                updateChannel = it.updateChannel,
             )
         }
         .distinctUntilChanged()
@@ -475,6 +479,10 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
 
     override suspend fun updateLastUpdateCheckTime(timestamp: Long) {
         dataStore.edit { it[LAST_UPDATE_CHECK_TIME] = timestamp }
+    }
+
+    override suspend fun updateChannel(channel: UpdateChannel) {
+        dataStore.edit { it[UPDATE_CHANNEL] = channel.name }
     }
 
     override suspend fun updatePersistentReminder(enabled: Boolean) {

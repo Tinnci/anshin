@@ -126,10 +126,15 @@ interface WidgetPreferences {
     )
 }
 
-data class UpdatePreferenceState(val autoCheckUpdates: Boolean = true, val lastUpdateCheckTime: Long = 0L)
+data class UpdatePreferenceState(
+    val autoCheckUpdates: Boolean = true,
+    val lastUpdateCheckTime: Long = 0L,
+    val updateChannel: UpdateChannel = UpdateChannel.STABLE,
+)
 
 interface UpdatePreferences {
     val update: Flow<UpdatePreferenceState>
     suspend fun updateAutoCheckUpdates(enabled: Boolean)
     suspend fun updateLastUpdateCheckTime(timestamp: Long)
+    suspend fun updateChannel(channel: UpdateChannel)
 }

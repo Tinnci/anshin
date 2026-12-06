@@ -31,7 +31,8 @@ class AppUpdateManager @Inject constructor(
     suspend fun checkForUpdates(isUserInitiated: Boolean = true): AppUpdateState {
         _updateState.value = AppUpdateState.Checking
         _downloadState.value = AppUpdateDownloadState.Idle
-        val result = checkAppUpdateUseCase()
+        val channel = updatePreferences.update.first().updateChannel
+        val result = checkAppUpdateUseCase(channel = channel)
         val newState = result.fold(
             onSuccess = { info: AppUpdateInfo ->
                 updatePreferences.updateLastUpdateCheckTime(System.currentTimeMillis())
@@ -59,7 +60,7 @@ class AppUpdateManager @Inject constructor(
         val now = System.currentTimeMillis()
         if (now - lastCheck < 24 * 60 * 60 * 1000L) return
 
-        val result = checkAppUpdateUseCase()
+        val result = checkAppUpdateUseCase(channel = prefState.updateChannel)
         result.onSuccess { info ->
             updatePreferences.updateLastUpdateCheckTime(now)
             if (info.isUpdateAvailable) {
@@ -99,6 +100,12 @@ class AppUpdateManager @Inject constructor(
     }
 
     fun createInstallIntent(apkFile: File): Intent = apkDownloader.createInstallIntent(apkFile)
+
+    fun resetUpdateState() {
+        _updateState.value = AppUpdateState.Idle
+        _downloadState.value = AppUpdateDownloadState.Idle
+        _showUpdateDialog.value = false
+    }
 
     fun openUpdateDialog() {
         if (_updateState.value is AppUpdateState.UpdateAvailable) {

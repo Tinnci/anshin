@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.driezy.medlog.R
 import com.driezy.medlog.capability.update.model.AppUpdateState
 import com.driezy.medlog.data.repository.ThemeMode
+import com.driezy.medlog.data.repository.UpdateChannel
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
@@ -98,8 +99,10 @@ internal fun SettingsScaffold(
     updateState: AppUpdateState = AppUpdateState.Idle,
     showUpdateDialog: Boolean = false,
     autoCheckUpdates: Boolean = true,
+    updateChannel: UpdateChannel = UpdateChannel.STABLE,
     onCheckForUpdates: () -> Unit = {},
     onToggleAutoCheckUpdates: (Boolean) -> Unit = {},
+    onSelectUpdateChannel: (UpdateChannel) -> Unit = {},
     onOpenUpdateDialog: () -> Unit = {},
     onDismissUpdateDialog: () -> Unit = {},
 ) {
@@ -375,8 +378,10 @@ internal fun SettingsScaffold(
                         updateState = updateState,
                         showUpdateDialog = showUpdateDialog,
                         autoCheckUpdates = autoCheckUpdates,
+                        updateChannel = updateChannel,
                         onCheckForUpdates = onCheckForUpdates,
                         onToggleAutoCheckUpdates = onToggleAutoCheckUpdates,
+                        onSelectUpdateChannel = onSelectUpdateChannel,
                         onOpenUpdateDialog = onOpenUpdateDialog,
                         onDismissUpdateDialog = onDismissUpdateDialog,
                     )

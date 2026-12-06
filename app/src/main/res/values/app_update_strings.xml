@@ -9,6 +9,11 @@
     <string name="settings_check_update_failed">检查更新失败，点击重试</string>
     <string name="settings_auto_check_updates_title">自动检查更新</string>
     <string name="settings_auto_check_updates_desc">在有新版本时提醒，避免错过重要功能</string>
+    <string name="settings_update_channel_title">更新渠道</string>
+    <string name="settings_update_channel_stable">稳定版</string>
+    <string name="settings_update_channel_dev">预览版</string>
+    <string name="settings_update_channel_stable_desc">仅接收正式稳定版本</string>
+    <string name="settings_update_channel_dev_desc">提前体验 RC / 测试预发布版本</string>
     <string name="update_dialog_title">发现新版本</string>
     <string name="update_dialog_changelog_title">更新内容</string>
     <string name="update_action_download">下载更新</string>

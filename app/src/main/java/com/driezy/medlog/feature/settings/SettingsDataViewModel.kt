@@ -6,6 +6,7 @@ import com.driezy.medlog.R
 import com.driezy.medlog.capability.update.application.AppUpdateManager
 import com.driezy.medlog.capability.update.model.AppUpdateState
 import com.driezy.medlog.data.repository.OnboardingPreferences
+import com.driezy.medlog.data.repository.UpdateChannel
 import com.driezy.medlog.data.repository.UpdatePreferences
 import com.driezy.medlog.feature.settings.application.BackupRestoreUseCase
 import com.driezy.medlog.ui.BaseViewModel
@@ -40,6 +41,9 @@ class SettingsDataViewModel @Inject constructor(
     val autoCheckUpdates = updatePreferences.update
         .map { it.autoCheckUpdates }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+    val updateChannel = updatePreferences.update
+        .map { it.updateChannel }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UpdateChannel.STABLE)
 
     fun onAction(action: SettingsUiAction) {
         when (action) {
@@ -70,6 +74,13 @@ class SettingsDataViewModel @Inject constructor(
     fun setAutoCheckUpdates(enabled: Boolean) {
         safeLaunch {
             updatePreferences.updateAutoCheckUpdates(enabled)
+        }
+    }
+
+    fun setUpdateChannel(channel: UpdateChannel) {
+        safeLaunch {
+            updatePreferences.updateChannel(channel)
+            appUpdateManager.resetUpdateState()
         }
     }
 
