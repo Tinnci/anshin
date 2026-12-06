@@ -1,5 +1,8 @@
 package com.driezy.medlog.ui.components.expressive
 
+import androidx.compose.ui.unit.dp
+import com.driezy.medlog.ui.theme.MedLogAmbientTint
+import com.driezy.medlog.ui.theme.MedLogConcentricShape
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -9,6 +12,19 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 class ExpressiveComponentsMathTest {
+
+    @Test
+    fun `concentric shape solver stays parallel when rounded and agrees at zero`() {
+        assertEquals(0.dp, MedLogConcentricShape.outerRadius(innerRadius = 0.dp, padding = 10.dp))
+        assertEquals(24.dp, MedLogConcentricShape.outerRadius(innerRadius = 14.dp, padding = 10.dp))
+        assertEquals(32.dp, MedLogConcentricShape.outerRadius(innerRadius = 22.dp, padding = 10.dp))
+
+        // Ambient tint wraps negative/overflow hours safely and varies across day periods.
+        val dawn = MedLogAmbientTint.forHour(7, darkTheme = false)
+        val night = MedLogAmbientTint.forHour(23, darkTheme = false)
+        assertNotEquals(dawn, night)
+        assertEquals(dawn, MedLogAmbientTint.forHour(31, darkTheme = false))
+    }
 
     @Test
     fun `equal area sizing preserves area within 0_05 percent across aspect ratios`() {

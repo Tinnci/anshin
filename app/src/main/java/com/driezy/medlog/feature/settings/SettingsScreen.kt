@@ -379,6 +379,9 @@ internal fun SettingsScaffold(
                             onAction(SettingsUiAction.ResetWelcome)
                             onNavigateToWelcome()
                         },
+                        onReplayGuidedTour = {
+                            onAction(SettingsUiAction.ReplayGuidedTour)
+                        },
                         updateState = updateState,
                         showUpdateDialog = showUpdateDialog,
                         autoCheckUpdates = autoCheckUpdates,

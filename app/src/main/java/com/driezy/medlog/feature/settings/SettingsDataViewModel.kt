@@ -48,6 +48,7 @@ class SettingsDataViewModel @Inject constructor(
             is SettingsUiAction.Backup -> backup(action)
             is SettingsUiAction.Restore -> restore(action)
             SettingsUiAction.ResetWelcome -> safeLaunch { onboardingPreferences.updateHasSeenWelcome(false) }
+            SettingsUiAction.ReplayGuidedTour -> safeLaunch { onboardingPreferences.updateHasSeenGuidedTour(false) }
         }
     }
 

@@ -109,4 +109,22 @@
     <string name="settings_ai_connection_section_title">プロバイダーと認証</string>
     <string name="settings_ai_connection_section_desc">プロバイダー選択、API キー設定、任意エンドポイント</string>
     <string name="settings_ai_features_section_title">機能とプライバシー設定</string>
+    <string name="guided_tour_skip">スキップ</string>
+    <string name="guided_tour_back">戻る</string>
+    <string name="guided_tour_next">次へ</string>
+    <string name="guided_tour_done">はじめる</string>
+    <string name="guided_tour_step1_title">ワンタップで服薬記録</string>
+    <string name="guided_tour_step1_body">ホームのお薬カードをタップするだけで記録でき、取り消しもワンタップです。</string>
+    <string name="guided_tour_step2_title">ウィジェットと旅行モード</string>
+    <string name="guided_tour_step2_body">2×2・4×2・4×4 のウィジェットと旅行時差モードに対応し、いつでも予定を確認できます。</string>
+    <string name="guided_tour_step3_title">Bluetooth 血圧計と OCR</string>
+    <string name="guided_tour_step3_body">BPX1 血圧計の自動同期やカメラ読み取りで、健康記録を手入力なしで保存できます。</string>
+    <string name="guided_tour_step4_title">心地よい外観カスタマイズ</string>
+    <string name="guided_tour_step4_body">外観設定でカラーパレットや文字サイズを自由に調整でき、このツアーはいつでも再再生できます。</string>
+    <string name="guided_tour_demo_med_name">ビタミン D3 · 08:00</string>
+    <string name="guided_tour_demo_tap_hint">タップして感触を試す</string>
+    <string name="guided_tour_demo_taken">記録済み · 進捗を更新しました</string>
+    <string name="guided_tour_demo_palette_hint">右の更新ボタンでリキッド配色を体験</string>
+    <string name="settings_replay_tour_title">インタラクティブツアーを再再生</string>
+    <string name="settings_replay_tour_subtitle">服薬記録・ウィジェット・Bluetooth 同期・外観設定をもう一度確認</string>
 </resources>

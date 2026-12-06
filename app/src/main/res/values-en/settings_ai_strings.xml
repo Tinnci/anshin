@@ -110,4 +110,22 @@
     <string name="settings_ai_connection_section_title">Provider &amp; Credentials</string>
     <string name="settings_ai_connection_section_desc">Pick a provider, configure your API key, and optionally customize the endpoint</string>
     <string name="settings_ai_features_section_title">Capabilities &amp; Privacy</string>
+    <string name="guided_tour_skip">Skip</string>
+    <string name="guided_tour_back">Back</string>
+    <string name="guided_tour_next">Next</string>
+    <string name="guided_tour_done">Get started</string>
+    <string name="guided_tour_step1_title">Tactile 1-Tap Check-Off</string>
+    <string name="guided_tour_step1_body">Tap any medication card on Home to log a dose with instant progress updates and 1-tap undo.</string>
+    <string name="guided_tour_step2_title">Home Widgets &amp; Travel Mode</string>
+    <string name="guided_tour_step2_body">Pin 2×2, 4×2, or 4×4 widgets and enable Travel Mode so reminders stay anchored to your home timezone.</string>
+    <string name="guided_tour_step3_title">Wireless BLE &amp; Camera OCR</string>
+    <string name="guided_tour_step3_body">Auto-sync readings from BPX1 monitors or scan 7-segment medical displays without manual typing.</string>
+    <string name="guided_tour_step4_title">Warm, Personal Appearance</string>
+    <string name="guided_tour_step4_body">Customize palettes, typography, and density in Appearance Settings—and replay this tour anytime.</string>
+    <string name="guided_tour_demo_med_name">Vitamin D3 · 08:00</string>
+    <string name="guided_tour_demo_tap_hint">Tap the card to feel it</string>
+    <string name="guided_tour_demo_taken">Logged · Daily progress updated</string>
+    <string name="guided_tour_demo_palette_hint">Tap refresh to try the liquid palette morph</string>
+    <string name="settings_replay_tour_title">Replay Interactive Tour</string>
+    <string name="settings_replay_tour_subtitle">Revisit check-off, widgets, BLE sync, and appearance customization</string>
 </resources>

@@ -55,6 +55,7 @@ import com.driezy.medlog.feature.settings.ModuleSettingsScreen
 import com.driezy.medlog.feature.settings.ReminderSettingsScreen
 import com.driezy.medlog.feature.settings.SettingsScreen
 import com.driezy.medlog.feature.settings.WidgetSettingsScreen
+import com.driezy.medlog.ui.components.expressive.GuidedTourSheet
 import com.driezy.medlog.ui.navigation.MedLogNavigationWrapper
 import com.driezy.medlog.ui.navigation.Route
 import com.driezy.medlog.ui.navigation.TOP_LEVEL_DESTINATIONS
@@ -243,6 +244,8 @@ fun MedLogApp() {
                 }
             },
         )
+    } else if (featureFlags.hasSeenWelcome && !featureFlags.hasSeenGuidedTour && !isOnWelcome) {
+        GuidedTourSheet(onDismiss = appViewModel::completeGuidedTour)
     }
 }
 

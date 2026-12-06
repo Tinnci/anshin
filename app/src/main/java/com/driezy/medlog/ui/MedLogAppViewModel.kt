@@ -26,7 +26,7 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class MedLogAppViewModel @Inject constructor(
-    prefsRepository: UserPreferencesRepository,
+    private val prefsRepository: UserPreferencesRepository,
     private val bpx1SyncService: Bpx1SyncService,
     private val appUpdateManager: AppUpdateManager,
 ) : BaseViewModel() {
@@ -42,6 +42,10 @@ class MedLogAppViewModel @Inject constructor(
 
     fun onNavigationIntent(intent: AppNavigationIntent) {
         _navigationEvents.trySend(intent)
+    }
+
+    fun completeGuidedTour() {
+        safeLaunch { prefsRepository.updateHasSeenGuidedTour(true) }
     }
 
     fun setAppForegroundActive(active: Boolean) {

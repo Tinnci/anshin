@@ -25,6 +25,7 @@ internal fun SettingsDataContent(
     onBackupClick: (String) -> Unit,
     onRestoreClick: () -> Unit,
     onReplayWelcome: () -> Unit,
+    onReplayGuidedTour: () -> Unit = {},
     updateState: AppUpdateState = AppUpdateState.Idle,
     autoCheckUpdates: Boolean = true,
     updateChannel: UpdateChannel = UpdateChannel.STABLE,
@@ -197,6 +198,20 @@ internal fun SettingsDataContent(
         UpdateChannelSettingRow(
             updateChannel = updateChannel,
             onSelectUpdateChannel = onSelectUpdateChannel,
+        )
+        HorizontalDivider(modifier = Modifier.padding(horizontal = MedLogSpacing.Large))
+        ListItem(
+            content = { Text(stringResource(R.string.settings_replay_tour_title)) },
+            supportingContent = { Text(stringResource(R.string.settings_replay_tour_subtitle)) },
+            leadingContent = {
+                MedLogIcon(
+                    MedLogIcons.AutoAwesome,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            modifier = Modifier.clickable(onClick = onReplayGuidedTour),
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
         HorizontalDivider(modifier = Modifier.padding(horizontal = MedLogSpacing.Large))
         ListItem(

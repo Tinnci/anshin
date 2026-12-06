@@ -43,6 +43,8 @@ data class SettingsPreferences(
     val bedMinute: Int = 0,
     /** 是否已完成欢迎引导（首次启动标志） */
     val hasSeenWelcome: Boolean = false,
+    /** 是否已完成交互式功能导览 */
+    val hasSeenGuidedTour: Boolean = false,
     /**
      * 旅行模式：开启后考虑按「家乡时区」计算提醒时间。
      */
@@ -201,6 +203,7 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
         val BED_HOUR = intPreferencesKey("bed_hour")
         val BED_MIN = intPreferencesKey("bed_minute")
         val HAS_SEEN_WELCOME = booleanPreferencesKey("has_seen_welcome")
+        val HAS_SEEN_GUIDED_TOUR = booleanPreferencesKey("has_seen_guided_tour")
         val TRAVEL_MODE = booleanPreferencesKey("travel_mode")
         val HOME_TIMEZONE_ID = stringPreferencesKey("home_timezone_id")
 
@@ -334,6 +337,7 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
                 dinnerHour = dinnerTime.hour, dinnerMinute = dinnerTime.minute,
                 bedHour = bedTime.hour, bedMinute = bedTime.minute,
                 hasSeenWelcome = prefs[HAS_SEEN_WELCOME] ?: false,
+                hasSeenGuidedTour = prefs[HAS_SEEN_GUIDED_TOUR] ?: false,
                 travelMode = prefs[TRAVEL_MODE] ?: false,
                 homeTimeZoneId = prefs[HOME_TIMEZONE_ID] ?: "",
                 enableSymptomDiary = prefs[ENABLE_SYMPTOM_DIARY] ?: true,
@@ -460,7 +464,7 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
     }.distinctUntilChanged()
 
     override val onboarding: Flow<OnboardingPreferenceState> = settingsFlow
-        .map { OnboardingPreferenceState(it.hasSeenWelcome) }
+        .map { OnboardingPreferenceState(it.hasSeenWelcome, it.hasSeenGuidedTour) }
         .distinctUntilChanged()
 
     override val update: Flow<UpdatePreferenceState> = settingsFlow
@@ -541,6 +545,12 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
                 prefs[SHOW_TCM_IN_CATALOG] = prefs[HAS_SEEN_WELCOME] == true
             }
             prefs[HAS_SEEN_WELCOME] = seen
+        }
+    }
+
+    override suspend fun updateHasSeenGuidedTour(seen: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[HAS_SEEN_GUIDED_TOUR] = seen
         }
     }
 

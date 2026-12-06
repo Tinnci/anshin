@@ -83,6 +83,7 @@ sealed interface SettingsUiAction {
     ) : Widget
 
     data object ResetWelcome : Data
+    data object ReplayGuidedTour : Data
     data class Backup(val uri: Uri) : Data
     data class Restore(val uri: Uri) : Data
 }

@@ -109,4 +109,22 @@
     <string name="settings_ai_connection_section_title">제공자 및 인증</string>
     <string name="settings_ai_connection_section_desc">제공자 선택, API 키 설정 및 선택적 엔드포인트 구성</string>
     <string name="settings_ai_features_section_title">기능 및 개인정보 설정</string>
+    <string name="guided_tour_skip">건너뛰기</string>
+    <string name="guided_tour_back">이전</string>
+    <string name="guided_tour_next">다음</string>
+    <string name="guided_tour_done">시작하기</string>
+    <string name="guided_tour_step1_title">원탭 복약 체크</string>
+    <string name="guided_tour_step1_body">홈 화면의 약 카드를 탭하면 즉시 기록되며 실수해도 한 번에 실행 취소할 수 있습니다.</string>
+    <string name="guided_tour_step2_title">홈 위젯 및 여행 모드</string>
+    <string name="guided_tour_step2_body">2×2, 4×2, 4×4 위젯과 여행 시간대 모드를 지원해 언제든 다음 복약 시간을 확인합니다.</string>
+    <string name="guided_tour_step3_title">블루투스 혈압계 및 OCR</string>
+    <string name="guided_tour_step3_body">BPX1 혈압계 자동 동기화와 카메라 인식으로 건강 수치를 손쉽게 기록합니다.</string>
+    <string name="guided_tour_step4_title">편안한 테마 맞춤 설정</string>
+    <string name="guided_tour_step4_body">외관 설정에서 색상 팔레트와 글자 크기를 조정하고 언제든 이 투어를 다시 볼 수 있습니다.</string>
+    <string name="guided_tour_demo_med_name">비타민 D3 · 08:00</string>
+    <string name="guided_tour_demo_tap_hint">카드를 탭해 체험해 보세요</string>
+    <string name="guided_tour_demo_taken">기록 완료 · 오늘 진행률이 업데이트됨</string>
+    <string name="guided_tour_demo_palette_hint">오른쪽 새로고침 버튼으로 리퀴드 팔레트 체험</string>
+    <string name="settings_replay_tour_title">인터랙티브 투어 다시 보기</string>
+    <string name="settings_replay_tour_subtitle">복약 체크, 위젯, 블루투스 동기화, 외관 설정 다시 살펴보기</string>
 </resources>

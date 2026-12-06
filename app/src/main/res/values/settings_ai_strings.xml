@@ -109,4 +109,22 @@
     <string name="settings_ai_connection_section_title">连接与凭证</string>
     <string name="settings_ai_connection_section_desc">选择服务商、配置 API Key 与可选自定义端点</string>
     <string name="settings_ai_features_section_title">功能与隐私控制</string>
+    <string name="guided_tour_skip">跳过</string>
+    <string name="guided_tour_back">上一步</string>
+    <string name="guided_tour_next">下一步</string>
+    <string name="guided_tour_done">开始安心记录</string>
+    <string name="guided_tour_step1_title">轻点即刻打卡</string>
+    <string name="guided_tour_step1_body">点击首页药品卡片即可记录服药并实时更新今日进度，误触也可一键撤销。</string>
+    <string name="guided_tour_step2_title">桌面小组件与旅行时区</string>
+    <string name="guided_tour_step2_body">支持 2×2、4×2、4×4 三种桌面小组件与跨时区旅行模式，打开手机即可查看下次服药。</string>
+    <string name="guided_tour_step3_title">血压计蓝牙直连与 OCR</string>
+    <string name="guided_tour_step3_body">支持 BPX1 血压计自动同步与相机七段数码管识别，健康指标无需手抄。</string>
+    <string name="guided_tour_step4_title">柔和配色与个性化外观</string>
+    <string name="guided_tour_step4_body">在「外观设置」中自由切换主题色板、字号与密度，随时在设置中重播本导览。</string>
+    <string name="guided_tour_demo_med_name">维生素 D3 · 08:00</string>
+    <string name="guided_tour_demo_tap_hint">点一下试试手感</string>
+    <string name="guided_tour_demo_taken">已打卡 · 今日进度已更新</string>
+    <string name="guided_tour_demo_palette_hint">点右侧刷新按钮体验液态配色切换</string>
+    <string name="settings_replay_tour_title">重播交互式功能导览</string>
+    <string name="settings_replay_tour_subtitle">快速回顾打卡、小组件、蓝牙同步与外观自定义</string>
 </resources>
