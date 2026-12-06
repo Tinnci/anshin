@@ -20,13 +20,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.driezy.medlog.R
+import com.driezy.medlog.capability.voice.VoiceInputPhase
+import com.driezy.medlog.capability.voice.VoiceInputUiState
 import com.driezy.medlog.data.model.SymptomLog
 import com.driezy.medlog.ui.components.messageText
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
-import com.driezy.medlog.voice.VoiceInputPhase
-import com.driezy.medlog.voice.VoiceInputUiState
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter

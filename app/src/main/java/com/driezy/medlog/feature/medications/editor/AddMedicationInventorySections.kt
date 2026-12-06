@@ -10,12 +10,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.driezy.medlog.R
+import com.driezy.medlog.capability.voice.VoiceInputPhase
 import com.driezy.medlog.ui.components.VoiceInputTrailingIcon
 import com.driezy.medlog.ui.components.messageText
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
 import com.driezy.medlog.ui.util.icon
-import com.driezy.medlog.voice.VoiceInputPhase
 import java.util.*
 
 @Composable

@@ -415,26 +415,3 @@ class AndroidBpx1BleClient @Inject constructor(
         const val ERROR_PERMISSION_DENIED = Bpx1ScanEvent.Failure.PERMISSION_DENIED
     }
 }
-
-internal const val MAX_SCAN_RESULT_AGE_MILLIS = 5L * 60 * 1_000L
-
-/**
- * Converts a BLE [ScanResult.getTimestampNanos] (elapsed-realtime monotonic clock) into a
- * wall-clock epoch timestamp, falling back to [clockMillis] when the scan timestamp is missing,
- * ahead of [elapsedRealtimeNanos], or older than [MAX_SCAN_RESULT_AGE_MILLIS].
- */
-internal fun resolveScanResultTimestampMillis(
-    clockMillis: Long,
-    elapsedRealtimeNanos: Long,
-    scanResultTimestampNanos: Long,
-): Long {
-    if (scanResultTimestampNanos <= 0L || elapsedRealtimeNanos < scanResultTimestampNanos) {
-        return clockMillis
-    }
-    val ageMillis = (elapsedRealtimeNanos - scanResultTimestampNanos) / 1_000_000L
-    return if (ageMillis in 0L..MAX_SCAN_RESULT_AGE_MILLIS) {
-        clockMillis - ageMillis
-    } else {
-        clockMillis
-    }
-}

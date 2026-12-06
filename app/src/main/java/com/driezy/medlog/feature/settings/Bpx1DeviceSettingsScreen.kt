@@ -88,12 +88,12 @@ import com.driezy.medlog.capability.bpx1.Bpx1PairingQrParser
 import com.driezy.medlog.capability.bpx1.Bpx1PayloadStatus
 import com.driezy.medlog.capability.bpx1.Bpx1Protocol
 import com.driezy.medlog.capability.bpx1.requiredBpx1Permissions
+import com.driezy.medlog.capability.qr.QrScannerPage
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
-import com.driezy.medlog.ui.qr.QrScannerPage
 import com.driezy.medlog.ui.theme.MedLogSpacing
-import com.driezy.medlog.ui.utils.MedLogHapticEffect
-import com.driezy.medlog.ui.utils.rememberMedLogHaptics
+import com.driezy.medlog.ui.util.MedLogHapticEffect
+import com.driezy.medlog.ui.util.rememberMedLogHaptics
 import kotlinx.coroutines.launch
 
 private enum class Bpx1PendingAction { SCAN, CONNECT }

@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.driezy.medlog.R
+import com.driezy.medlog.capability.qr.generateQrBitmap
 import com.driezy.medlog.data.model.TimePeriod
 import com.driezy.medlog.feature.medications.application.PlanExport
 import com.driezy.medlog.feature.medications.application.PlanExportCodec
@@ -57,7 +58,6 @@ import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
 import com.driezy.medlog.ui.util.formatDose
 import com.driezy.medlog.ui.util.labelRes
-import com.driezy.medlog.ui.utils.generateQrBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -272,7 +272,7 @@ internal fun MedicationQrDialog(
                 dismissOnBackPress = true,
             ),
         ) {
-            com.driezy.medlog.ui.qr.QrScannerPage(
+            com.driezy.medlog.capability.qr.QrScannerPage(
                 onResult = { raw ->
                     showScanner = false
                     onQrScanned(raw)

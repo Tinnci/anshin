@@ -6,6 +6,11 @@ import com.driezy.medlog.capability.bpx1.Bpx1Measurement
 import com.driezy.medlog.capability.bpx1.application.Bpx1AutoSyncEvent
 import com.driezy.medlog.capability.bpx1.application.Bpx1ServiceStatus
 import com.driezy.medlog.capability.bpx1.application.Bpx1SyncService
+import com.driezy.medlog.capability.voice.VoiceInputController
+import com.driezy.medlog.capability.voice.VoiceInputEvent
+import com.driezy.medlog.capability.voice.VoiceInputPhase
+import com.driezy.medlog.capability.voice.VoiceInputUiState
+import com.driezy.medlog.capability.voice.VoiceTranscriptAppender
 import com.driezy.medlog.data.model.AiUsageFeature
 import com.driezy.medlog.data.model.BloodPressureClassification
 import com.driezy.medlog.data.model.BmiClassification
@@ -22,11 +27,6 @@ import com.driezy.medlog.feature.health.application.HealthInsightGenerationUseCa
 import com.driezy.medlog.ui.BaseViewModel
 import com.driezy.medlog.ui.util.formatDose
 import com.driezy.medlog.util.AppLog
-import com.driezy.medlog.voice.VoiceInputController
-import com.driezy.medlog.voice.VoiceInputEvent
-import com.driezy.medlog.voice.VoiceInputPhase
-import com.driezy.medlog.voice.VoiceInputUiState
-import com.driezy.medlog.voice.VoiceTranscriptAppender
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*

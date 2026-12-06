@@ -54,6 +54,7 @@ detekt {
             "core/database/src/main/kotlin",
             "core/preferences/src/main/kotlin",
             "core/ui/src/main/kotlin",
+            "capability/bpx1/src/main/kotlin",
             "capability/reminders/src/main/kotlin",
             "feature/onboarding/src/main/kotlin",
         ),

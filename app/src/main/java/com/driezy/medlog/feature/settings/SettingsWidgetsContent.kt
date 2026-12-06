@@ -30,7 +30,7 @@ import com.driezy.medlog.capability.widgets.StreakWidgetReceiver
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
-import com.driezy.medlog.ui.utils.OemWidgetHelper
+import com.driezy.medlog.ui.util.OemWidgetHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 

@@ -49,8 +49,8 @@ import com.driezy.medlog.domain.ReminderReconciler
 import com.driezy.medlog.domain.ReminderReconciliationQueue
 import com.driezy.medlog.interaction.DrugAliasNormalizer
 import com.driezy.medlog.interaction.normalizeDrugKey
-import com.driezy.medlog.voice.VoiceInputController
-import com.driezy.medlog.voice.doubao.DoubaoVoiceInputController
+import com.driezy.medlog.capability.voice.VoiceInputController
+import com.driezy.medlog.capability.voice.doubao.DoubaoVoiceInputController
 import dagger.Binds
 import dagger.Module
 import dagger.Provides

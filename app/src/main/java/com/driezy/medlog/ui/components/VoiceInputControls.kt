@@ -20,11 +20,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import com.driezy.medlog.R
+import com.driezy.medlog.capability.voice.VoiceInputError
+import com.driezy.medlog.capability.voice.VoiceInputPhase
+import com.driezy.medlog.capability.voice.VoiceInputUiState
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
-import com.driezy.medlog.voice.VoiceInputError
-import com.driezy.medlog.voice.VoiceInputPhase
-import com.driezy.medlog.voice.VoiceInputUiState
 
 @Composable
 internal fun VoiceInputTrailingIcon(

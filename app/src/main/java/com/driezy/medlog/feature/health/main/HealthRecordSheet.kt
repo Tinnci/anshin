@@ -12,6 +12,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.driezy.medlog.R
+import com.driezy.medlog.capability.voice.VoiceInputPhase
+import com.driezy.medlog.capability.voice.VoiceInputUiState
 import com.driezy.medlog.data.model.HealthType
 import com.driezy.medlog.ui.components.VoiceInputTrailingIcon
 import com.driezy.medlog.ui.components.messageText
@@ -19,11 +21,9 @@ import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.emphasizedTypography
 import com.driezy.medlog.ui.util.BloodPressureClassBadge
+import com.driezy.medlog.ui.util.MedLogHapticEffect
 import com.driezy.medlog.ui.util.labelRes
-import com.driezy.medlog.ui.utils.MedLogHapticEffect
-import com.driezy.medlog.ui.utils.rememberMedLogHaptics
-import com.driezy.medlog.voice.VoiceInputPhase
-import com.driezy.medlog.voice.VoiceInputUiState
+import com.driezy.medlog.ui.util.rememberMedLogHaptics
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter

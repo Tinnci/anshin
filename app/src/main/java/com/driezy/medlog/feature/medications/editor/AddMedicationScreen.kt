@@ -17,10 +17,10 @@ import com.driezy.medlog.ui.components.TopBarAction
 import com.driezy.medlog.ui.components.TopBarActionPriority
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
+import com.driezy.medlog.ui.util.MedLogHapticEffect
 import com.driezy.medlog.ui.util.icon
 import com.driezy.medlog.ui.util.rememberDrugCategoryLabels
-import com.driezy.medlog.ui.utils.MedLogHapticEffect
-import com.driezy.medlog.ui.utils.rememberMedLogHaptics
+import com.driezy.medlog.ui.util.rememberMedLogHaptics
 import java.util.*
 
 internal data class FormOption(val key: String, val label: String, val icon: Int)

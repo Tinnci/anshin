@@ -2006,7 +2006,7 @@
         <error line="210" column="56" source="standard:statement-wrapping" />
         <error line="210" column="61" source="standard:statement-wrapping" />
     </file>
-    <file name="src/main/java/com/driezy/medlog/ui/qr/QrScannerPage.kt">
+    <file name="src/main/java/com/driezy/medlog/capability/qr/QrScannerPage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="46" column="1" source="standard:no-unused-imports" />
         <error line="61" column="8" source="standard:argument-list-wrapping" />
@@ -6597,7 +6597,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="3" column="1" source="standard:no-unused-imports" />
     </file>
-    <file name="src/main/java/com/driezy/medlog/ui/utils/OemWidgetHelper.kt">
+    <file name="src/main/java/com/driezy/medlog/ui/util/OemWidgetHelper.kt">
         <error line="35" column="64" source="standard:no-multi-spaces" />
         <error line="36" column="43" source="standard:no-multi-spaces" />
         <error line="36" column="64" source="standard:no-multi-spaces" />
@@ -6612,7 +6612,7 @@
         <error line="102" column="54" source="standard:function-signature" />
         <error line="107" column="69" source="standard:function-expression-body" />
     </file>
-    <file name="src/main/java/com/driezy/medlog/ui/utils/QrCodeUtils.kt">
+    <file name="src/main/java/com/driezy/medlog/capability/qr/QrCodeUtils.kt">
         <error line="27" column="38" source="standard:no-multi-spaces" />
         <error line="28" column="41" source="standard:no-multi-spaces" />
         <error line="29" column="31" source="standard:no-multi-spaces" />
@@ -6642,11 +6642,11 @@
         <error line="30" column="32" source="standard:no-multi-spaces" />
         <error line="31" column="34" source="standard:no-multi-spaces" />
     </file>
-    <file name="src/main/java/com/driezy/medlog/voice/VoiceTranscriptAppender.kt">
+    <file name="src/main/java/com/driezy/medlog/capability/voice/VoiceTranscriptAppender.kt">
         <error line="4" column="5" source="standard:class-signature" />
         <error line="4" column="25" source="standard:class-signature" />
     </file>
-    <file name="src/main/java/com/driezy/medlog/voice/doubao/DoubaoAsrProtocol.kt">
+    <file name="src/main/java/com/driezy/medlog/capability/voice/doubao/DoubaoAsrProtocol.kt">
         <error line="19" column="70" source="standard:function-signature" />
         <error line="38" column="84" source="standard:function-signature" />
         <error line="48" column="74" source="standard:function-signature" />
@@ -6655,7 +6655,7 @@
         <error line="136" column="9" source="standard:function-signature" />
         <error line="136" column="28" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/com/driezy/medlog/voice/doubao/DoubaoAsrWebSocketClient.kt">
+    <file name="src/main/java/com/driezy/medlog/capability/voice/doubao/DoubaoAsrWebSocketClient.kt">
         <error line="24" column="5" source="standard:class-signature" />
         <error line="24" column="44" source="standard:class-signature" />
         <error line="31" column="22" source="standard:argument-list-wrapping" />
@@ -6665,17 +6665,17 @@
         <error line="102" column="35" source="standard:function-signature" />
         <error line="111" column="28" source="standard:function-signature" />
     </file>
-    <file name="src/main/java/com/driezy/medlog/voice/doubao/DoubaoAudioFraming.kt">
+    <file name="src/main/java/com/driezy/medlog/capability/voice/doubao/DoubaoAudioFraming.kt">
         <error line="93" column="5" source="standard:class-signature" />
         <error line="94" column="5" source="standard:class-signature" />
         <error line="95" column="5" source="standard:class-signature" />
         <error line="95" column="27" source="standard:class-signature" />
     </file>
-    <file name="src/main/java/com/driezy/medlog/voice/doubao/DoubaoCredentials.kt">
+    <file name="src/main/java/com/driezy/medlog/capability/voice/doubao/DoubaoCredentials.kt">
         <error line="32" column="5" source="standard:class-signature" />
         <error line="32" column="42" source="standard:class-signature" />
     </file>
-    <file name="src/main/java/com/driezy/medlog/voice/doubao/DoubaoDeviceClient.kt">
+    <file name="src/main/java/com/driezy/medlog/capability/voice/doubao/DoubaoDeviceClient.kt">
         <error line="21" column="31" source="standard:statement-wrapping" />
         <error line="21" column="56" source="standard:statement-wrapping" />
         <error line="21" column="79" source="standard:statement-wrapping" />
@@ -6684,7 +6684,7 @@
         <error line="199" column="5" source="standard:class-signature" />
         <error line="199" column="52" source="standard:class-signature" />
     </file>
-    <file name="src/main/java/com/driezy/medlog/voice/doubao/DoubaoVoiceInputController.kt">
+    <file name="src/main/java/com/driezy/medlog/capability/voice/doubao/DoubaoVoiceInputController.kt">
         <error line="28" column="1" source="standard:no-unused-imports" />
         <error line="157" column="32" source="standard:argument-list-wrapping" />
         <error line="157" column="42" source="standard:argument-list-wrapping" />
@@ -7708,13 +7708,13 @@
         <error line="23" column="128" source="standard:argument-list-wrapping" />
         <error line="23" column="129" source="standard:argument-list-wrapping" />
     </file>
-    <file name="src/test/java/com/driezy/medlog/voice/doubao/DoubaoAsrProtocolTest.kt">
+    <file name="src/test/java/com/driezy/medlog/capability/voice/doubao/DoubaoAsrProtocolTest.kt">
         <error line="137" column="9" source="standard:function-signature" />
         <error line="138" column="9" source="standard:function-signature" />
         <error line="139" column="9" source="standard:function-signature" />
         <error line="139" column="33" source="standard:function-signature" />
     </file>
-    <file name="src/test/java/com/driezy/medlog/voice/doubao/DoubaoAudioFrameChunkerTest.kt">
+    <file name="src/test/java/com/driezy/medlog/capability/voice/doubao/DoubaoAudioFrameChunkerTest.kt">
         <error line="22" column="20" source="standard:argument-list-wrapping" />
         <error line="22" column="59" source="standard:argument-list-wrapping" />
         <error line="22" column="77" source="standard:argument-list-wrapping" />

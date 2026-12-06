@@ -16,8 +16,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.driezy.medlog.R
+import com.driezy.medlog.capability.qr.QrScannerPage
 import com.driezy.medlog.ui.icons.MedLogIcons
-import com.driezy.medlog.ui.qr.QrScannerPage
 import com.driezy.medlog.ui.theme.MedLogSpacing
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

@@ -49,7 +49,7 @@ import com.driezy.medlog.R
 import com.driezy.medlog.ui.components.ViewfinderOverlay
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
-import com.driezy.medlog.ui.utils.performConfirmHapticFeedback
+import com.driezy.medlog.ui.util.performConfirmHapticFeedback
 import com.driezy.medlog.util.AppLog
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference

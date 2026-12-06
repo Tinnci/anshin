@@ -32,7 +32,7 @@ import com.driezy.medlog.ui.components.ProcessingOverlay
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
-import com.driezy.medlog.ui.utils.performConfirmHapticFeedback
+import com.driezy.medlog.ui.util.performConfirmHapticFeedback
 
 private const val MEDICATION_OCR_FRAME_WIDTH = 0.88f
 private const val MEDICATION_OCR_FRAME_ASPECT = 2.8f

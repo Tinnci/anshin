@@ -34,11 +34,11 @@ import com.driezy.medlog.ui.components.TopBarActionPriority
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
 import com.driezy.medlog.ui.theme.emphasizedTypography
+import com.driezy.medlog.ui.util.MedLogHapticEffect
 import com.driezy.medlog.ui.util.displayName
 import com.driezy.medlog.ui.util.medicationNameLanguage
 import com.driezy.medlog.ui.util.rememberDrugCategoryLabels
-import com.driezy.medlog.ui.utils.MedLogHapticEffect
-import com.driezy.medlog.ui.utils.rememberMedLogHaptics
+import com.driezy.medlog.ui.util.rememberMedLogHaptics
 import kotlinx.coroutines.delay
 import java.text.Collator
 import java.util.*

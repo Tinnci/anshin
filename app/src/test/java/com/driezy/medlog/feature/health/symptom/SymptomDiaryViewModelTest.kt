@@ -1,10 +1,10 @@
 package com.driezy.medlog.feature.health.symptom
 
 import app.cash.turbine.test
+import com.driezy.medlog.capability.voice.VoiceInputController
+import com.driezy.medlog.capability.voice.VoiceInputEvent
 import com.driezy.medlog.data.repository.FakeSymptomRepository
 import com.driezy.medlog.testing.MainDispatcherRule
-import com.driezy.medlog.voice.VoiceInputController
-import com.driezy.medlog.voice.VoiceInputEvent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow

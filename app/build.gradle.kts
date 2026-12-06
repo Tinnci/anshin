@@ -162,6 +162,7 @@ dependencies {
     implementation(project(":core:preferences"))
     implementation(project(":core:ui"))
     implementation(project(":capability:reminders"))
+    implementation(project(":capability:bpx1"))
     implementation(project(":feature:onboarding"))
     testImplementation(project(":core:testing"))
     implementation(libs.androidx.core.ktx)

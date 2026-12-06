@@ -1,14 +1,14 @@
 package com.driezy.medlog.feature.health.symptom
 
 import androidx.lifecycle.viewModelScope
+import com.driezy.medlog.capability.voice.VoiceInputController
+import com.driezy.medlog.capability.voice.VoiceInputEvent
+import com.driezy.medlog.capability.voice.VoiceInputPhase
+import com.driezy.medlog.capability.voice.VoiceInputUiState
+import com.driezy.medlog.capability.voice.VoiceTranscriptAppender
 import com.driezy.medlog.data.model.SymptomLog
 import com.driezy.medlog.data.repository.SymptomRepository
 import com.driezy.medlog.ui.BaseViewModel
-import com.driezy.medlog.voice.VoiceInputController
-import com.driezy.medlog.voice.VoiceInputEvent
-import com.driezy.medlog.voice.VoiceInputPhase
-import com.driezy.medlog.voice.VoiceInputUiState
-import com.driezy.medlog.voice.VoiceTranscriptAppender
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

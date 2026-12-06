@@ -32,9 +32,9 @@ import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
 import com.driezy.medlog.ui.theme.emphasizedTypography
 import com.driezy.medlog.ui.util.BloodPressureClassBadge
+import com.driezy.medlog.ui.util.MedLogHapticEffect
 import com.driezy.medlog.ui.util.labelRes
-import com.driezy.medlog.ui.utils.MedLogHapticEffect
-import com.driezy.medlog.ui.utils.rememberMedLogHaptics
+import com.driezy.medlog.ui.util.rememberMedLogHaptics
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId

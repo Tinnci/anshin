@@ -6,6 +6,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.driezy.medlog.R
 import com.driezy.medlog.capability.reminders.application.ReconcileRemindersUseCase
+import com.driezy.medlog.capability.voice.VoiceInputController
+import com.driezy.medlog.capability.voice.VoiceInputEvent
+import com.driezy.medlog.capability.voice.VoiceInputPhase
+import com.driezy.medlog.capability.voice.VoiceInputUiState
+import com.driezy.medlog.capability.voice.VoiceTranscriptAppender
 import com.driezy.medlog.data.local.TransactionRunner
 import com.driezy.medlog.data.model.Drug
 import com.driezy.medlog.data.model.Medication
@@ -20,11 +25,6 @@ import com.driezy.medlog.domain.model.MedicationId
 import com.driezy.medlog.domain.todayStart
 import com.driezy.medlog.ui.BaseViewModel
 import com.driezy.medlog.util.ReminderTimeUtils
-import com.driezy.medlog.voice.VoiceInputController
-import com.driezy.medlog.voice.VoiceInputEvent
-import com.driezy.medlog.voice.VoiceInputPhase
-import com.driezy.medlog.voice.VoiceInputUiState
-import com.driezy.medlog.voice.VoiceTranscriptAppender
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.FlowPreview

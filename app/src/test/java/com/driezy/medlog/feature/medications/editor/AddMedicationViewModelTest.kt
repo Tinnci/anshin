@@ -3,10 +3,10 @@ package com.driezy.medlog.feature.medications.editor
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import com.driezy.medlog.R
+import com.driezy.medlog.capability.voice.VoiceInputController
 import com.driezy.medlog.data.local.TransactionRunner
 import com.driezy.medlog.data.model.Medication
 import com.driezy.medlog.data.repository.*
-import com.driezy.medlog.voice.VoiceInputController
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.test.*
@@ -37,7 +37,7 @@ class AddMedicationViewModelTest {
         val prefs = mock<UserPreferencesRepository> { on { settingsFlow } doReturn flowOf(SettingsPreferences()) }
         val voice = mock<VoiceInputController> {
             on { events } doReturn
-                MutableSharedFlow<com.driezy.medlog.voice.VoiceInputEvent>()
+                MutableSharedFlow<com.driezy.medlog.capability.voice.VoiceInputEvent>()
         }
         val drugs = mock<DrugRepository> {
             on { getAllDrugs() } doReturn emptyList()

@@ -62,8 +62,8 @@ import com.driezy.medlog.ui.navigation.TOP_LEVEL_DESTINATIONS
 import com.driezy.medlog.ui.navigation.TopLevelDestination
 import com.driezy.medlog.ui.util.medicationNameLanguage
 import com.driezy.medlog.ui.util.rememberDrugCategoryLabels
-import com.driezy.medlog.ui.utils.MedLogHapticEffect
-import com.driezy.medlog.ui.utils.rememberMedLogHaptics
+import com.driezy.medlog.ui.util.MedLogHapticEffect
+import com.driezy.medlog.ui.util.rememberMedLogHaptics
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
