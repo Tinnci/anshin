@@ -154,6 +154,44 @@ android {
     }
 }
 
+abstract class GenerateExplicitEnglishStringsTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sourceFiles: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val targetDir = outputDir.get().asFile.resolve("values-en")
+        targetDir.deleteRecursively()
+        targetDir.mkdirs()
+        sourceFiles.files
+            .filter { it.isFile }
+            .forEach { file ->
+                file.copyTo(targetDir.resolve(file.name), overwrite = true)
+            }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val taskName = "generate${variant.name.replaceFirstChar(Char::uppercase)}ExplicitEnglishStrings"
+        val taskProvider = tasks.register<GenerateExplicitEnglishStringsTask>(taskName) {
+            sourceFiles.from(
+                fileTree("src/main/res/values") {
+                    include("*strings.xml")
+                },
+            )
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(
+            taskProvider,
+            GenerateExplicitEnglishStringsTask::outputDir,
+        )
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)

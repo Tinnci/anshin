@@ -1,29 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
-    <!-- 应用内版本更新检查 -->
-    <string name="settings_check_update_title">检查更新</string>
-    <string name="settings_check_update_subtitle_idle">检查是否有新版本发布</string>
-    <string name="settings_check_update_checking">正在检查更新…</string>
-    <string name="settings_check_update_up_to_date">已是最新版本 (%s)</string>
-    <string name="settings_check_update_available">发现新版本：%s</string>
-    <string name="settings_check_update_failed">检查更新失败，点击重试</string>
-    <string name="settings_auto_check_updates_title">自动检查更新</string>
-    <string name="settings_auto_check_updates_desc">在有新版本时提醒，避免错过重要功能</string>
-    <string name="settings_update_channel_title">更新渠道</string>
-    <string name="settings_update_channel_stable">稳定版</string>
-    <string name="settings_update_channel_dev">预览版</string>
-    <string name="settings_update_channel_stable_desc">仅接收正式稳定版本</string>
-    <string name="settings_update_channel_dev_desc">提前体验 RC / 测试预发布版本</string>
-    <string name="update_dialog_title">发现新版本</string>
-    <string name="update_dialog_changelog_title">更新内容</string>
-    <string name="update_action_download">下载更新</string>
-    <string name="update_action_install">安装更新</string>
-    <string name="update_action_retry">重试</string>
-    <string name="update_action_view_github">查看发布</string>
-    <string name="update_action_later">稍后</string>
-    <string name="update_status_downloading">正在下载更新…</string>
-    <string name="update_status_verifying">正在校验安装包签名与哈希…</string>
-    <string name="update_status_ready">下载完成，准备安装</string>
-    <string name="update_badge_new">新版本</string>
-    <string name="update_status_latest_msg">当前已是最新版本 (%s)</string>
+    <!-- In-app Version Update Check -->
+    <string name="settings_check_update_title">Check for updates</string>
+    <string name="settings_check_update_subtitle_idle">Check if a new release is available</string>
+    <string name="settings_check_update_checking">Checking for updates…</string>
+    <string name="settings_check_update_up_to_date">Already the latest version (%s)</string>
+    <string name="settings_check_update_available">New version available: %s</string>
+    <string name="settings_check_update_failed">Update check failed, tap to retry</string>
+    <string name="settings_auto_check_updates_title">Auto-check for updates</string>
+    <string name="settings_auto_check_updates_desc">Notify when a new release is available</string>
+    <string name="settings_update_channel_title">Update channel</string>
+    <string name="settings_update_channel_stable">Stable</string>
+    <string name="settings_update_channel_dev">Dev</string>
+    <string name="settings_update_channel_stable_desc">Receive official stable releases only</string>
+    <string name="settings_update_channel_dev_desc">Include RC and beta pre-releases</string>
+    <string name="update_dialog_title">New Version Available</string>
+    <string name="update_dialog_changelog_title">What\'s changed</string>
+    <string name="update_action_download">Download</string>
+    <string name="update_action_install">Install</string>
+    <string name="update_action_retry">Retry</string>
+    <string name="update_action_view_github">View on GitHub</string>
+    <string name="update_action_later">Later</string>
+    <string name="update_status_downloading">Downloading update…</string>
+    <string name="update_status_verifying">Verifying SHA-256 checksum…</string>
+    <string name="update_status_ready">Download complete, ready to install</string>
+    <string name="update_badge_new">NEW</string>
+    <string name="update_status_latest_msg">You are using the latest version (%s)</string>
 </resources>

@@ -13,7 +13,7 @@ class WellbeingJournalCopyTest {
 
     @Test
     fun `diary feature uses inclusive wellbeing language in Chinese resources`() {
-        val strings = source("app/src/main/res/values/strings.xml")
+        val strings = source("app/src/main/res/values-zh/strings.xml")
 
         assertFalse("User-facing copy should not call the feature 症状日记.", strings.contains("症状日记"))
         assertTrue(strings.contains("""<string name="welcome_p4_symptom_title">身心记录</string>"""))
@@ -31,7 +31,7 @@ class WellbeingJournalCopyTest {
 
     @Test
     fun `diary feature uses inclusive wellbeing language in English resources`() {
-        val strings = source("app/src/main/res/values-en/strings.xml")
+        val strings = source("app/src/main/res/values/strings.xml")
 
         assertFalse(
             "User-facing copy should not call the feature Symptom Diary.",

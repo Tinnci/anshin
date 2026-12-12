@@ -9,7 +9,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 class LocalizationResourceParityTest {
 
-    private val locales = listOf("values", "values-en", "values-ja", "values-ko")
+    private val locales = listOf("values", "values-zh", "values-ja", "values-ko")
     private val formatSpecRegex = Regex("""%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z%])""")
 
     @Test
@@ -69,7 +69,9 @@ class LocalizationResourceParityTest {
             basePlurals.forEach { (key, baseItems) ->
                 val targetItems = targetPlurals.getValue(key)
                 assertTrue("Empty <plurals name=\"$key\"> in $locale", targetItems.isNotEmpty())
-                val baseSpecs = baseItems.values.firstOrNull()?.let(::extractFormatPlaceholders).orEmpty()
+                val baseSpecs = (baseItems["other"] ?: baseItems.values.firstOrNull())
+                    ?.let(::extractFormatPlaceholders)
+                    .orEmpty()
                 targetItems.forEach { (quantity, itemValue) ->
                     assertTrue(
                         "Blank plural item ($quantity) for <plurals name=\"$key\"> in $locale",

@@ -1,0 +1,909 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">安心用药提醒</string>
+    <string name="tab_today">今日</string>
+    <string name="tab_history">历史</string>
+    <string name="tab_settings">设置</string>
+    <string name="delete">删除</string>
+    <string name="archive">归档</string>
+    <string name="restore">恢复</string>
+    <string name="cancel">取消</string>
+    <string name="common_save">保存</string>
+    <string name="common_select">选择</string>
+    <string name="common_expand">展开</string>
+    <string name="common_collapse">收起</string>
+    <string name="common_back">返回</string>
+    <string name="common_more_actions">更多操作</string>
+    <string name="confirm">确认</string>
+    <string name="medication_taken">已服用</string>
+    <string name="medication_skipped">已跳过</string>
+    <string name="medication_missed">漏服</string>
+    <string name="reminder_notification_channel">用药提醒</string>
+    <string name="low_stock_notification_channel">库存预警</string>
+    <string name="settings_theme">主题</string>
+    <string name="settings_routine">作息时间</string>
+    <string name="settings_about">关于</string>
+    <string name="archived_medications">已归档药品</string>
+    <string name="tab_diary">日记</string>
+    <string name="tab_health">健康</string>
+
+    <!-- App Shortcuts -->
+    <string name="shortcut_today_short">今日用药</string>
+    <string name="shortcut_today_long">查看今日用药计划</string>
+
+    <!-- 桌面小组件（规范格式：应用名称·小组件名称）-->
+    <string name="widget_today_name">Anshin·今日进度</string>
+    <string name="widget_today_desc">显示今日服药进度，支持直接点击打卡确认</string>
+    <string name="widget_next_dose_name">Anshin·下次服药</string>
+    <string name="widget_next_dose_desc">显示今日下次服药时间及对应药品名称</string>
+    <string name="widget_streak_name">Anshin·连续打卡</string>
+    <string name="widget_streak_desc">显示用药连续打卡天数及最近7天完成情况</string>
+    <string name="shortcut_add_short">添加药品</string>
+    <string name="shortcut_add_long">添加新的用药提醒</string>
+    <string name="shortcut_history_short">用药历史</string>
+    <string name="shortcut_history_long">查看用药记录历史</string>
+
+    <!-- WelcomeScreen navigation buttons -->
+    <string name="welcome_btn_start">开始使用 Anshin</string>
+    <string name="welcome_btn_next">下一步</string>
+    <string name="welcome_btn_skip">跳过</string>
+    <string name="welcome_progress">%1$d / %2$d</string>
+
+    <!-- Welcome Page 0: Greeting -->
+    <string name="welcome_p0_title">欢迎使用 Anshin</string>
+    <string name="welcome_p0_body">您的智能用药管理助手\n帮助您按时用药、轻松管理药品库存</string>
+
+    <!-- Welcome Page 1: Core features -->
+    <string name="welcome_p1_title">核心功能</string>
+    <string name="welcome_p1_feat1_title">智能提醒</string>
+    <string name="welcome_p1_feat1_desc">根据您的作息时间，在最合适的时机精准推送服药通知</string>
+    <string name="welcome_p1_feat2_title">库存管理</string>
+    <string name="welcome_p1_feat2_desc">自动追踪药品余量，低库存时提醒您及时补充</string>
+    <string name="welcome_p1_feat3_title">用药记录</string>
+    <string name="welcome_p1_feat3_desc">可视化日历展示每日用药完成率，帮助养成健康习惯</string>
+
+    <!-- Welcome Page 2: Routine time setup -->
+    <string name="welcome_p2_title">设置作息时间</string>
+    <string name="welcome_p2_body">Anshin 将根据这些时间自动推算服药提醒，可随时在设置中修改</string>
+
+    <!-- Welcome Page 3: Feature selection (Personalization) -->
+    <string name="welcome_p4_title">个性化功能</string>
+    <string name="welcome_p4_body">以下功能可选择启用，未启用的模块不会出现在导航栏。您也可以随时在「设置」中更改。</string>
+    <string name="welcome_p4_symptom_title">身心记录</string>
+    <string name="welcome_p4_symptom_desc">记录每日感受、身体信号、用药反应与备注</string>
+    <string name="welcome_p4_drugs_title">药品数据库</string>
+    <string name="welcome_p4_drugs_desc">浏览内置西药 / 中成药查询与添加</string>
+    <string name="welcome_p4_interaction_title">药物相互作用检测</string>
+    <string name="welcome_p4_interaction_desc">自动检测多药联用的配伍风险</string>
+    <string name="welcome_p4_health_title">健康体征模块</string>
+    <string name="welcome_p4_health_desc">记录血压、血糖、体重等健康数据</string>
+    <string name="welcome_p4_timeperiod_title">作息时间段模式</string>
+    <string name="welcome_p4_timeperiod_desc">允许按「早餐后」「睡前」等模糊时段设置提醒</string>
+    <string name="welcome_p4_theme_label">外观主题</string>
+    <string name="welcome_p4_theme_system">跟随系统</string>
+    <string name="welcome_p4_theme_light">浅色</string>
+    <string name="welcome_p4_theme_dark">深色</string>
+
+    <!-- Welcome Page 4: Notification permission -->
+    <string name="welcome_notif_granted_title">提醒已就绪 ✓</string>
+    <string name="welcome_notif_request_title">开启服药提醒</string>
+    <string name="welcome_notif_granted_body">Anshin 将在您设定的服药时间准时推送提醒，确保不会错过任何一次用药。</string>
+    <string name="welcome_notif_request_body">Anshin 需要通知权限，才能在服药时间准时提醒您。\n建议开启以确保不会错过用药计划。</string>
+    <string name="welcome_notif_guide">点击下方按钮，允许 Anshin 发送服药提醒</string>
+    <string name="welcome_notif_grant_btn">立即开启服药提醒</string>
+    <string name="welcome_notif_later">也可稍后在「系统通知设置」或 Anshin「设置」中开启</string>
+
+    <!-- HomeScreen -->
+    <string name="home_title">今日用药</string>
+    <string name="home_fab_add">添加药品</string>
+    <string name="home_share_qr_cd">分享今日计划</string>
+    <string name="home_share_intent_title">今日用药计划</string>
+    <string name="home_share_chooser">分享今日用药计划</string>
+    <string name="home_group_toggle_by_category">切换为分类分组</string>
+    <string name="home_group_toggle_by_time">切换为时间分组</string>
+    <string name="home_now_group_title">现在要做</string>
+    <string name="home_now_group_body">已到时间或即将到点的服药任务</string>
+    <string name="home_later_group_title">今日稍后</string>
+    <string name="home_later_group_body">后续时段和已处理的今日记录</string>
+    <string name="home_snackbar_undo">撤销</string>
+    <string name="home_period_collapse">折叠</string>
+    <string name="home_period_expand">展开</string>
+    <string name="home_period_take_all_btn">全部服用</string>
+    <string name="home_low_stock_title">库存不足提醒</string>
+    <string name="home_low_stock_item">· %1$s：剩余 %2$s %3$s</string>
+    <plurals name="home_low_stock_more">
+        <item quantity="other">另外 %d 种药品库存不足</item>
+    </plurals>
+    <plurals name="home_streak_current">
+        <item quantity="other">🔥 连续 %d 天</item>
+    </plurals>
+    <string name="home_prn_title">按需用药</string>
+    <string name="home_prn_body">以下药品无固定时间，需要时点击记录服用</string>
+    <string name="home_prn_taken_with_max">今日已服 · 日最大剂量 %1$s %2$s</string>
+    <string name="home_prn_max_dose">日最大剂量 %1$s %2$s</string>
+    <string name="home_prn_taken_once">今日已记录服用</string>
+    <string name="home_prn_btn_taken">已服</string>
+    <string name="home_prn_btn_take">服用</string>
+    <string name="home_hero_next_label">接下来</string>
+    <string name="home_hero_today_count">今日 %1$d/%2$d</string>
+    <string name="home_hero_schedule_and_dose">今天 %1$s · %2$s %3$s</string>
+    <string name="home_hero_take_named">服用 %s</string>
+    <string name="home_hero_skip_dose">跳过本次</string>
+    <string name="home_hero_today_progress">今日进度</string>
+    <string name="home_hero_handled_label">已处理</string>
+    <plurals name="home_hero_remaining_doses">
+        <item quantity="other">还剩 %d 次</item>
+    </plurals>
+    <string name="home_hero_next_dose">下一次服药</string>
+    <string name="home_hero_take_next">服用下一剂</string>
+    <string name="home_hero_view_details">查看详情</string>
+    <string name="home_hero_name_and_dose">%1$s · %2$s %3$s</string>
+    <string name="home_hero_take_now">现在服用</string>
+    <string name="home_hero_plan_title">今日计划</string>
+    <plurals name="home_hero_plan_count">
+        <item quantity="other">%d 次</item>
+    </plurals>
+    <string name="home_hero_completed_title">今日已完成</string>
+    <plurals name="home_hero_completed_doses">
+        <item quantity="other">%d 次用药均已服用</item>
+    </plurals>
+    <string name="home_hero_exceptions_title">今日已处理</string>
+    <string name="home_hero_exceptions_body">已服 %1$d · 跳过 %2$d · 部分服用 %3$d</string>
+    <string name="home_empty_title">今日尚无用药计划</string>
+    <string name="home_empty_body">点击下方按钮添加您的第一个药品</string>
+    <string name="home_empty_add_btn">添加第一个药品</string>
+    <plurals name="home_interaction_high_risk">
+        <item quantity="other">⚠️ 发现 %d 处高风险配伍</item>
+    </plurals>
+    <plurals name="home_interaction_normal">
+        <item quantity="other">发现 %d 处用药配伍提醒</item>
+    </plurals>
+    <string name="home_interaction_view_detail">点击查看详情和建议</string>
+    <string name="home_interaction_sheet_title">用药相互作用</string>
+    <string name="home_close">关闭</string>
+    <string name="home_interaction_disclaimer">以下为基于 ATC 分类的配伍提示，仅供参考，请咨询医生或药师。</string>
+    <string name="home_severity_high">高风险</string>
+    <string name="home_severity_moderate">中度</string>
+    <string name="home_severity_low">注意</string>
+    <string name="home_severity_advice">建议：%s</string>
+    <string name="home_qr_title">今日用药计划</string>
+    <string name="home_qr_taken_count">已服 %1$d / %2$d</string>
+    <string name="home_qr_cd">QR 码</string>
+    <string name="home_qr_instruction">扫描 QR 码可读取今日用药计划，也可点击下方「分享」发送给他人</string>
+    <string name="home_qr_share_btn">分享文本</string>
+
+    <!-- Welcome Page 5: All set -->
+    <string name="welcome_p5_title">一切就绪！</string>
+    <string name="welcome_p5_body">让 Anshin 助您规律用药、守护健康</string>
+    <string name="welcome_p5_step1">点击首页 ＋ 按钮，添加您的第一个药品</string>
+    <string name="welcome_p5_step2">设置服药频次和时间，开启准时提醒</string>
+    <string name="welcome_p5_step3">每次收到提醒后，打开应用完成服药打卡</string>
+    <string name="settings_alarm_perm_title">精确闹钟权限未授予</string>
+    <string name="settings_alarm_perm_body">提醒可能最多延迟数分钟。前往系统设置开启『允许精确闹钟』</string>
+    <string name="settings_notif_perm_title">通知权限未开启</string>
+    <string name="settings_notif_perm_body">无法收到服药提醒。在系统设置中开启通知权限</string>
+    <string name="settings_reminder_permissions_desc">完成以下系统授权，确保服药提醒按时送达</string>
+    <string name="settings_group_appearance_home">外观与首页</string>
+    <string name="settings_group_appearance_home_desc">主题配色、动态颜色与今日页面显示偏好</string>
+    <string name="settings_group_reminders_routine">提醒与作息</string>
+    <string name="settings_group_reminders_routine_desc">通知节奏、漏服再提醒、作息时段和旅行时区</string>
+    <string name="settings_group_intelligence">AI 与 OCR</string>
+    <string name="settings_group_intelligence_desc">OCR 模型、云端分析与上传控制</string>
+    <string name="settings_group_modules_meds">模块与药品</string>
+    <string name="settings_group_modules_meds_desc">导航模块开关、药品数据库和归档药品管理</string>
+    <string name="settings_group_data_about">数据与关于</string>
+    <string name="settings_group_widgets_desc">添加桌面小组件，调整今日进度小组件交互模式</string>
+    <string name="settings_group_data_about_desc">备份恢复、本地数据安全和应用信息</string>
+    <string name="settings_action_open">打开设置</string>
+    <string name="settings_home_status_title">设置状态</string>
+    <string name="settings_home_status_all_good">提醒、模块与 OCR 运行中</string>
+    <plurals name="settings_home_status_attention">
+        <item quantity="other">%d 项设置建议处理</item>
+    </plurals>
+    <string name="settings_home_reminders_warning">提醒权限待处理</string>
+    <string name="settings_home_frequent_group">主要设置</string>
+    <string name="settings_home_more_group">更多设置</string>
+    <string name="settings_home_tile_reminders_status">提醒、作息和权限</string>
+    <string name="settings_home_tile_ai_status">OCR 与离线分析</string>
+    <string name="settings_home_tile_ai_status_cloud">云端分析已开启</string>
+    <string name="settings_home_tile_widgets_status">桌面快捷入口</string>
+    <plurals name="settings_home_tile_data_status">
+        <item quantity="other">%d 个归档药品</item>
+    </plurals>
+    <string name="settings_destination_reminders">提醒与作息</string>
+    <string name="settings_destination_intelligence">AI 与 OCR</string>
+    <string name="settings_destination_widgets">桌面小组件</string>
+    <string name="settings_destination_data_about">数据与关于</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_theme_light">日间</string>
+    <string name="settings_theme_dark">夜间</string>
+    <string name="settings_dynamic_color_title">Material You 配色</string>
+    <string name="settings_dynamic_color_subtitle">根据壁纸匹配应用配色（Android 12+）</string>
+    <string name="settings_display_title">显示大小与字体</string>
+    <string name="settings_display_subtitle">跟随系统字体，并可单独调整应用内文字和元素大小</string>
+    <string name="settings_font_mode_title">字体</string>
+    <string name="settings_font_mode_system">系统</string>
+    <string name="settings_font_mode_anshin">Anshin</string>
+    <string name="settings_text_size_title">文字大小</string>
+    <string name="settings_text_size_small">90%</string>
+    <string name="settings_text_size_standard">100%</string>
+    <string name="settings_text_size_large">115%</string>
+    <string name="settings_text_size_extra_large">130%</string>
+    <string name="settings_ui_density_title">元素大小</string>
+    <string name="settings_ui_density_compact">90%</string>
+    <string name="settings_ui_density_standard">100%</string>
+    <string name="settings_ui_density_comfortable">115%</string>
+    <string name="settings_palette_title">色板</string>
+    <string name="settings_palette_subtitle">选择应用色板；非 Anshin 色板会优先于 Material You 配色</string>
+    <string name="settings_palette_desc_anshin">安心青与暖米</string>
+    <string name="settings_palette_desc_meadow">草地与晨露</string>
+    <string name="settings_palette_desc_wakakusa">若草</string>
+    <string name="settings_palette_desc_celadon">青瓷与水</string>
+    <string name="settings_palette_desc_aube">黎明</string>
+    <string name="settings_card_today">今日页面</string>
+    <string name="settings_home_hero_style_title">首页焦点样式</string>
+    <string name="settings_home_hero_style_subtitle">选择今日页如何突出下一次用药；状态和操作在三种样式间保持一致</string>
+    <string name="settings_home_hero_style_action">行动</string>
+    <string name="settings_home_hero_style_progress">进度</string>
+    <string name="settings_home_hero_style_timeline">时间轴</string>
+    <string name="settings_auto_collapse_title">已完成分组默认折叠</string>
+    <string name="settings_auto_collapse_subtitle">今日页面中已全部服用的时段将自动折叠，节省屏幕空间</string>
+    <string name="settings_persistent_title">实时进度通知</string>
+    <string name="settings_persistent_subtitle">在通知栏显示今日完成度，并随服药记录更新</string>
+    <string name="settings_notifications_overview_title">通知状态</string>
+    <string name="settings_notifications_live_on">实时进度开启</string>
+    <string name="settings_notifications_live_off">实时进度关闭</string>
+    <string name="settings_notifications_pre_alert_on">提前预告开启</string>
+    <string name="settings_notifications_pre_alert_off">提前预告关闭</string>
+    <string name="settings_notifications_follow_up_on">漏服再提醒开启</string>
+    <string name="settings_notifications_follow_up_off">漏服再提醒关闭</string>
+    <string name="settings_notifications_system_note">系统权限和通知渠道仍由 Android 通知设置最终控制。</string>
+    <string name="settings_interval_label">提醒间隔</string>
+    <plurals name="settings_minutes">
+        <item quantity="other">%d 分钟</item>
+    </plurals>
+    <string name="settings_early_reminder_title">提前预告提醒</string>
+    <plurals name="settings_early_reminder_body_on">
+        <item quantity="other">在服药时间前 %d 分钟发送预告</item>
+    </plurals>
+    <string name="settings_early_reminder_body_off">关闭（仅在服药时间精确提醒）</string>
+    <string name="settings_on">开启</string>
+    <string name="settings_off">关闭</string>
+    <string name="settings_1hour">1 小时</string>
+    <string name="settings_routine_mode_title">作息时段提醒模式</string>
+    <string name="settings_routine_mode_subtitle_on">添加药品时可选「早餐后」「睡前」等时段自动换算时间</string>
+    <string name="settings_routine_mode_subtitle_off">已关闭，添加药品时仅使用精确时间</string>
+    <string name="settings_routine_hint">用于模糊时段（如「早餐后」「睡前」）的提醒计算</string>
+    <string name="settings_routine_wake">起床</string>
+    <string name="settings_routine_breakfast">早餐</string>
+    <string name="settings_routine_lunch">午餐</string>
+    <string name="settings_routine_dinner">晚餐</string>
+    <string name="settings_routine_bed">睡觉</string>
+    <string name="settings_card_travel">旅行模式</string>
+    <string name="settings_travel_hint">跨时区旅行时，保持按家乡时钟提醒服药，避免因时差打乱用药规律。</string>
+    <string name="settings_travel_title">保持家乡时区提醒</string>
+    <string name="settings_travel_subtitle_on">基准：%s</string>
+    <string name="settings_travel_subtitle_off">关闭时跟随设备时区</string>
+    <string name="settings_features_hint">主要功能（今日用药、历史记录、设置）始终启用。以下为可选模块，关闭后相应标签将从导航栏隐藏。</string>
+    <string name="settings_symptom_title">身心记录</string>
+    <string name="settings_symptom_subtitle">记录每日感受、身体信号、用药反应与备注</string>
+    <string name="settings_drug_db_title">药品数据库</string>
+    <string name="settings_drug_db_subtitle">浏览内置西药 / 中成药数据库</string>
+    <string name="settings_health_title">健康体征模块</string>
+    <string name="settings_health_subtitle">记录血压、血糖、体重等健康数据</string>
+    <string name="settings_interaction_title">药物相互作用检测</string>
+    <string name="settings_interaction_subtitle">在首页自动检测配伍风险并提示</string>
+    <string name="settings_card_meds">药品管理</string>
+    <string name="settings_card_widgets">桌面小组件</string>
+    <string name="settings_widget_no_pin_hint">您的桌面不支持直接固定小组件。%s</string>
+    <string name="settings_widget_hint">点击添加按钮，将小组件固定到桌面</string>
+    <string name="settings_widget_oem_btn">前往授予「桌面快捷方式」权限</string>
+    <string name="settings_widget_pin_oem">若未弹出对话框，先点击上方「前往授权」开启桌面快捷方式权限</string>
+    <string name="settings_widget_pin_ok">在弹出的对话框中点击「添加」完成安装</string>
+    <string name="settings_widget_add_btn">添加到桌面</string>
+    <string name="settings_widget_grant_btn">前往设置授权</string>
+    <string name="settings_widget_today_name">今日进度</string>
+    <string name="settings_widget_today_desc">显示今日服药进度，支持直接点击打卡确认</string>
+    <string name="settings_widget_next_name">下次服药</string>
+    <string name="settings_widget_next_desc">显示下次服药时间及倒计时，支持直接打卡</string>
+    <string name="settings_widget_streak_name">连续打卡</string>
+    <string name="settings_widget_streak_desc">显示连续打卡天数及最近 7 天完成情况</string>
+    <string name="settings_version">版本 %1$s（构建 %2$d）</string>
+    <string name="settings_replay_title">重新查看新手引导</string>
+    <string name="settings_replay_subtitle">重新浏览功能介绍、作息设置等引导流程</string>
+
+    <!-- 备份与恢复 -->
+    <string name="settings_backup_restore">备份与恢复</string>
+    <string name="settings_backup_title">备份数据</string>
+    <string name="settings_backup_subtitle">将所有数据导出为备份文件</string>
+    <string name="settings_restore_title">恢复数据</string>
+    <string name="settings_data_safety_title">数据安全</string>
+    <string name="settings_data_safety_body">备份会先合并数据库日志再导出；恢复会覆盖当前数据库并重启应用。</string>
+    <string name="settings_data_backup_action">导出备份</string>
+    <string name="settings_data_restore_action">选择备份恢复</string>
+    <string name="settings_data_restore_warning_body">请只选择来自 MedLog/Anshin 的备份文件。恢复前建议先导出当前数据。</string>
+    <string name="settings_backup_success">备份成功</string>
+    <string name="settings_restore_confirm_title">确认恢复</string>
+    <string name="settings_restore_confirm_message">恢复将覆盖当前所有数据，此操作不可撤销。\n\n恢复完成后应用将自动重启。</string>
+    <string name="settings_restore_confirm">确认恢复</string>
+    <string name="settings_backup_invalid_file">无效的备份文件</string>
+    <string name="settings_archived_empty">暂无归档药品</string>
+    <plurals name="settings_archived_count">
+        <item quantity="other">%d 种药品已归档</item>
+    </plurals>
+    <string name="tcm_label">中成药</string>
+    <string name="tcm_cat_label">%s · 中成药</string>
+    <string name="detail_form_capsule">胶囊</string>
+    <string name="detail_form_liquid">液体</string>
+    <string name="detail_form_powder">粉末</string>
+    <string name="detail_form_tablet">片剂</string>
+    <string name="detail_title">用药详情</string>
+    <string name="detail_back">返回</string>
+    <string name="detail_edit_cd">编辑</string>
+    <string name="detail_not_found">未找到该药品</string>
+    <string name="detail_section_basic">基本信息</string>
+    <string name="detail_label_name">药品名称</string>
+    <string name="detail_label_form">剂型</string>
+    <string name="detail_label_category">分类</string>
+    <string name="detail_label_dose">剂量</string>
+    <string name="detail_label_usage">用法</string>
+    <string name="detail_label_period">服药时段</string>
+    <string name="detail_label_frequency">频率</string>
+    <string name="detail_label_priority">优先级</string>
+    <string name="detail_label_stock">当前库存</string>
+    <string name="detail_label_end_date">结束日期</string>
+    <string name="detail_label_notes">备注</string>
+    <string name="detail_usage_prn">按需服用 (PRN)</string>
+    <string name="detail_freq_daily">每日</string>
+    <plurals name="detail_freq_interval">
+        <item quantity="other">每%d天</item>
+    </plurals>
+    <string name="detail_day_0">周日</string>
+    <string name="detail_day_1">周一</string>
+    <string name="detail_day_2">周二</string>
+    <string name="detail_day_3">周三</string>
+    <string name="detail_day_4">周四</string>
+    <string name="detail_day_5">周五</string>
+    <string name="detail_day_6">周六</string>
+    <string name="detail_tcm_suffix">（中成药）</string>
+    <string name="detail_priority_high">高优先级 ⚡</string>
+    <string name="detail_history_title">服药历史（近60条）</string>
+    <plurals name="detail_history_count">
+        <item quantity="other">%1$d/%2$d 已服（30天内）</item>
+    </plurals>
+    <string name="detail_no_logs">暂无服药记录</string>
+    <string name="detail_archive_title">归档药品</string>
+    <string name="detail_archive_body">归档后将保留历史记录，并停止未来的用药提醒。是否继续？</string>
+    <string name="detail_delete_title">删除药品</string>
+    <string name="detail_delete_body">删除后将清除所有相关记录，此操作不可撤销。</string>
+    <string name="detail_adherence_title">近30天坚持率</string>
+    <string name="detail_missed_skipped">漏服/跳过</string>
+    <plurals name="detail_count_times">
+        <item quantity="other">%d 次</item>
+    </plurals>
+    <string name="detail_stock_title">库存管理</string>
+    <string name="detail_stock_low_warning">⚠️ 库存低于补货阈值（%1$s %2$s），请及时补充</string>
+    <string name="detail_stock_ok">✔ 库存充足，补货阈值：%1$s %2$s</string>
+    <string name="detail_stock_adjust_hint">±1次用量（%1$s %2$s）</string>
+    <string name="detail_stock_decrease_cd">减少一次量</string>
+    <string name="detail_stock_increase_cd">增加一次量</string>
+    <string name="detail_log_actual_time">实际服用：%s</string>
+    <string name="drugs_fab_add">自定义添加</string>
+    <string name="drugs_search_placeholder">搜索药品名称、分类、别名或拼音…</string>
+    <string name="drugs_close_search_cd">关闭搜索</string>
+    <string name="drugs_tab_all">全部</string>
+    <string name="drugs_tab_western">西药</string>
+    <string name="drugs_tab_tcm">中成药</string>
+    <string name="drugs_tab_western_br">西 药</string>
+    <plurals name="drugs_results_count">
+        <item quantity="other">找到 %d 条结果</item>
+    </plurals>
+    <string name="drugs_fuzzy_match">含模糊/语义匹配</string>
+    <string name="drugs_not_found">未找到「%s」相关药品</string>
+    <string name="drugs_clear_search">清除搜索</string>
+    <string name="drugs_loading">加载药品数据库…</string>
+    <string name="drugs_back_subcategory">返回子类</string>
+    <string name="drugs_back_category">返回分类</string>
+    <plurals name="drugs_count_suffix">
+        <item quantity="other">%d 种</item>
+    </plurals>
+    <plurals name="drugs_drug_count">
+        <item quantity="other">%d 种药品</item>
+    </plurals>
+    <string name="drugs_tcm_badge">  ·  中成药</string>
+    <string name="drugs_tag_hint">别名：%s</string>
+    <string name="drugs_compound">复方</string>
+    <string name="history_title">服药历史</string>
+    <string name="history_adherence_header">近30天坚持率 %d%%</string>
+    <string name="history_prev_month_cd">上月</string>
+    <string name="history_next_month_cd">下月</string>
+    <string name="history_month_format">%1$d年%2$d月</string>
+    <string name="history_weekday_1">一</string>
+    <string name="history_weekday_2">二</string>
+    <string name="history_weekday_3">三</string>
+    <string name="history_weekday_4">四</string>
+    <string name="history_weekday_5">五</string>
+    <string name="history_weekday_6">六</string>
+    <string name="history_weekday_7">日</string>
+    <string name="history_legend_all">全部服用</string>
+    <string name="history_legend_partial">部分服用</string>
+    <string name="history_missed">漏服</string>
+    <string name="history_pending">待服</string>
+    <string name="history_date_format">%1$d月%2$d日 (%3$s)</string>
+    <plurals name="history_taken_count">
+        <item quantity="other">%1$d/%2$d 已服用</item>
+    </plurals>
+    <string name="history_no_plan">当日无服药计划</string>
+    <string name="history_scheduled_time">计划：%s</string>
+    <string name="history_taken_time">已服 %s</string>
+    <string name="history_taken">已服</string>
+    <string name="history_skipped">已跳过</string>
+    <string name="history_edit_time_title">修改服药时间</string>
+    <string name="history_current_time_format">当前：%s</string>
+    <string name="history_time_unrecorded">未记录</string>
+    <string name="history_revision_same_day">已修订</string>
+    <string name="history_revision_retroactive">过期后补改</string>
+    <plurals name="history_streak_count">
+        <item quantity="other">🔥 连续 %d 天</item>
+    </plurals>
+    <string name="history_streak_title_text">坚持服药连续打卡</string>
+    <string name="history_today_button">今天</string>
+    <string name="history_streak_max_label">最长记录</string>
+    <plurals name="history_streak_max_days">
+        <item quantity="other">%d 天</item>
+    </plurals>
+    <string name="add_title_new">新增药品</string>
+    <string name="add_title_edit">编辑药品</string>
+    <string name="add_back_cd">返回</string>
+    <string name="add_save">保存</string>
+    <string name="add_discard_title">放弃本次编辑？</string>
+    <string name="add_discard_body">已填写的内容尚未保存，返回后这些修改会丢失。</string>
+    <string name="add_discard_confirm">放弃修改</string>
+    <string name="add_section_basic">基本信息</string>
+    <string name="add_name_label">药品名称 *</string>
+    <string name="add_clear_cd">清除</string>
+    <string name="add_tcm_suffix">（中成药）</string>
+    <string name="add_category_label">分类（可选）</string>
+    <string name="add_category_placeholder">如：心血管、消化、抗感染…</string>
+    <string name="add_high_priority">高优先级</string>
+    <string name="add_high_priority_subtitle">将在列表顶部显示</string>
+    <string name="add_section_form">药品剂型</string>
+    <string name="add_form_tablet">片剂</string>
+    <string name="add_form_capsule">胶囊</string>
+    <string name="add_form_liquid">液体</string>
+    <string name="add_form_powder">粉末</string>
+    <string name="add_form_patch">贴片</string>
+    <string name="add_form_other">其他</string>
+    <string name="add_section_dose">每次剂量</string>
+    <string name="add_dose_slide_hint">滑动选择每次服药数量</string>
+    <string name="add_dose_custom_input">自定义输入剂量</string>
+    <string name="add_dose_custom_dialog_title">自定义剂量</string>
+    <string name="add_dose_custom_dialog_hint">输入数量（如 0.25、1.5）</string>
+    <string name="add_unit_label">单位</string>
+    <string name="add_unit_tablet">片</string>
+    <string name="add_unit_capsule">粒</string>
+    <string name="add_unit_drop">滴</string>
+    <string name="add_unit_bag">袋</string>
+    <string name="add_unit_tube">支</string>
+    <string name="add_unit_patch_unit">贴</string>
+    <string name="add_section_usage">用药方式</string>
+    <string name="add_prn_label">按需用药 (PRN)</string>
+    <string name="add_prn_subtitle">用于镇痛药等非定时药物</string>
+    <string name="add_max_daily_dose">每日最大剂量（可选）</string>
+    <string name="add_times_per_day">次/天</string>
+    <string name="add_freq_label">服药频率</string>
+    <string name="add_freq_daily">每天</string>
+    <string name="add_freq_interval">间隔</string>
+    <string name="add_freq_specific">指定天</string>
+    <string name="add_freq_every_n">每隔</string>
+    <string name="add_freq_interval_suffix">天服用一次</string>
+    <string name="add_section_reminder_optional">提醒时间（可选）</string>
+    <string name="add_section_time_period">服药时段</string>
+    <string name="add_prn_reminder_hint">PRN 药品可设置可选提醒，到时系统会提示您是否需要服药。</string>
+    <string name="add_select_reminder_mode">选择提醒模式</string>
+    <string name="add_time_period_mode">作息时间</string>
+    <string name="add_exact_time_mode">精确时间</string>
+    <string name="add_reminder_hint_format">提醒时间：%s（来自作息设置）</string>
+    <string name="add_interval_dosing">按间隔给药</string>
+    <string name="add_interval_dosing_subtitle">忽略时钟，按固定小时数给药（旅行/跨时区）</string>
+    <string name="add_interval_hours_label">间隔小时数</string>
+    <string name="add_interval_hours_unit">小时</string>
+    <string name="add_interval_hours_hint">常见值：每 4 h / 6 h / 8 h / 12 h / 24 h</string>
+    <string name="add_section_dates">起止日期</string>
+    <string name="add_date_start">开始日期</string>
+    <string name="add_date_end">结束（可选）</string>
+    <string name="add_section_stock">库存管理（可选）</string>
+    <string name="add_current_stock">当前库存</string>
+    <string name="add_refill_remind_label">补药提醒</string>
+    <string name="add_refill_time_est_title">时间估算备货提醒</string>
+    <string name="add_refill_time_est_desc">根据当前库存和每日用量，在预计剩余 N 天时提醒你提前购药</string>
+    <string name="add_refill_off">关闭</string>
+    <string name="add_section_notes">备注</string>
+    <string name="add_notes_label">备注（可选）</string>
+    <string name="add_notes_placeholder">用法说明、注意事项…</string>
+    <string name="add_reminder_time_label">提醒时间</string>
+    <string name="add_reminder_collapse">收起</string>
+    <string name="add_reminder_add_btn">添加</string>
+    <string name="add_reminder_add_title">添加提醒时间</string>
+    <string name="add_date_unset">未设置</string>
+    <string name="notif_ch_progress_name">今日用药进度</string>
+    <string name="notif_ch_progress_desc">展示今日整体用药完成进度</string>
+    <string name="notif_ch_reminder_desc">在指定时间发送服药提醒</string>
+    <string name="notif_ch_stock_desc">药品库存不足时发送提醒</string>
+    <string name="notif_ch_early_name">提前服药预告</string>
+    <string name="notif_ch_early_desc">在正式服药时间前 N 分钟发送预告提醒，提前做好准备</string>
+    <string name="notif_progress_done_title">🎉 今日用药全部完成！</string>
+    <string name="notif_progress_title">今日用药进度：%1$d / %2$d</string>
+    <string name="notif_progress_done_body">所有药品均已服用，继续保持！</string>
+    <string name="notif_progress_pending_prefix">待服：%s</string>
+    <string name="notif_progress_percent_summary">%d%% 完成</string>
+    <string name="notif_progress_today">今日</string>
+    <string name="notif_progress_ticker_done">今日用药全部完成</string>
+    <string name="notif_progress_ticker_update">今日用药进度更新</string>
+    <string name="notif_reminder_public_title">服药提醒</string>
+    <string name="notif_reminder_public_body">点击查看详情</string>
+    <string name="notif_live_short_take">服药</string>
+    <string name="notif_live_short_follow_up">再提醒</string>
+    <string name="notif_reminder_title">该服药了：%s</string>
+    <string name="notif_reminder_dose_label">剂量：%s</string>
+    <string name="notif_reminder_subtext">用药提醒</string>
+    <string name="notif_reminder_big_text">该服用 %1$s 的 %2$s</string>
+    <string name="notif_reminder_ticker">该服药了：%s</string>
+    <string name="notif_action_skip">跳过</string>
+    <string name="notif_action_view_detail">查看详情</string>
+    <string name="notif_stock_title">%s 库存不足</string>
+    <string name="notif_stock_body">当前库存：%1$s %2$s，及时补充</string>
+    <string name="notif_stock_big_text">%1$s 剩余库存 %2$s %3$s，尽快补充以免漏服。</string>
+    <string name="notif_stock_ticker">%s 库存不足</string>
+    <string name="notif_refill_title">建议提前备货：%s</string>
+    <plurals name="notif_refill_body">
+        <item quantity="other">按当前用量估算，约 %d 天后用完</item>
+    </plurals>
+    <plurals name="notif_refill_big_text">
+        <item quantity="other">您的 %1$s 预计还有约 %2$d 天用量，建议提前购买以避免断药。</item>
+    </plurals>
+    <plurals name="notif_early_title">
+        <item quantity="other">%d 分钟后记得服药</item>
+    </plurals>
+    <string name="notif_early_body">准备好 %1$s（%2$s）</string>
+    <string name="notif_early_subtext">即将服药提醒</string>
+    <plurals name="notif_early_big_text">
+        <item quantity="other">%1$d 分钟后需要服用 %2$s 的 %3$s，提前准备好。</item>
+    </plurals>
+    <plurals name="notif_early_ticker">
+        <item quantity="other">%d 分钟后记得服药</item>
+    </plurals>
+    <string name="common_action_delete">删除</string>
+    <string name="common_action_cancel">取消</string>
+    <string name="common_action_edit">编辑</string>
+    <string name="common_action_save">保存</string>
+    <string name="common_back_cd">返回</string>
+    <string name="common_confirm_cd">确认</string>
+    <string name="common_action_add">添加</string>
+    <string name="common_notes_hint">备注（可选）</string>
+    <string name="common_filter_all">全部</string>
+    <string name="time_period_exact">精确时间</string>
+    <string name="time_period_morning">早晨</string>
+    <string name="time_period_after_breakfast">早餐后</string>
+    <string name="time_period_before_lunch">午餐前</string>
+    <string name="time_period_after_lunch">午餐后</string>
+    <string name="time_period_before_dinner">晚餐前</string>
+    <string name="time_period_after_dinner">晚餐后</string>
+    <string name="time_period_evening">晚间</string>
+    <string name="time_period_bedtime">睡前</string>
+    <string name="time_period_before_breakfast">早餐前</string>
+    <string name="time_period_afternoon">下午</string>
+    <string name="health_type_label_blood_pressure">血压</string>
+    <string name="health_type_label_blood_glucose">血糖</string>
+    <string name="health_type_label_weight">体重</string>
+    <string name="health_type_label_body_fat">体脂率</string>
+    <string name="health_type_label_heart_rate">心率</string>
+    <string name="health_type_label_temperature">体温</string>
+    <string name="health_type_label_spo2">血氧</string>
+    <string name="health_insights_section_title">智能建议</string>
+    <string name="health_insights_section_subtitle">基于最近记录自动整理，不能替代医生建议</string>
+    <string name="health_insights_pending_body">正在汇总最近记录，生成简短建议…</string>
+    <string name="med_card_high_priority_cd">高优先级</string>
+    <string name="med_card_tcm_label">中成药</string>
+    <string name="med_card_taken_at">✓ 已于 %s 服用</string>
+    <string name="med_card_skipped_today">今日已跳过</string>
+    <string name="med_card_low_stock">库存不足（剩余 %1$s %2$s）</string>
+    <string name="med_card_btn_take">服用</string>
+    <string name="med_card_btn_partial">部分服用</string>
+    <string name="med_card_partial_taken">部分服用 %1$s %2$s （%3$s）</string>
+    <string name="med_card_partial_input_hint">输入本次实际服用剂量（计划: %1$s %2$s）</string>
+    <string name="symptom_screen_title">身心记录</string>
+    <string name="symptom_screen_fab_cd">记录状态</string>
+    <string name="symptom_empty_title">还没有日记记录</string>
+    <string name="symptom_empty_body">记录今天的感受、身体变化或用药反应，之后可以在这里回看变化。</string>
+    <string name="symptom_empty_action">记录今天</string>
+    <string name="symptom_delete_title">删除记录</string>
+    <string name="symptom_delete_body">确定要删除这条身心记录吗？此操作无法撤销。</string>
+    <string name="symptom_card_symptoms_label">身体信号</string>
+    <string name="symptom_card_sideeff_label">用药反应</string>
+    <string name="symptom_dialog_add_title">记录今天的状态</string>
+    <string name="symptom_dialog_edit_title">编辑记录</string>
+    <string name="symptom_dialog_supporting_text">不需要出现症状才记录；可以只记感受、身体变化、用药反应或备注。</string>
+    <string name="symptom_rating_label">整体感受</string>
+    <string name="symptom_rating_1">很差</string>
+    <string name="symptom_rating_2">较差</string>
+    <string name="symptom_rating_3">一般</string>
+    <string name="symptom_rating_4">较好</string>
+    <string name="symptom_rating_5">很好</string>
+    <string name="symptom_section_symptoms">身体信号（可选）</string>
+    <string name="symptom_custom_input_label">补充身体信号</string>
+    <string name="symptom_section_side_effects">用药反应（可选）</string>
+    <string name="symptom_custom_se_label">补充用药反应</string>
+    <string name="symptom_save_btn">保存记录</string>
+    <string name="voice_input_start_cd">语音输入</string>
+    <string name="voice_input_stop_cd">停止语音输入</string>
+    <string name="voice_input_privacy_title">使用语音输入</string>
+    <string name="voice_input_privacy_body">语音会通过网络发送到豆包输入法语音识别服务，用于转写成文字。请避免录入不想上传的敏感内容。</string>
+    <string name="voice_input_privacy_confirm">开始录音</string>
+    <string name="voice_input_status_connecting">正在连接豆包 ASR，并准备麦克风…</string>
+    <string name="voice_input_status_listening">正在听写，文字会实时追加到备注；停顿后自动结束，点麦克风可手动停止。</string>
+    <string name="voice_input_error_permission">麦克风权限未开启，允许录音后可继续语音输入。</string>
+    <string name="voice_input_error_network">当前网络不可用，豆包 ASR 需要联网转写。</string>
+    <string name="voice_input_error_registration">豆包设备注册失败，稍后重试或检查网络。</string>
+    <string name="voice_input_error_token">豆包 ASR 凭证获取失败，稍后重试。</string>
+    <string name="voice_input_error_websocket">豆包 ASR 连接失败，检查网络后重试。</string>
+    <string name="voice_input_error_encoder">当前设备不支持 Opus 语音编码，无法使用豆包 ASR。</string>
+    <string name="voice_input_error_recorder">无法启动麦克风，请检查录音权限或是否被其他应用占用。</string>
+    <string name="voice_input_error_protocol">豆包 ASR 响应异常，本次听写已停止。</string>
+    <string name="voice_input_error_unknown">语音输入暂时不可用，请稍后重试。</string>
+    <string name="health_screen_title">健康体征</string>
+    <string name="health_screen_fab_cd">记录体征</string>
+    <string name="health_empty_hint">暂无记录，点击 + 开始记录</string>
+    <string name="health_ocr_hero_title">拍照识别测量结果</string>
+    <string name="health_ocr_hero_body">对准血压计、血糖仪或体温计屏幕，自动提取数值后再确认保存。</string>
+    <string name="health_ocr_hero_scan">扫描体征</string>
+    <string name="health_metrics_section_title">健康指标</string>
+    <string name="health_metrics_section_subtitle">按体征类型查看最近一次结果和 7 日趋势</string>
+    <string name="health_recent_records_title">最近记录</string>
+    <string name="health_recent_records_subtitle">按时间排序的历史数据，可编辑或删除</string>
+    <string name="health_delete_title">删除记录</string>
+    <string name="health_delete_body">确定要删除这条体征记录吗？此操作无法撤销。</string>
+    <string name="health_7day_avg">7日均 %s</string>
+    <string name="health_more_ops_cd">更多操作</string>
+    <string name="health_sheet_add_title">记录体征</string>
+    <string name="health_sheet_edit_title">编辑记录</string>
+    <string name="health_record_time">记录时间</string>
+    <string name="health_type_selector_label">体征类型</string>
+    <string name="health_bp_systolic">收缩压</string>
+    <string name="health_bp_diastolic">舒张压</string>
+    <string name="health_normal_range">正常范围：%1$s–%2$s %3$s</string>
+
+    <!-- 血压分类 -->
+    <string name="health_bp_class_low">低血压</string>
+    <string name="health_bp_class_normal">正常</string>
+    <string name="health_bp_class_elevated">偏高</string>
+    <string name="health_bp_class_stage1">高血压1期</string>
+    <string name="health_bp_class_stage2">高血压2期</string>
+    <string name="health_bp_class_crisis">高血压危象</string>
+
+    <!-- BMI -->
+    <string name="health_bmi_title">BMI 体质指数</string>
+    <string name="health_bmi_value">BMI %1$.1f · %2$s</string>
+    <string name="health_bmi_underweight">偏瘦</string>
+    <string name="health_bmi_normal">正常</string>
+    <string name="health_bmi_overweight">超重</string>
+    <string name="health_bmi_obese">肥胖</string>
+    <string name="health_bmi_no_height">先在设置中填写身高</string>
+
+    <!-- 解读 -->
+    <string name="health_interp_normal">近 7 日数据在正常范围内</string>
+    <string name="health_interp_high">最新值偏高，注意观察</string>
+    <string name="health_interp_low">最新值偏低，注意观察</string>
+    <string name="health_interp_trend_rising">近 7 日呈上升趋势</string>
+    <string name="health_interp_trend_falling">近 7 日呈下降趋势</string>
+
+    <!-- 图表 -->
+    <string name="health_chart_title">近 30 天趋势</string>
+
+    <!-- 身高 -->
+    <string name="health_height_label">身高 (cm)</string>
+    <string name="health_height_dialog_title">设置身高</string>
+    <string name="health_height_dialog_hint">输入身高（厘米）</string>
+
+    <string name="detail_category_label">分类</string>
+    <string name="detail_batch_label">批量</string>
+    <string name="nav_drawer_title">用药日志</string>
+    <string name="date_format_day_label">M月d日 EEEE</string>
+    <string name="date_format_log_item">M月d日 HH:mm</string>
+    <string name="widget_all_done">全部完成</string>
+    <string name="widget_all_done_msg">今日用药全部完成</string>
+    <string name="widget_taken_label">已服</string>
+    <string name="widget_pending_label">待服</string>
+    <string name="widget_no_plan">无计划</string>
+    <string name="widget_no_plan_today">今日暂无用药计划</string>
+    <string name="widget_add_prompt">点击进入添加 →</string>
+    <string name="widget_goal_done">全部 ✓</string>
+    <plurals name="widget_remaining_fmt">
+        <item quantity="other">…还有 %d 种</item>
+    </plurals>
+    <string name="widget_app_label">用药日志</string>
+    <string name="widget_today_done_label">今日完成</string>
+    <string name="widget_streak_title">连续打卡</string>
+    <plurals name="widget_streak_days_fmt">
+        <item quantity="other">🔥 %d 天</item>
+    </plurals>
+    <string name="widget_streak_zero">0 天</string>
+    <string name="widget_streak_days_unit">天</string>
+    <string name="widget_weekday_sun">日</string>
+    <string name="widget_weekday_mon">一</string>
+    <string name="widget_weekday_tue">二</string>
+    <string name="widget_weekday_wed">三</string>
+    <string name="widget_weekday_thu">四</string>
+    <string name="widget_weekday_fri">五</string>
+    <string name="widget_weekday_sat">六</string>
+    <string name="widget_next_dose_title">下次服药</string>
+    <string name="widget_next_dose_now">现在服药</string>
+    <string name="widget_next_dose_min_fmt">还有 %d 分钟</string>
+    <string name="widget_next_dose_1h_min_fmt">还有 1 小时 %d 分钟</string>
+    <string name="widget_next_dose_h_fmt">还有约 %d 小时</string>
+    <string name="widget_next_dose_no_pending">暂无待服药品</string>
+    <plurals name="widget_next_dose_count_fmt">
+        <item quantity="other">共 %d 种药</item>
+    </plurals>
+    <!-- 小组件服药按钮文字 -->
+    <string name="widget_action_btn">服</string>
+    <!-- 小组件设置页 -->
+    <string name="widget_settings_title">小组件设置</string>
+    <string name="widget_settings_configure_title">配置小组件</string>
+    <string name="widget_settings_theme_mode">明暗模式</string>
+    <string name="widget_settings_theme_system">跟随系统</string>
+    <string name="widget_settings_theme_app">跟随主程序</string>
+    <string name="widget_settings_color_source">颜色来源</string>
+    <string name="widget_settings_color_dynamic">系统动态色</string>
+    <string name="widget_settings_color_app">主程序主题</string>
+    <string name="widget_settings_color_custom">小组件色板</string>
+    <string name="widget_settings_palette">小组件色板</string>
+    <string name="widget_settings_density">布局密度</string>
+    <string name="widget_settings_text_size">文字大小</string>
+    <string name="widget_settings_show_actions">快捷服药按钮</string>
+    <string name="widget_settings_show_actions_body">在小组件中显示一键服药按钮，无需开启 App 即可记录</string>
+    <string name="widget_settings_status_body">仅显示待服状态指示，不显示可交互按钮</string>
+    <plurals name="widget_next_dose_remaining_fmt">
+        <item quantity="other">…还有 %d 种</item>
+    </plurals>
+    <string name="oem_miui_pin_guide">MIUI / HyperOS 设备需手动开启「桌面快捷方式」权限后，固定小组件对话框才会弹出。
+路径：设置 → 应用设置 → 授权管理 → MedLog → 桌面快捷方式 → 允许</string>
+    <string name="oem_coloros_pin_guide">ColorOS / OxygenOS 设备需手动开启「桌面快捷方式」权限。
+路径：设置 → 隐私 → 权限管理 → MedLog → 桌面快捷方式 → 允许</string>
+    <string name="oem_originos_pin_guide">OriginOS / Funtouch OS 设备需手动开启「桌面快捷方式」权限。
+路径：设置 → 隐私权限 → 权限 → 桌面快捷方式 → MedLog → 允许</string>
+    <string name="oem_manual_add_guide">长按桌面空白区域 → 小组件 → MedLog，手动拖拽添加到桌面。</string>
+
+    <!-- QR 导出 / 导入 -->
+    <string name="qr_tab_today">今日打卡</string>
+    <string name="qr_tab_export">导出计划</string>
+    <string name="qr_scan_import">扫描导入</string>
+    <string name="qr_scan_title">扫描二维码</string>
+    <string name="qr_scan_from_gallery">从相册选择</string>
+    <string name="qr_scan_image_not_found">照片中未检测到有效的二维码</string>
+    <string name="qr_scan_hint">将二维码对准取景框</string>
+    <string name="qr_scan_permission_rationale">需要相机权限以扫描二维码</string>
+    <string name="qr_scan_grant_permission">授予权限</string>
+    <string name="qr_export_too_large">药品较多，无法生成二维码。使用文字分享</string>
+    <string name="qr_import_preview_title">导入预览</string>
+    <plurals name="qr_import_medication_count">
+        <item quantity="other">%d 种药品</item>
+    </plurals>
+    <string name="qr_import_mode_merge">合并（保留现有）</string>
+    <string name="qr_import_mode_replace">替换（清空重导）</string>
+    <string name="qr_invalid">无效的二维码。扫描 Anshin 导出码</string>
+
+    <!-- OCR 文字识别 -->
+    <string name="ocr_scan_title">扫描药品名称</string>
+    <string name="ocr_scan_hint">将药品名称放进框内，点击拍照识别</string>
+    <string name="ocr_scan_permission_rationale">需要相机权限以识别药品名称</string>
+    <string name="ocr_scan_grant_permission">授予权限</string>
+    <string name="ocr_capture">拍照</string>
+    <string name="ocr_result_hint">点击选择药品名称</string>
+    <string name="ocr_retry">重新拍照</string>
+    <string name="ocr_processing">正在识别…</string>
+
+    <!-- OCR 体征识别 -->
+    <string name="ocr_health_scan_title">扫描体征数据</string>
+    <string name="ocr_health_scan_chip">拍照识别填充</string>
+    <string name="ocr_health_scan_hint">将测量设备屏幕放进框内，点击拍照识别</string>
+    <string name="ocr_guidance_fill_frame">填满框</string>
+    <string name="ocr_guidance_hold_steady">拿稳</string>
+    <string name="ocr_guidance_avoid_glare">避开反光</string>
+    <string name="ocr_source_mlkit_original">ML Kit 原图识别</string>
+    <string name="ocr_source_preprocessed">增强预处理结果</string>
+    <string name="ocr_source_seven_segment">七段数码管模型</string>
+    <string name="ocr_source_lcd_crop">LCD 区域裁剪模型</string>
+    <plurals name="ocr_result_source_count">
+        <item quantity="other">%d 条</item>
+    </plurals>
+    <string name="ocr_health_detected">识别到以下体征数据</string>
+    <string name="ocr_health_no_metrics">未识别到体征数据，重试</string>
+    <string name="ocr_health_numbers_found">识别到以下数字，点击选择</string>
+    <string name="ocr_health_candidate_numbers">其他数字</string>
+    <string name="ocr_bp_merge_suggestion">可能是血压读数</string>
+    <string name="ocr_health_tap_to_record">点击即可快速记录</string>
+    <string name="ocr_health_raw_text">原始文字</string>
+    <string name="ocr_health_no_metrics_hint">建议：确保屏幕清晰无反光，靠近设备拍摄</string>
+    <string name="ocr_confidence_high">高置信</string>
+    <string name="ocr_confidence_medium">中置信</string>
+    <string name="ocr_confidence_low">低置信</string>
+    <string name="ocr_processing_recognizing">正在识别文字…</string>
+    <string name="ocr_processing_parsing">正在解析指标…</string>
+    <string name="ocr_cloud_analysis_action">云端分析</string>
+    <string name="ocr_cloud_analysis_running">正在云端分析…</string>
+    <string name="ocr_cloud_analysis_failed">云端分析失败，已保留本地识别结果</string>
+    <string name="ocr_cloud_analysis_needs_key">需要先在设置中保存 API key，已保留本地识别结果</string>
+    <string name="ocr_cloud_analysis_wifi_required">当前设置为仅 Wi‑Fi 上传，已保留本地识别结果</string>
+    <string name="ocr_cloud_analysis_image_unsupported">当前模型不支持图片输入，已保留本地识别结果</string>
+    <string name="ocr_cloud_analysis_base_url_missing">需要先填写兼容服务地址，已保留本地识别结果</string>
+    <string name="ocr_cloud_analysis_disabled">增强分析未启用，已保留本地识别结果</string>
+    <string name="ocr_cloud_analysis_provider_error">云端服务暂时不可用，已保留本地识别结果</string>
+    <string name="ocr_cloud_analysis_format_error">云端返回内容无法确认，已保留本地识别结果</string>
+    <string name="ai_status_running">AI 分析中</string>
+    <string name="ai_status_cloud_success">云端已更新</string>
+    <string name="ai_status_local_fallback">本地结果</string>
+    <string name="ai_status_local_only">本地分析</string>
+    <string name="ocr_flash_toggle">切换闪光灯</string>
+    <string name="ocr_no_text_found">未识别到文字</string>
+    <string name="ocr_no_text_hint">确保文字清晰可见，然后重新拍照</string>
+    <string name="ocr_edit_value">编辑数值</string>
+    <plurals name="qr_import_success">
+        <item quantity="other">已成功导入 %d 种药品</item>
+    </plurals>
+    <plurals name="qr_export_med_count">
+        <item quantity="other">共 %d 种药品将被导出</item>
+    </plurals>
+    <string name="qr_export_empty">没有可导出的药品</string>
+    <!-- 漏服再提醒通知渠道 -->
+    <string name="notif_ch_follow_up_name">漏服再提醒</string>
+    <string name="notif_ch_follow_up_desc">未在预定时间服药时自动再次提醒</string>
+    <!-- 漏服再提醒通知文案 -->
+    <string name="notif_follow_up_title">漏服提醒：%s</string>
+    <string name="notif_follow_up_body">剂量：%s</string>
+    <string name="notif_follow_up_subtext">第 %d 次再提醒</string>
+    <string name="notif_follow_up_big_text">%1$s（剂量 %2$s）尚未服用，尽快补服</string>
+    <string name="notif_follow_up_ticker">%s 漏服提醒</string>
+    <!-- 设置页：漏服再提醒 -->
+    <string name="settings_follow_up_section">漏服自动再提醒</string>
+    <string name="settings_follow_up_enable">开启漏服再提醒</string>
+    <string name="settings_follow_up_enable_desc">在指定时间未服药时，自动发送再次提醒</string>
+    <string name="settings_follow_up_delay">再提醒间隔</string>
+    <string name="settings_follow_up_count">最多再提醒次数</string>
+    <plurals name="settings_follow_up_delay_min">
+        <item quantity="other">%d 分钟</item>
+    </plurals>
+
+    <!-- i18n: extracted from Kotlin hardcoded strings -->
+    <string name="error_name_required">药品名称不能为空</string>
+    <string name="category_other">其他</string>
+    <string name="unknown_medication">未知药品</string>
+    <string name="default_dose_unit">片</string>
+    <string-array name="preset_symptoms">
+        <item>头痛</item>
+        <item>恶心</item>
+        <item>疲倦</item>
+        <item>失眠</item>
+        <item>头晕</item>
+        <item>发烧</item>
+        <item>胃痛</item>
+        <item>皮疹</item>
+        <item>心悸</item>
+        <item>口渴</item>
+    </string-array>
+    <string-array name="preset_side_effects">
+        <item>胃部不适</item>
+        <item>口干</item>
+        <item>食欲减退</item>
+        <item>嗜睡</item>
+        <item>皮肤瘙痒</item>
+        <item>腹泻</item>
+        <item>便秘</item>
+        <item>视力模糊</item>
+    </string-array>
+    <string name="add_wizard_step">第 %1$d / %2$d 步</string>
+    <string name="add_wizard_back">上一步</string>
+    <string name="add_wizard_next">下一步</string>
+    <string name="settings_restart_dialog_title">恢复完成</string>
+    <string name="settings_restart_dialog_body">数据库已恢复，应用需要重启以生效。立即重启吗？</string>
+    <string name="settings_restart_dialog_confirm">立即重启</string>
+</resources>
