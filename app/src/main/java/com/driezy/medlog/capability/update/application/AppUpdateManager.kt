@@ -5,10 +5,18 @@ import com.driezy.medlog.capability.update.model.AppUpdateDownloadState
 import com.driezy.medlog.capability.update.model.AppUpdateInfo
 import com.driezy.medlog.capability.update.model.AppUpdateState
 import com.driezy.medlog.data.repository.UpdatePreferences
+import com.driezy.medlog.di.ApplicationScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 import java.io.File
 import java.time.Clock
 import javax.inject.Inject
@@ -19,7 +27,9 @@ class AppUpdateManager @Inject constructor(
     private val checkAppUpdateUseCase: CheckAppUpdateUseCase,
     private val updatePreferences: UpdatePreferences,
     private val apkDownloader: ApkUpdateDownloader,
+    private val notifier: UpdateDownloadNotifier,
     private val clock: Clock,
+    @param:ApplicationScope private val appScope: CoroutineScope,
 ) {
     private val _updateState = MutableStateFlow<AppUpdateState>(AppUpdateState.Idle)
     val updateState: StateFlow<AppUpdateState> = _updateState.asStateFlow()
@@ -30,9 +40,17 @@ class AppUpdateManager @Inject constructor(
     private val _showUpdateDialog = MutableStateFlow(false)
     val showUpdateDialog: StateFlow<Boolean> = _showUpdateDialog.asStateFlow()
 
+    private val _installEvents = Channel<String>(Channel.BUFFERED)
+    val installEvents: Flow<String> = _installEvents.receiveAsFlow()
+
+    @Volatile
+    private var downloadJob: Job? = null
+
     suspend fun checkForUpdates(isUserInitiated: Boolean = true): AppUpdateState {
         _updateState.value = AppUpdateState.Checking
-        _downloadState.value = AppUpdateDownloadState.Idle
+        if (!isDownloadBusy()) {
+            _downloadState.value = AppUpdateDownloadState.Idle
+        }
         val channel = updatePreferences.update.first().updateChannel
         val result = checkAppUpdateUseCase(channel = channel)
         val newState = result.fold(
@@ -61,7 +79,7 @@ class AppUpdateManager @Inject constructor(
         if (!prefState.autoCheckUpdates) return
         val lastCheck = prefState.lastUpdateCheckTime
         val now = clock.millis()
-        if (now - lastCheck < 24 * 60 * 60 * 1000L) return
+        if (now - lastCheck < CHECK_INTERVAL_MS) return
 
         val result = checkAppUpdateUseCase(channel = prefState.updateChannel)
         result.onSuccess { info ->
@@ -73,38 +91,110 @@ class AppUpdateManager @Inject constructor(
         }
     }
 
+    /**
+     * Starts an application-scoped APK download so progress survives dialog dismissal
+     * and Activity recreation.
+     */
+    fun startDownload(updateInfo: AppUpdateInfo) {
+        if (isDownloadBusy()) return
+        val job = appScope.launch {
+            runDownload(updateInfo)
+        }
+        downloadJob = job
+        job.invokeOnCompletion {
+            if (downloadJob === job) {
+                downloadJob = null
+            }
+        }
+    }
+
     suspend fun downloadUpdate(updateInfo: AppUpdateInfo): Result<File> {
+        if (isDownloadBusy()) {
+            return Result.failure(IllegalStateException("Update download already in progress."))
+        }
+        return runDownload(updateInfo)
+    }
+
+    private suspend fun runDownload(updateInfo: AppUpdateInfo): Result<File> {
+        val version = updateInfo.latestVersion
+        _downloadState.value = AppUpdateDownloadState.Downloading(
+            downloadedBytes = 0L,
+            totalBytes = updateInfo.fileSize,
+            bytesPerSecond = 0L,
+            etaSeconds = null,
+        )
+        notifier.showDownloading(
+            version = version,
+            downloadedBytes = 0L,
+            totalBytes = updateInfo.fileSize,
+            bytesPerSecond = 0L,
+            etaSeconds = null,
+            force = true,
+        )
+
+        return try {
+            val result = apkDownloader.downloadAndVerify(
+                updateInfo = updateInfo,
+                onProgress = { progress ->
+                    _downloadState.value = AppUpdateDownloadState.Downloading(
+                        downloadedBytes = progress.downloadedBytes,
+                        totalBytes = progress.totalBytes,
+                        bytesPerSecond = progress.bytesPerSecond,
+                        etaSeconds = progress.etaSeconds,
+                    )
+                    notifier.showDownloading(
+                        version = version,
+                        downloadedBytes = progress.downloadedBytes,
+                        totalBytes = progress.totalBytes,
+                        bytesPerSecond = progress.bytesPerSecond,
+                        etaSeconds = progress.etaSeconds,
+                    )
+                },
+                onVerifying = {
+                    _downloadState.value = AppUpdateDownloadState.Verifying
+                    notifier.showVerifying(version)
+                },
+            )
+            result.fold(
+                onSuccess = { file ->
+                    _downloadState.value = AppUpdateDownloadState.ReadyToInstall(file.absolutePath)
+                    notifier.showReadyToInstall(version, file)
+                    _installEvents.trySend(file.absolutePath)
+                },
+                onFailure = { error ->
+                    val message = error.localizedMessage ?: "Download failed"
+                    _downloadState.value = AppUpdateDownloadState.Failed(message)
+                    notifier.showFailed(version, message)
+                },
+            )
+            result
+        } catch (ce: CancellationException) {
+            _downloadState.value = AppUpdateDownloadState.Idle
+            notifier.cancel()
+            throw ce
+        }
+    }
+
+    fun cancelDownload() {
+        val activeJob = downloadJob
+        downloadJob = null
+        activeJob?.cancel()
         if (_downloadState.value is AppUpdateDownloadState.Downloading ||
             _downloadState.value is AppUpdateDownloadState.Verifying
         ) {
-            return Result.failure(IllegalStateException("Update download already in progress."))
+            _downloadState.value = AppUpdateDownloadState.Idle
         }
-        _downloadState.value = AppUpdateDownloadState.Downloading(0L, updateInfo.fileSize)
-        val result = apkDownloader.downloadAndVerify(
-            updateInfo = updateInfo,
-            onProgress = { downloaded, total ->
-                _downloadState.value = AppUpdateDownloadState.Downloading(downloaded, total)
-            },
-            onVerifying = {
-                _downloadState.value = AppUpdateDownloadState.Verifying
-            },
-        )
-        result.fold(
-            onSuccess = { file ->
-                _downloadState.value = AppUpdateDownloadState.ReadyToInstall(file.absolutePath)
-            },
-            onFailure = { error ->
-                _downloadState.value = AppUpdateDownloadState.Failed(
-                    error.localizedMessage ?: "Download failed",
-                )
-            },
-        )
-        return result
+        notifier.cancel()
     }
+
+    fun canRequestPackageInstalls(): Boolean = apkDownloader.canRequestPackageInstalls()
+
+    fun createUnknownSourcesSettingsIntent(): Intent = apkDownloader.createUnknownSourcesSettingsIntent()
 
     fun createInstallIntent(apkFile: File): Intent = apkDownloader.createInstallIntent(apkFile)
 
     fun resetUpdateState() {
+        cancelDownload()
         _updateState.value = AppUpdateState.Idle
         _downloadState.value = AppUpdateDownloadState.Idle
         _showUpdateDialog.value = false
@@ -118,10 +208,15 @@ class AppUpdateManager @Inject constructor(
 
     fun dismissUpdateDialog() {
         _showUpdateDialog.value = false
-        if (_downloadState.value !is AppUpdateDownloadState.Downloading &&
-            _downloadState.value !is AppUpdateDownloadState.Verifying
-        ) {
+        if (!isDownloadBusy() && _downloadState.value !is AppUpdateDownloadState.ReadyToInstall) {
             _downloadState.value = AppUpdateDownloadState.Idle
         }
+    }
+
+    private fun isDownloadBusy(): Boolean = _downloadState.value is AppUpdateDownloadState.Downloading ||
+        _downloadState.value is AppUpdateDownloadState.Verifying
+
+    companion object {
+        private const val CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
     }
 }

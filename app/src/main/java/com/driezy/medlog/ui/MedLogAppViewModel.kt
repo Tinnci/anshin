@@ -60,21 +60,23 @@ class MedLogAppViewModel @Inject constructor(
     val updateState = appUpdateManager.updateState
     val updateDownloadState = appUpdateManager.downloadState
     val showUpdateDialog = appUpdateManager.showUpdateDialog
-
-    private val _installApkEvents = Channel<String>(Channel.BUFFERED)
-    val installApkEvents: Flow<String> = _installApkEvents.receiveAsFlow()
+    val installApkEvents: Flow<String> = appUpdateManager.installEvents
 
     fun dismissUpdateDialog() {
         appUpdateManager.dismissUpdateDialog()
     }
 
     fun downloadUpdate(updateInfo: AppUpdateInfo) {
-        safeLaunch {
-            appUpdateManager.downloadUpdate(updateInfo).onSuccess { apkFile ->
-                _installApkEvents.send(apkFile.absolutePath)
-            }
-        }
+        appUpdateManager.startDownload(updateInfo)
     }
+
+    fun cancelUpdateDownload() {
+        appUpdateManager.cancelDownload()
+    }
+
+    fun canRequestPackageInstalls(): Boolean = appUpdateManager.canRequestPackageInstalls()
+
+    fun createUnknownSourcesSettingsIntent(): Intent = appUpdateManager.createUnknownSourcesSettingsIntent()
 
     fun createInstallIntent(apkPath: String): Intent = appUpdateManager.createInstallIntent(File(apkPath))
 

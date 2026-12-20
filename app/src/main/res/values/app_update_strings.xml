@@ -21,9 +21,23 @@
     <string name="update_action_retry">Retry</string>
     <string name="update_action_view_github">View on GitHub</string>
     <string name="update_action_later">Later</string>
+    <string name="update_action_cancel">Cancel</string>
+    <string name="update_action_background">Background</string>
+    <string name="update_action_open_settings">Open Settings</string>
     <string name="update_status_downloading">Downloading update…</string>
-    <string name="update_status_verifying">Verifying SHA-256 checksum…</string>
+    <string name="update_status_verifying">Verifying APK signature and SHA-256…</string>
     <string name="update_status_ready">Download complete, ready to install</string>
+    <string name="update_eta_seconds">%1$ds left</string>
+    <string name="update_eta_minutes_seconds">%1$dm %2$ds left</string>
+    <string name="update_eta_hours_minutes">%1$dh %2$dm left</string>
+    <string name="update_install_permission_required">Allow installing unknown apps to continue</string>
+    <string name="update_install_failed">Could not launch installer. Please try again.</string>
+    <string name="update_notif_channel_name">App updates</string>
+    <string name="update_notif_channel_desc">Shows download progress and install alerts for app updates</string>
+    <string name="update_notif_downloading_title">Downloading Anshin v%1$s</string>
+    <string name="update_notif_ready_title">Anshin v%1$s ready to install</string>
+    <string name="update_notif_ready_desc">Tap to install the update</string>
+    <string name="update_notif_failed_title">Anshin v%1$s download failed</string>
     <string name="update_badge_new">NEW</string>
     <string name="update_status_latest_msg">You are using the latest version (%s)</string>
 </resources>

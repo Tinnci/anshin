@@ -15,6 +15,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,7 +38,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.driezy.medlog.R
 import com.driezy.medlog.capability.update.model.AppUpdateState
+import com.driezy.medlog.capability.update.model.isApkAssetUrl
 import com.driezy.medlog.capability.update.ui.AppUpdateDialog
+import kotlinx.coroutines.launch
 import com.driezy.medlog.feature.health.HealthScreen
 import com.driezy.medlog.feature.health.symptom.SymptomDiaryScreen
 import com.driezy.medlog.feature.history.HistoryScreen
@@ -210,8 +213,36 @@ fun MedLogApp() {
     val updateDownloadState by appViewModel.updateDownloadState.collectAsStateWithLifecycle()
     val showUpdateDialog by appViewModel.showUpdateDialog.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val snackbarScope = rememberCoroutineScope()
+    val installPermissionMsg = stringResource(R.string.update_install_permission_required)
+    val openSettingsLabel = stringResource(R.string.update_action_open_settings)
+    val installFailedMsg = stringResource(R.string.update_install_failed)
+    val launchInstaller: (String) -> Unit = { apkPath ->
+        if (!appViewModel.canRequestPackageInstalls()) {
+            snackbarScope.launch {
+                val result = globalSnackbarHostState.showSnackbar(
+                    message = installPermissionMsg,
+                    actionLabel = openSettingsLabel,
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    runCatching { context.startActivity(appViewModel.createUnknownSourcesSettingsIntent()) }
+                }
+            }
+        } else {
+            runCatching { context.startActivity(appViewModel.createInstallIntent(apkPath)) }
+                .onFailure {
+                    snackbarScope.launch {
+                        globalSnackbarHostState.showSnackbar(
+                            message = installFailedMsg,
+                            duration = SnackbarDuration.Short,
+                        )
+                    }
+                }
+        }
+    }
     CollectUiEffects(appViewModel.installApkEvents) { apkPath ->
-        runCatching { context.startActivity(appViewModel.createInstallIntent(apkPath)) }
+        launchInstaller(apkPath)
     }
     if (showUpdateDialog && updateState is AppUpdateState.UpdateAvailable) {
         val info = (updateState as AppUpdateState.UpdateAvailable).updateInfo
@@ -219,9 +250,10 @@ fun MedLogApp() {
             updateInfo = info,
             downloadState = updateDownloadState,
             onDismiss = appViewModel::dismissUpdateDialog,
+            onCancelDownload = appViewModel::cancelUpdateDownload,
             onDownload = {
                 val url = info.downloadUrl
-                if (url != null && url.endsWith(".apk", ignoreCase = true)) {
+                if (isApkAssetUrl(url)) {
                     appViewModel.downloadUpdate(info)
                 } else {
                     runCatching {
@@ -232,9 +264,7 @@ fun MedLogApp() {
                     }
                 }
             },
-            onInstall = { apkPath ->
-                runCatching { context.startActivity(appViewModel.createInstallIntent(apkPath)) }
-            },
+            onInstall = launchInstaller,
             onViewRelease = {
                 runCatching {
                     val intent = Intent(Intent.ACTION_VIEW, info.releaseUrl.toUri()).apply {

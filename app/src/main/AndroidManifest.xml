@@ -93,6 +93,10 @@
             android:name=".capability.reminders.MedLogAlarmReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".capability.update.application.UpdateDownloadCancelReceiver"
+            android:exported="false" />
+
         <!-- 桌面小组件：今日进度 -->
         <receiver
             android:name=".capability.widgets.MedLogWidgetReceiver"

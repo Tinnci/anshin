@@ -30,10 +30,13 @@ import androidx.compose.ui.unit.dp
 import com.driezy.medlog.R
 import com.driezy.medlog.capability.update.model.AppUpdateDownloadState
 import com.driezy.medlog.capability.update.model.AppUpdateInfo
+import com.driezy.medlog.capability.update.model.FormattedEta
+import com.driezy.medlog.capability.update.model.decomposeEtaSeconds
+import com.driezy.medlog.capability.update.model.formatDownloadSpeed
+import com.driezy.medlog.capability.update.model.formatUpdateFileSize
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
-import java.util.Locale
 
 @Composable
 fun AppUpdateDialog(
@@ -42,12 +45,12 @@ fun AppUpdateDialog(
     onDownload: () -> Unit,
     onViewRelease: () -> Unit,
     downloadState: AppUpdateDownloadState = AppUpdateDownloadState.Idle,
+    onCancelDownload: () -> Unit = {},
     onInstall: (String) -> Unit = {},
 ) {
-    val isBusy = downloadState is AppUpdateDownloadState.Downloading ||
-        downloadState is AppUpdateDownloadState.Verifying
+    val isVerifying = downloadState is AppUpdateDownloadState.Verifying
     AlertDialog(
-        onDismissRequest = { if (!isBusy) onDismiss() },
+        onDismissRequest = { if (!isVerifying) onDismiss() },
         shape = MaterialTheme.shapes.extraLarge,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         icon = {
@@ -131,9 +134,15 @@ fun AppUpdateDialog(
         },
         confirmButton = {
             when (downloadState) {
-                is AppUpdateDownloadState.Downloading,
-                AppUpdateDownloadState.Verifying,
-                -> {
+                is AppUpdateDownloadState.Downloading -> {
+                    Button(
+                        onClick = onDismiss,
+                        shape = MaterialTheme.shapes.medium,
+                    ) {
+                        Text(stringResource(R.string.update_action_background))
+                    }
+                }
+                AppUpdateDownloadState.Verifying -> {
                     Button(
                         onClick = {},
                         enabled = false,
@@ -170,18 +179,28 @@ fun AppUpdateDialog(
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(MedLogSpacing.Small)) {
-                TextButton(
-                    onClick = onViewRelease,
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text(stringResource(R.string.update_action_view_github))
-                }
-                TextButton(
-                    onClick = onDismiss,
-                    enabled = !isBusy,
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text(stringResource(R.string.update_action_later))
+                if (downloadState is AppUpdateDownloadState.Downloading) {
+                    TextButton(
+                        onClick = onCancelDownload,
+                        shape = MaterialTheme.shapes.medium,
+                    ) {
+                        Text(stringResource(R.string.update_action_cancel))
+                    }
+                } else {
+                    TextButton(
+                        onClick = onViewRelease,
+                        enabled = !isVerifying,
+                        shape = MaterialTheme.shapes.medium,
+                    ) {
+                        Text(stringResource(R.string.update_action_view_github))
+                    }
+                    TextButton(
+                        onClick = onDismiss,
+                        enabled = !isVerifying,
+                        shape = MaterialTheme.shapes.medium,
+                    ) {
+                        Text(stringResource(R.string.update_action_later))
+                    }
                 }
             }
         },
@@ -192,34 +211,7 @@ fun AppUpdateDialog(
 private fun AppUpdateDownloadStatus(downloadState: AppUpdateDownloadState) {
     when (downloadState) {
         AppUpdateDownloadState.Idle -> Unit
-        is AppUpdateDownloadState.Downloading -> {
-            Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
-            val progress = downloadState.progress
-            if (progress != null) {
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.fillMaxWidth().height(6.dp),
-                    strokeCap = StrokeCap.Round,
-                )
-            } else {
-                LinearProgressIndicator(
-                    modifier = Modifier.fillMaxWidth().height(6.dp),
-                    strokeCap = StrokeCap.Round,
-                )
-            }
-            Spacer(modifier = Modifier.height(MedLogSpacing.Tiny))
-            val label = if (downloadState.totalBytes > 0L) {
-                "${stringResource(R.string.update_status_downloading)} " +
-                    "${formatFileSize(downloadState.downloadedBytes)} / ${formatFileSize(downloadState.totalBytes)}"
-            } else {
-                stringResource(R.string.update_status_downloading)
-            }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        is AppUpdateDownloadState.Downloading -> DownloadingStatusContent(downloadState)
         AppUpdateDownloadState.Verifying -> {
             Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
             LinearProgressIndicator(
@@ -252,8 +244,84 @@ private fun AppUpdateDownloadStatus(downloadState: AppUpdateDownloadState) {
     }
 }
 
-fun formatFileSize(bytes: Long): String {
-    if (bytes <= 0) return ""
-    val mb = bytes / (1024.0 * 1024.0)
-    return String.format(Locale.US, "%.1f MB", mb)
+@Composable
+private fun DownloadingStatusContent(state: AppUpdateDownloadState.Downloading) {
+    Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
+    val progress = state.progress
+    if (progress != null) {
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier.fillMaxWidth().height(6.dp),
+            strokeCap = StrokeCap.Round,
+        )
+    } else {
+        LinearProgressIndicator(
+            modifier = Modifier.fillMaxWidth().height(6.dp),
+            strokeCap = StrokeCap.Round,
+        )
+    }
+    Spacer(modifier = Modifier.height(MedLogSpacing.Tiny))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = stringResource(R.string.update_status_downloading),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (progress != null) {
+            Text(
+                text = "${(progress * 100f).toInt().coerceIn(0, 100)}%",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+    val sizeLabel = when {
+        state.totalBytes > 0L -> "${formatFileSize(state.downloadedBytes)} / ${formatFileSize(state.totalBytes)}"
+        state.downloadedBytes > 0L -> formatFileSize(state.downloadedBytes)
+        else -> ""
+    }
+    val speedLabel = formatDownloadSpeed(state.bytesPerSecond)
+    val etaLabel = formatEtaResource(state.etaSeconds)
+    val metricsLabel = listOf(speedLabel, etaLabel).filter { it.isNotEmpty() }.joinToString(" · ")
+    if (sizeLabel.isNotEmpty() || metricsLabel.isNotEmpty()) {
+        Spacer(modifier = Modifier.height(MedLogSpacing.Hairline))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = sizeLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (metricsLabel.isNotEmpty()) {
+                Text(
+                    text = metricsLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }
+
+@Composable
+private fun formatEtaResource(etaSeconds: Long?): String = when (val eta = decomposeEtaSeconds(etaSeconds)) {
+    null -> ""
+    is FormattedEta.Seconds -> stringResource(R.string.update_eta_seconds, eta.seconds)
+    is FormattedEta.MinutesSeconds -> stringResource(
+        R.string.update_eta_minutes_seconds,
+        eta.minutes,
+        eta.seconds,
+    )
+    is FormattedEta.HoursMinutes -> stringResource(
+        R.string.update_eta_hours_minutes,
+        eta.hours,
+        eta.minutes,
+    )
+}
+
+fun formatFileSize(bytes: Long): String = formatUpdateFileSize(bytes)

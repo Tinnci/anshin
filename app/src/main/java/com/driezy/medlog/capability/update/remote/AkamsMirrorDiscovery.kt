@@ -9,6 +9,7 @@ import java.io.ByteArrayOutputStream
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
+import java.util.concurrent.TimeUnit
 
 internal object AkamsMirrorDiscovery {
 
@@ -20,6 +21,7 @@ internal object AkamsMirrorDiscovery {
     const val MAX_CHUNK_BYTES = 2 * 1024 * 1024
     const val MAX_CHUNKS = 16
     const val MAX_NODES = 10
+    const val DEFAULT_DISCOVERY_BUDGET_MS = 6_000L
 
     private val CHUNK_PATH_REGEX = Regex("""/_next/static/chunks/[a-zA-Z0-9_.~-]+\.js""")
     private val NODE_REGEX = Regex("""label:\s*"(?:contribute|search)",\s*value:\s*"([a-zA-Z0-9.-]+)"""")
@@ -177,30 +179,55 @@ internal object AkamsMirrorDiscovery {
         okHttpClient: OkHttpClient,
         userAgent: String,
         akamsBaseUrl: String = AKAMS_BASE_URL,
+        budgetMs: Long = DEFAULT_DISCOVERY_BUDGET_MS,
+        nowMs: () -> Long = System::currentTimeMillis,
     ): List<String> {
         val base = akamsBaseUrl.trimEnd('/')
-        val html = fetchBoundedText(okHttpClient, base, userAgent, MAX_HTML_BYTES) ?: return emptyList()
+        val deadlineMs = nowMs() + budgetMs.coerceAtLeast(500L)
+        val html = fetchBoundedText(okHttpClient, base, userAgent, MAX_HTML_BYTES, deadlineMs, nowMs)
+            ?: return emptyList()
         val chunkPaths = extractChunkPaths(html)
-        for (chunkPath in chunkPaths) {
-            val js = fetchBoundedText(okHttpClient, "$base$chunkPath", userAgent, MAX_CHUNK_BYTES) ?: continue
-            val nodes = extractMirrorNodes(js)
-            if (nodes.isNotEmpty()) {
-                return nodes
+        var result: List<String> = emptyList()
+        var index = 0
+        while (index < chunkPaths.size && nowMs() < deadlineMs && result.isEmpty()) {
+            val js = fetchBoundedText(
+                okHttpClient,
+                "$base${chunkPaths[index]}",
+                userAgent,
+                MAX_CHUNK_BYTES,
+                deadlineMs,
+                nowMs,
+            )
+            if (js != null) {
+                result = extractMirrorNodes(js)
             }
+            index++
         }
-        return emptyList()
+        return result
     }
 
     private fun isTrustedRepoUrl(url: String): Boolean = url.startsWith(TRUSTED_REPO_PREFIX, ignoreCase = true)
 
-    private fun fetchBoundedText(okHttpClient: OkHttpClient, url: String, userAgent: String, maxBytes: Int): String? {
+    private fun fetchBoundedText(
+        okHttpClient: OkHttpClient,
+        url: String,
+        userAgent: String,
+        maxBytes: Int,
+        deadlineMs: Long,
+        nowMs: () -> Long,
+    ): String? {
+        val remainingMs = deadlineMs - nowMs()
+        if (remainingMs <= 0L) return null
+        val boundedClient = okHttpClient.newBuilder()
+            .callTimeout(remainingMs.coerceAtLeast(250L), TimeUnit.MILLISECONDS)
+            .build()
         return try {
             val request = Request.Builder()
                 .url(url)
                 .header("User-Agent", userAgent)
                 .get()
                 .build()
-            okHttpClient.newCall(request).execute().use { response ->
+            boundedClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null
                 readBoundedUtf8(response, maxBytes)
             }

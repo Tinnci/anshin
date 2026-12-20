@@ -21,9 +21,23 @@
     <string name="update_action_retry">重试</string>
     <string name="update_action_view_github">查看发布</string>
     <string name="update_action_later">稍后</string>
+    <string name="update_action_cancel">取消</string>
+    <string name="update_action_background">后台下载</string>
+    <string name="update_action_open_settings">去设置</string>
     <string name="update_status_downloading">正在下载更新…</string>
     <string name="update_status_verifying">正在校验安装包签名与哈希…</string>
     <string name="update_status_ready">下载完成，准备安装</string>
+    <string name="update_eta_seconds">剩余 %1$d 秒</string>
+    <string name="update_eta_minutes_seconds">剩余 %1$d 分 %2$d 秒</string>
+    <string name="update_eta_hours_minutes">剩余 %1$d 小时 %2$d 分</string>
+    <string name="update_install_permission_required">请先允许安装未知应用以继续更新</string>
+    <string name="update_install_failed">无法启动安装器，请稍后重试</string>
+    <string name="update_notif_channel_name">应用更新下载</string>
+    <string name="update_notif_channel_desc">显示应用内更新的下载进度与安装提醒</string>
+    <string name="update_notif_downloading_title">正在下载 Anshin v%1$s</string>
+    <string name="update_notif_ready_title">Anshin v%1$s 已下载完成</string>
+    <string name="update_notif_ready_desc">点击即可安装新版本</string>
+    <string name="update_notif_failed_title">Anshin v%1$s 下载失败</string>
     <string name="update_badge_new">新版本</string>
     <string name="update_status_latest_msg">当前已是最新版本 (%s)</string>
 </resources>

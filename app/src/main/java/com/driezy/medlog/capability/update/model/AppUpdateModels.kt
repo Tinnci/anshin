@@ -28,7 +28,12 @@ sealed interface AppUpdateState {
 
 sealed interface AppUpdateDownloadState {
     data object Idle : AppUpdateDownloadState
-    data class Downloading(val downloadedBytes: Long, val totalBytes: Long) : AppUpdateDownloadState {
+    data class Downloading(
+        val downloadedBytes: Long,
+        val totalBytes: Long,
+        val bytesPerSecond: Long = 0L,
+        val etaSeconds: Long? = null,
+    ) : AppUpdateDownloadState {
         val progress: Float?
             get() = if (totalBytes > 0L) (downloadedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f) else null
     }

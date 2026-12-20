@@ -21,9 +21,23 @@
     <string name="update_action_retry">再試行</string>
     <string name="update_action_view_github">GitHub で見る</string>
     <string name="update_action_later">あとで</string>
+    <string name="update_action_cancel">キャンセル</string>
+    <string name="update_action_background">バックグラウンド</string>
+    <string name="update_action_open_settings">設定を開く</string>
     <string name="update_status_downloading">アップデートをダウンロード中…</string>
-    <string name="update_status_verifying">SHA-256 チェックサムを検証中…</string>
+    <string name="update_status_verifying">APK 署名と SHA-256 を検証中…</string>
     <string name="update_status_ready">ダウンロード完了、インストール準備完了</string>
+    <string name="update_eta_seconds">残り %1$d 秒</string>
+    <string name="update_eta_minutes_seconds">残り %1$d 分 %2$d 秒</string>
+    <string name="update_eta_hours_minutes">残り %1$d 時間 %2$d 分</string>
+    <string name="update_install_permission_required">更新を続けるには提供元不明のアプリのインストールを許可してください</string>
+    <string name="update_install_failed">インストーラーを起動できませんでした。再試行してください。</string>
+    <string name="update_notif_channel_name">アプリの更新</string>
+    <string name="update_notif_channel_desc">アプリ更新のダウンロード進捗とインストール通知を表示します</string>
+    <string name="update_notif_downloading_title">Anshin v%1$s をダウンロード中</string>
+    <string name="update_notif_ready_title">Anshin v%1$s のインストール準備完了</string>
+    <string name="update_notif_ready_desc">タップして更新をインストール</string>
+    <string name="update_notif_failed_title">Anshin v%1$s のダウンロード失敗</string>
     <string name="update_badge_new">更新</string>
     <string name="update_status_latest_msg">お使いのバージョンは最新です (%s)</string>
 </resources>
