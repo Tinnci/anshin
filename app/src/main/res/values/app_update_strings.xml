@@ -60,6 +60,19 @@
     <string name="whats_new_action_next">Next</string>
     <string name="whats_new_action_done">Got it</string>
     <string name="whats_new_action_full_notes">Full notes</string>
+    <string name="whats_new_action_compare">Compare changes</string>
+    <string name="whats_new_load_preview">Load preview</string>
+    <string name="whats_new_truncated_hint">Showing the most recent releases. View full history for earlier changes.</string>
+    <plurals name="whats_new_span_summary">
+        <item quantity="one">Updated across %1$d release. Swipe to explore changes.</item>
+        <item quantity="other">Updated across %1$d releases. Swipe to explore changes.</item>
+    </plurals>
+    <plurals name="whats_new_more_fixes">
+        <item quantity="one">+%1$d more bug fix</item>
+        <item quantity="other">+%1$d more bug fixes</item>
+    </plurals>
+    <string name="settings_whats_new_title">What\'s New</string>
+    <string name="settings_whats_new_subtitle">Review highlights from recent updates</string>
     <string name="update_error_no_apk_asset">No APK package is available for this release.</string>
     <string name="update_error_missing_checksum">Missing SHA-256 checksum file for this release.</string>
     <string name="update_error_checksum_fetch_failed">Could not fetch or locate the SHA-256 checksum.</string>
@@ -71,4 +84,10 @@
     <string name="update_error_network_failed">Network error or unreachable download mirrors. Please retry.</string>
     <string name="update_error_already_running">An update download is already in progress.</string>
     <string name="update_error_download_failed">Download failed. Please try again.</string>
+    <string name="micro_demo_interaction_clear">Safe</string>
+    <string name="micro_demo_interaction_caution">Check</string>
+    <string name="micro_demo_scan_recognized">Detected</string>
+    <string name="micro_demo_travel_home">Home</string>
+    <string name="micro_demo_travel_local">Local</string>
+    <string name="micro_demo_medication_sample">Morning dose</string>
 </resources>

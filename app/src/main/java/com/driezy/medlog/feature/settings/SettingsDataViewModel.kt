@@ -88,6 +88,10 @@ class SettingsDataViewModel @Inject constructor(
         appUpdateManager.dismissUpdateDialog()
     }
 
+    fun openWhatsNew() {
+        appUpdateManager.openWhatsNewManual()
+    }
+
     private fun backup(action: SettingsUiAction.Backup) {
         safeLaunch {
             _inProgress.value = true

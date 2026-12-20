@@ -98,6 +98,29 @@ class UpdateNoteParserTest {
     }
 
     @Test
+    fun parseUpdateNotesStripsTrailingHashPrAndDetailsBlocks() {
+        val raw = """
+            ### Features
+            - feat(update): add mirror racing (#52) (abc1234)
+
+            <details>
+            <summary>Maintenance & Dependencies</summary>
+            - build(deps): bump hilt from 2.60.1 to 2.61 (#49) (f2cebf6)
+            </details>
+
+            **Full Changelog / 完整变更**: https://github.com/Tinnci/anshin/compare/v1.31.0...v1.32.0
+        """.trimIndent()
+
+        val cards = parseUpdateNotes(raw)
+        val items = cards.flatMap { it.items }
+        assertEquals(1, items.size)
+        assertFalse(items.first().contains("abc1234"))
+        assertFalse(items.first().contains("#52"))
+        assertFalse(items.any { it.contains("hilt") })
+        assertFalse(items.any { it.contains("Full Changelog") })
+    }
+
+    @Test
     fun classifyUpdateErrorMapsExceptionTypesToLocalizedReasons() {
         assertEquals(
             UpdateErrorReason.NETWORK_FAILED,

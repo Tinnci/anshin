@@ -280,10 +280,14 @@ fun MedLogApp() {
         GuidedTourSheet(onDismiss = appViewModel::completeGuidedTour)
     } else if (featureFlags.hasSeenWelcome && !isOnWelcome) {
         whatsNewState?.let { currentWhatsNew ->
+            val targetNotesUrl = currentWhatsNew.compareUrl
+                ?.takeIf { it.isNotBlank() && currentWhatsNew.releaseCount > 1 }
+                ?: currentWhatsNew.releaseUrl?.takeIf { it.isNotBlank() }
             WhatsNewCarouselSheet(
                 state = currentWhatsNew,
                 onDismiss = appViewModel::dismissWhatsNew,
-                onViewFullNotes = currentWhatsNew.releaseUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                loadVisualMedia = appViewModel::loadWhatsNewVisualMedia,
+                onViewFullNotes = targetNotesUrl?.let { url ->
                     {
                         runCatching {
                             val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {

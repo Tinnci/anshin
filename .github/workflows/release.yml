@@ -206,95 +206,23 @@ jobs:
         with:
           subject-path: "app/build/outputs/apk/release/Anshin-*.apk"
 
-      # ── 8. 生成 CHANGELOG（自上一个 tag 以来的提交） ─────────
-      - name: Generate changelog / 生成变更记录
+      # ── 8. 单源生成 CHANGELOG 与 update-android.json ─────────
+      - name: Generate release notes & update-android.json / 生成变更记录与更新清单
         id: changelog
-        shell: bash
-        run: |
-          PREV_TAG=$(git describe --tags --abbrev=0 "$GITHUB_SHA^" \
-            --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || true)
-          if [ -n "$PREV_TAG" ]; then
-            RAW_LOG=$(git log "$PREV_TAG".."$GITHUB_SHA" --pretty=format:"%s (%h)" --no-merges)
-          else
-            RAW_LOG=$(git log "$GITHUB_SHA" --pretty=format:"%s (%h)" --no-merges)
-          fi
-
-          FEATS="" FIXES="" DEPS="" OTHER=""
-          while IFS= read -r line; do
-            [ -n "$line" ] || continue
-            case "$line" in
-              feat*|FEAT*) FEATS+="- $line"$'\n' ;;
-              fix*|FIX*) FIXES+="- $line"$'\n' ;;
-              Bump\ *|chore\(deps\)*|build\(deps\)*) DEPS+="- $line"$'\n' ;;
-              *) OTHER+="- $line"$'\n' ;;
-            esac
-          done <<< "$RAW_LOG"
-
-          LOG=""
-          if [ -n "$FEATS" ]; then LOG+="### Features"$'\n'"$FEATS"$'\n'; fi
-          if [ -n "$FIXES" ]; then LOG+="### Bug Fixes"$'\n'"$FIXES"$'\n'; fi
-          if [ -n "$DEPS" ]; then LOG+="### Dependencies"$'\n'"$DEPS"$'\n'; fi
-          if [ -n "$OTHER" ]; then LOG+="### Other Changes"$'\n'"$OTHER"$'\n'; fi
-          if [ -z "$LOG" ]; then
-            LOG="- Maintenance release / 维护版本"
-          fi
-
-          {
-            echo "changelog<<EOF"
-            printf '%s\n' "$LOG"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Generate update-android.json manifest / 生成更新清单
         env:
-          VERSION_NAME: ${{ steps.version.outputs.version_name }}
-          VERSION_CODE: ${{ steps.version.outputs.version_code }}
-          CHANNEL: ${{ steps.version.outputs.channel }}
-          RELEASE_TAG: ${{ github.ref_name }}
-          REPO: ${{ github.repository }}
-          COMMIT_SHA: ${{ github.sha }}
-          CHANGELOG: ${{ steps.changelog.outputs.changelog }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          python3 - <<'PY'
-          import hashlib, json, os, pathlib
-
-          apk_dir = pathlib.Path("app/build/outputs/apk/release")
-          repo = os.environ["REPO"]
-          tag = os.environ["RELEASE_TAG"]
-          assets = {}
-          for apk in sorted(apk_dir.glob("Anshin-*.apk")):
-              name = apk.name
-              if "arm64-v8a" in name:
-                  abi = "arm64-v8a"
-              elif "armeabi-v7a" in name:
-                  abi = "armeabi-v7a"
-              elif "universal" in name:
-                  abi = "universal"
-              else:
-                  continue
-              sha256 = hashlib.sha256(apk.read_bytes()).hexdigest()
-              assets[abi] = {
-                  "fileName": name,
-                  "size": apk.stat().st_size,
-                  "sha256": sha256,
-                  "downloadUrl": f"https://github.com/{repo}/releases/download/{tag}/{name}",
-              }
-
-          manifest = {
-              "version": os.environ["VERSION_NAME"],
-              "versionCode": int(os.environ["VERSION_CODE"]),
-              "channel": os.environ["CHANNEL"],
-              "tag": tag,
-              "commit": os.environ["COMMIT_SHA"],
-              "releaseUrl": f"https://github.com/{repo}/releases/tag/{tag}",
-              "notes": os.environ["CHANGELOG"].strip(),
-              "assets": assets,
-          }
-          (apk_dir / "update-android.json").write_text(
-              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
-              encoding="utf-8",
-          )
-          PY
+          python3 scripts/generate_release_notes.py \
+            --version-name "${{ steps.version.outputs.version_name }}" \
+            --version-code "${{ steps.version.outputs.version_code }}" \
+            --channel "${{ steps.version.outputs.channel }}" \
+            --tag "${{ github.ref_name }}" \
+            --repo "${{ github.repository }}" \
+            --commit-sha "${{ github.sha }}" \
+            --apk-dir "app/build/outputs/apk/release" \
+            --override-dir "docs/release-notes" \
+            --output-manifest "app/build/outputs/apk/release/update-android.json" \
+            --github-output "$GITHUB_OUTPUT"
 
       # ── 9. 发布 GitHub Release，附带 APK ─────────────────────
       - name: Create GitHub Release / 创建 GitHub Release

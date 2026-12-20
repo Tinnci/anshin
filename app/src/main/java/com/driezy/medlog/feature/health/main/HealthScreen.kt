@@ -25,6 +25,7 @@ import com.driezy.medlog.ui.components.ScreenOverlay
 import com.driezy.medlog.ui.components.ScreenOverlayHost
 import com.driezy.medlog.ui.components.TopBarAction
 import com.driezy.medlog.ui.components.TopBarActionPriority
+import com.driezy.medlog.ui.components.expressive.BpWaveformDemo
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
@@ -272,11 +273,11 @@ private fun HealthContent(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            MedLogIcon(
-                                MedLogIcons.MonitorHeartDisplay48,
-                                contentDescription = null,
-                                modifier = Modifier.size(48.dp),
-                                tint = MaterialTheme.colorScheme.outlineVariant,
+                            BpWaveformDemo(
+                                modifier = Modifier
+                                    .fillMaxWidth(0.68f)
+                                    .height(72.dp),
+                                accentColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
                             )
                             Text(
                                 stringResource(R.string.health_empty_hint),

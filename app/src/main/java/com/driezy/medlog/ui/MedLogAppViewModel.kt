@@ -90,6 +90,15 @@ class MedLogAppViewModel @Inject constructor(
 
     fun createInstallIntent(apkPath: String): Intent = appUpdateManager.createInstallIntent(File(apkPath))
 
+    suspend fun loadWhatsNewVisualMedia(
+        url: String,
+        expectedSha256: String?,
+        maxBytes: Long,
+        allowNetwork: Boolean,
+        allowAnimation: Boolean,
+    ): com.driezy.medlog.capability.update.application.DecodedVisualMedia? =
+        appUpdateManager.loadWhatsNewVisualMedia(url, expectedSha256, maxBytes, allowNetwork, allowAnimation)
+
     val startDestination: StateFlow<Route?> = prefsRepository.settingsFlow
         .map { prefs -> if (prefs.hasSeenWelcome) Route.Home else Route.Welcome }
         .stateIn(

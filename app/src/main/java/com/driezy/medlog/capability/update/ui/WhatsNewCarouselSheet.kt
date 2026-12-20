@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -39,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,7 +61,10 @@ import com.driezy.medlog.ui.util.rememberMedLogHaptics
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 
-private val CAROUSEL_CARD_HEIGHT = 248.dp
+private val CAROUSEL_CARD_HEIGHT = 288.dp
+private val CAROUSEL_CARD_HEIGHT_COMPACT = 228.dp
+private val VISUAL_HEIGHT_DEFAULT = 96.dp
+private val VISUAL_HEIGHT_LARGE_FONT = 56.dp
 
 /**
  * Post-update Material 3 Expressive carousel sheet displaying what changed after an app upgrade.
@@ -69,9 +74,15 @@ private val CAROUSEL_CARD_HEIGHT = 248.dp
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WhatsNewCarouselSheet(state: WhatsNewState, onDismiss: () -> Unit, onViewFullNotes: (() -> Unit)? = null) {
+fun WhatsNewCarouselSheet(
+    state: WhatsNewState,
+    onDismiss: () -> Unit,
+    onViewFullNotes: (() -> Unit)? = null,
+    loadVisualMedia: VisualMediaLoader? = null,
+) {
     val performHaptic = rememberMedLogHaptics()
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
     val cards = state.cards.ifEmpty {
         listOf(
             UpdateNoteCard(
@@ -88,88 +99,117 @@ fun WhatsNewCarouselSheet(state: WhatsNewState, onDismiss: () -> Unit, onViewFul
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = MedLogSpacing.Large),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            WhatsNewHeader(version = state.version)
-            Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
-
-            HorizontalPager(
-                state = pagerState,
-                contentPadding = PaddingValues(horizontal = 24.dp),
-                pageSpacing = 12.dp,
-                modifier = Modifier.fillMaxWidth(),
-            ) { page ->
-                val offset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
-                    .absoluteValue
-                    .coerceIn(0f, 1f)
-                val cardModifier = Modifier
-                    .fillMaxWidth()
-                    .height(CAROUSEL_CARD_HEIGHT)
-                    .graphicsLayer {
-                        val scale = lerp(1f, 0.94f, offset)
-                        scaleX = scale
-                        scaleY = scale
-                        alpha = lerp(1f, 0.68f, offset)
-                    }
-                if (page == 0) {
-                    WhatsNewHeroCard(
-                        version = state.version,
-                        cardCount = cards.size,
-                        modifier = cardModifier,
-                    )
-                } else {
-                    WhatsNewDetailCard(
-                        card = cards[page - 1],
-                        modifier = cardModifier,
-                    )
-                }
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val isShortViewport = maxHeight < 520.dp
+            val isLargeFont = density.fontScale >= 1.3f
+            val cardHeight = if (isShortViewport) CAROUSEL_CARD_HEIGHT_COMPACT else CAROUSEL_CARD_HEIGHT
+            val visualHeight = when {
+                isShortViewport -> 0.dp
+                isLargeFont -> VISUAL_HEIGHT_LARGE_FONT
+                else -> VISUAL_HEIGHT_DEFAULT
             }
 
-            Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
-            CarouselDots(
-                currentPage = pagerState.currentPage,
-                pageCount = totalPages,
-                onSelectPage = { target ->
-                    performHaptic(MedLogHapticEffect.TOGGLE)
-                    scope.launch { pagerState.animateScrollToPage(target) }
-                },
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = MedLogSpacing.Large),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                WhatsNewHeader(
+                    version = state.version,
+                    fromVersion = state.fromVersion,
+                    releaseCount = state.releaseCount,
+                )
+                Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
 
-            Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
-            WhatsNewFooter(
-                currentPage = pagerState.currentPage,
-                totalPages = totalPages,
-                onSkip = {
-                    performHaptic(MedLogHapticEffect.TOGGLE)
-                    onDismiss()
-                },
-                onFullNotes = onViewFullNotes,
-                onBack = {
-                    performHaptic(MedLogHapticEffect.TOGGLE)
-                    scope.launch {
-                        pagerState.animateScrollToPage((pagerState.currentPage - 1).coerceAtLeast(0))
-                    }
-                },
-                onNextOrDone = {
-                    if (pagerState.currentPage < totalPages - 1) {
-                        performHaptic(MedLogHapticEffect.TOGGLE)
-                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                HorizontalPager(
+                    state = pagerState,
+                    contentPadding = PaddingValues(horizontal = 24.dp),
+                    pageSpacing = 12.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { page ->
+                    val offset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
+                        .absoluteValue
+                        .coerceIn(0f, 1f)
+                    val isNearCurrent = (page - pagerState.currentPage).absoluteValue <= 1
+                    val cardModifier = Modifier
+                        .fillMaxWidth()
+                        .height(cardHeight)
+                        .graphicsLayer {
+                            val scale = lerp(1f, 0.94f, offset)
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = lerp(1f, 0.68f, offset)
+                        }
+                    if (page == 0) {
+                        WhatsNewHeroCard(
+                            version = state.version,
+                            fromVersion = state.fromVersion,
+                            releaseCount = state.releaseCount,
+                            cardCount = cards.size,
+                            isTruncated = state.isTruncated,
+                            modifier = cardModifier,
+                        )
                     } else {
-                        performHaptic(MedLogHapticEffect.CONFIRM)
-                        onDismiss()
+                        WhatsNewDetailCard(
+                            card = cards[page - 1],
+                            visualHeight = visualHeight,
+                            isCurrentPage = page == pagerState.currentPage,
+                            isNearCurrentPage = isNearCurrent,
+                            loadMedia = loadVisualMedia,
+                            modifier = cardModifier,
+                        )
                     }
-                },
-            )
+                }
+
+                Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
+                CarouselDots(
+                    currentPage = pagerState.currentPage,
+                    pageCount = totalPages,
+                    onSelectPage = { target ->
+                        performHaptic(MedLogHapticEffect.TOGGLE)
+                        scope.launch { pagerState.animateScrollToPage(target) }
+                    },
+                )
+
+                Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
+                WhatsNewFooter(
+                    currentPage = pagerState.currentPage,
+                    totalPages = totalPages,
+                    isCrossVersion = state.releaseCount > 1 && !state.compareUrl.isNullOrBlank(),
+                    onSkip = {
+                        performHaptic(MedLogHapticEffect.TOGGLE)
+                        onDismiss()
+                    },
+                    onFullNotes = onViewFullNotes,
+                    onBack = {
+                        performHaptic(MedLogHapticEffect.TOGGLE)
+                        scope.launch {
+                            pagerState.animateScrollToPage((pagerState.currentPage - 1).coerceAtLeast(0))
+                        }
+                    },
+                    onNextOrDone = {
+                        if (pagerState.currentPage < totalPages - 1) {
+                            performHaptic(MedLogHapticEffect.TOGGLE)
+                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                        } else {
+                            performHaptic(MedLogHapticEffect.CONFIRM)
+                            onDismiss()
+                        }
+                    },
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun WhatsNewHeader(version: String) {
+private fun WhatsNewHeader(version: String, fromVersion: String?, releaseCount: Int) {
+    val badgeLabel = if (releaseCount > 1 && !fromVersion.isNullOrBlank() && fromVersion != version) {
+        "v$fromVersion → v$version"
+    } else {
+        "${stringResource(R.string.whats_new_badge)} · v$version"
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -193,7 +233,7 @@ private fun WhatsNewHeader(version: String) {
                     modifier = Modifier.size(16.dp),
                 )
                 Text(
-                    text = "${stringResource(R.string.whats_new_badge)} · v$version",
+                    text = badgeLabel,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.Medium,
@@ -210,7 +250,15 @@ private fun WhatsNewHeader(version: String) {
 }
 
 @Composable
-private fun WhatsNewHeroCard(version: String, cardCount: Int, modifier: Modifier = Modifier) {
+private fun WhatsNewHeroCard(
+    version: String,
+    fromVersion: String?,
+    releaseCount: Int,
+    cardCount: Int,
+    isTruncated: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val isCrossVersion = releaseCount > 1 && !fromVersion.isNullOrBlank() && fromVersion != version
     val gradient = Brush.linearGradient(
         colors = listOf(
             MaterialTheme.colorScheme.primaryContainer,
@@ -260,11 +308,23 @@ private fun WhatsNewHeroCard(version: String, cardCount: Int, modifier: Modifier
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = stringResource(R.string.whats_new_hero_subtitle),
+                        text = if (isCrossVersion) {
+                            pluralStringResource(R.plurals.whats_new_span_summary, releaseCount, releaseCount)
+                        } else {
+                            stringResource(R.string.whats_new_hero_subtitle)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.82f),
                         textAlign = TextAlign.Center,
                     )
+                    if (isTruncated) {
+                        Text(
+                            text = stringResource(R.string.whats_new_truncated_hint),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
                 Surface(
                     shape = CircleShape,
@@ -283,7 +343,14 @@ private fun WhatsNewHeroCard(version: String, cardCount: Int, modifier: Modifier
 }
 
 @Composable
-private fun WhatsNewDetailCard(card: UpdateNoteCard, modifier: Modifier = Modifier) {
+private fun WhatsNewDetailCard(
+    card: UpdateNoteCard,
+    visualHeight: androidx.compose.ui.unit.Dp,
+    isCurrentPage: Boolean,
+    isNearCurrentPage: Boolean,
+    loadMedia: VisualMediaLoader?,
+    modifier: Modifier = Modifier,
+) {
     val visual = categoryVisual(card.category)
     Surface(
         modifier = modifier,
@@ -293,9 +360,22 @@ private fun WhatsNewDetailCard(card: UpdateNoteCard, modifier: Modifier = Modifi
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(MedLogSpacing.Large),
-            verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Medium),
+                .padding(MedLogSpacing.Medium),
+            verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Small),
         ) {
+            if (visualHeight > 0.dp) {
+                WhatsNewVisualSlot(
+                    category = card.category,
+                    visual = card.visual,
+                    isCurrentPage = isCurrentPage,
+                    isNearCurrentPage = isNearCurrentPage,
+                    height = visualHeight,
+                    fallbackIcon = visual.icon,
+                    containerColor = visual.containerColor,
+                    contentColor = visual.contentColor,
+                    loadMedia = loadMedia,
+                )
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(MedLogSpacing.Small),
@@ -331,6 +411,19 @@ private fun WhatsNewDetailCard(card: UpdateNoteCard, modifier: Modifier = Modifi
                         )
                     }
                 }
+                if (!card.versionBadge.isNullOrBlank()) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    ) {
+                        Text(
+                            text = card.versionBadge,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
+                    }
+                }
             }
 
             Column(
@@ -340,7 +433,8 @@ private fun WhatsNewDetailCard(card: UpdateNoteCard, modifier: Modifier = Modifi
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(MedLogSpacing.Small),
             ) {
-                card.items.forEach { item ->
+                card.items.forEachIndexed { index, item ->
+                    val itemVersion = card.itemVersions.getOrNull(index)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(MedLogSpacing.Small),
@@ -357,8 +451,28 @@ private fun WhatsNewDetailCard(card: UpdateNoteCard, modifier: Modifier = Modifi
                             text = item,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
                         )
+                        if (!itemVersion.isNullOrBlank()) {
+                            Text(
+                                text = itemVersion,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
+                }
+                if (card.collapsedFixCount > 0) {
+                    Text(
+                        text = pluralStringResource(
+                            R.plurals.whats_new_more_fixes,
+                            card.collapsedFixCount,
+                            card.collapsedFixCount,
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = visual.contentColor,
+                        modifier = Modifier.padding(start = 14.dp, top = 2.dp),
+                    )
                 }
             }
         }
@@ -400,6 +514,7 @@ private fun CarouselDots(currentPage: Int, pageCount: Int, onSelectPage: (Int) -
 private fun WhatsNewFooter(
     currentPage: Int,
     totalPages: Int,
+    isCrossVersion: Boolean,
     onSkip: () -> Unit,
     onFullNotes: (() -> Unit)?,
     onBack: () -> Unit,
@@ -414,7 +529,15 @@ private fun WhatsNewFooter(
     ) {
         if (onFullNotes != null && currentPage == totalPages - 1) {
             TextButton(onClick = onFullNotes) {
-                Text(stringResource(R.string.whats_new_action_full_notes))
+                Text(
+                    stringResource(
+                        if (isCrossVersion) {
+                            R.string.whats_new_action_compare
+                        } else {
+                            R.string.whats_new_action_full_notes
+                        },
+                    ),
+                )
             }
         } else {
             TextButton(onClick = onSkip) {

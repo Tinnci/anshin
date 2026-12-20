@@ -45,6 +45,7 @@ data class AppUpdateInfo(
     val downloadFileName: String?,
     val fileSize: Long,
     val sha256SumsUrl: String? = null,
+    val manifestUrl: String? = null,
     val channel: UpdateChannel = UpdateChannel.STABLE,
     val isPrerelease: Boolean = false,
 )

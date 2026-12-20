@@ -29,6 +29,9 @@ class CheckAppUpdateUseCase @Inject constructor(private val updateService: AppUp
             it.name.equals("SHA256SUMS", ignoreCase = true) ||
                 it.name.equals("SHA256SUMS.txt", ignoreCase = true)
         }
+        val manifestAsset = release.assets.firstOrNull {
+            it.name.equals("update-android.json", ignoreCase = true)
+        }
 
         AppUpdateInfo(
             currentVersion = currentVersionName,
@@ -42,6 +45,7 @@ class CheckAppUpdateUseCase @Inject constructor(private val updateService: AppUp
             downloadFileName = bestAsset?.name,
             fileSize = bestAsset?.size ?: 0L,
             sha256SumsUrl = sha256SumsAsset?.browserDownloadUrl,
+            manifestUrl = manifestAsset?.browserDownloadUrl,
             channel = channel,
             isPrerelease = release.prerelease,
         )

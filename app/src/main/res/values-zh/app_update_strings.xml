@@ -59,6 +59,17 @@
     <string name="whats_new_action_next">下一页</string>
     <string name="whats_new_action_done">开始体验</string>
     <string name="whats_new_action_full_notes">完整日志</string>
+    <string name="whats_new_action_compare">查看完整对比</string>
+    <string name="whats_new_load_preview">加载预览</string>
+    <string name="whats_new_truncated_hint">仅展示最近版本，更早更改请查看完整历史。</string>
+    <plurals name="whats_new_span_summary">
+        <item quantity="other">已跨越 %1$d 个版本完成更新，左右滑动查看变化</item>
+    </plurals>
+    <plurals name="whats_new_more_fixes">
+        <item quantity="other">另有 %1$d 项问题修复</item>
+    </plurals>
+    <string name="settings_whats_new_title">更新日志</string>
+    <string name="settings_whats_new_subtitle">回顾近期版本的重要更新内容</string>
     <string name="update_error_no_apk_asset">当前版本未提供可用的 APK 安装包。</string>
     <string name="update_error_missing_checksum">当前版本缺少 SHA-256 校验文件，已取消安装。</string>
     <string name="update_error_checksum_fetch_failed">无法获取或匹配 SHA-256 校验值。</string>
@@ -70,4 +81,10 @@
     <string name="update_error_network_failed">网络连接失败或镜像不可用，请重试。</string>
     <string name="update_error_already_running">已有更新下载任务正在进行中。</string>
     <string name="update_error_download_failed">下载失败，请稍后重试。</string>
+    <string name="micro_demo_interaction_clear">无冲突</string>
+    <string name="micro_demo_interaction_caution">需留意</string>
+    <string name="micro_demo_scan_recognized">已识别</string>
+    <string name="micro_demo_travel_home">家乡</string>
+    <string name="micro_demo_travel_local">当地</string>
+    <string name="micro_demo_medication_sample">晨间用药</string>
 </resources>

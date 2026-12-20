@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.driezy.medlog.R
 import com.driezy.medlog.data.repository.HomeHeroStyle
+import com.driezy.medlog.ui.components.expressive.StreakCelebrationDemo
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
@@ -617,6 +618,14 @@ private fun CompletedHomeHero(presentation: HomeHeroPresentation, currentStreak:
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
+                    if (allTaken) {
+                        StreakCelebrationDemo(
+                            compact = true,
+                            accentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            secondaryColor = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
                 }
             }
         }

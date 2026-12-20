@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.driezy.medlog.R
 import com.driezy.medlog.ui.components.RoutineScheduleEditor
+import com.driezy.medlog.ui.components.expressive.TravelTimezoneDemo
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
@@ -287,5 +288,22 @@ internal fun SettingsReminderContent(uiState: SettingsUiState, onAction: (Settin
             onCheckedChange = { onAction(SettingsUiAction.SetTravelMode(it)) },
             icon = MedLogIcons.Schedule,
         )
+        AnimatedVisibility(
+            visible = uiState.travelMode,
+            enter = expandVertically(motionScheme.defaultSpatialSpec()) + fadeIn(motionScheme.defaultEffectsSpec()),
+            exit = shrinkVertically(motionScheme.defaultSpatialSpec()) + fadeOut(motionScheme.defaultEffectsSpec()),
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MedLogSpacing.Large)
+                    .padding(top = MedLogSpacing.Small, bottom = MedLogSpacing.Small)
+                    .height(84.dp),
+            ) {
+                TravelTimezoneDemo(isPlaying = uiState.travelMode)
+            }
+        }
     }
 }

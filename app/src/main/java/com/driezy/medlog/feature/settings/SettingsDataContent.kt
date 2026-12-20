@@ -35,6 +35,7 @@ internal fun SettingsDataContent(
     onSelectUpdateChannel: (UpdateChannel) -> Unit = {},
     onOpenUpdateDialog: () -> Unit = {},
     onDismissUpdateDialog: () -> Unit = {},
+    onOpenWhatsNew: () -> Unit = {},
 ) {
     // Note: AppUpdateDialog is hosted globally in MedLogApp so automatic and manual checks share one dialog.
     @Suppress("UNUSED_EXPRESSION")
@@ -180,6 +181,27 @@ internal fun SettingsDataContent(
                     }
                 },
             ),
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+        HorizontalDivider(modifier = Modifier.padding(horizontal = MedLogSpacing.Large))
+        ListItem(
+            content = { Text(stringResource(R.string.settings_whats_new_title)) },
+            supportingContent = { Text(stringResource(R.string.settings_whats_new_subtitle)) },
+            leadingContent = {
+                MedLogIcon(
+                    MedLogIcons.AutoAwesome,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            trailingContent = {
+                MedLogIcon(
+                    MedLogIcons.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            modifier = Modifier.clickable(onClick = onOpenWhatsNew),
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
         HorizontalDivider(modifier = Modifier.padding(horizontal = MedLogSpacing.Large))

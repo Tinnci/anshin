@@ -34,5 +34,6 @@ fun DataSettingsScreen(
         onSelectUpdateChannel = viewModel::setUpdateChannel,
         onOpenUpdateDialog = viewModel::openUpdateDialog,
         onDismissUpdateDialog = viewModel::dismissUpdateDialog,
+        onOpenWhatsNew = viewModel::openWhatsNew,
     )
 }

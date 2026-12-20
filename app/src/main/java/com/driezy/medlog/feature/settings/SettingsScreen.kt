@@ -105,6 +105,7 @@ internal fun SettingsScaffold(
     onSelectUpdateChannel: (UpdateChannel) -> Unit = {},
     onOpenUpdateDialog: () -> Unit = {},
     onDismissUpdateDialog: () -> Unit = {},
+    onOpenWhatsNew: () -> Unit = {},
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val context = LocalContext.current
@@ -391,6 +392,7 @@ internal fun SettingsScaffold(
                         onSelectUpdateChannel = onSelectUpdateChannel,
                         onOpenUpdateDialog = onOpenUpdateDialog,
                         onDismissUpdateDialog = onDismissUpdateDialog,
+                        onOpenWhatsNew = onOpenWhatsNew,
                     )
                 }
             }
