@@ -20,6 +20,7 @@ from drug_data_cleaning import (
     build_western_pinyin_abbrs,
     is_non_consumer_western_path,
     merge_format_duplicate_records,
+    reorder_tcm_paths,
     reorder_western_paths,
     replace_path_leaf,
     should_keep_source_record,
@@ -127,6 +128,8 @@ def clean_and_normalize(data, source, normalize_path=None):
     cleaned = merge_format_duplicate_records(cleaned, protected_names=PROTECTED_CANONICAL_NAMES)
     if source == "western":
         cleaned = {name: reorder_western_paths(paths) for name, paths in cleaned.items()}
+    elif source == "tcm":
+        cleaned = {name: reorder_tcm_paths(name, paths) for name, paths in cleaned.items()}
     # 按药名 Unicode 排序
     return dict(sorted(cleaned.items()))
 
@@ -166,6 +169,8 @@ def build_semantic_tags(western_catalog: dict[str, list[str]]) -> dict[str, list
                     if label == "降压" and name == "尼莫地平":
                         continue
                     if label in ("退烧", "止痛") and name == "牛磺酸":
+                        continue
+                    if label == "止痛" and name == "阿托品异丙嗪":
                         continue
                     if label not in tags:
                         tags.append(label)

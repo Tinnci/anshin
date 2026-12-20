@@ -6,6 +6,7 @@ import unittest
 from drug_data_cleaning import (
     build_drug_initials,
     merge_format_duplicate_records,
+    reorder_tcm_paths,
     reorder_western_paths,
     should_keep_source_record,
     strip_tcm_spec_suffix,
@@ -86,6 +87,55 @@ class DrugDataCleaningTest(unittest.TestCase):
             ],
         )
         self.assertTrue(reordered[0].startswith("血液和造血器官"))
+
+    def test_reorders_tcm_paths_by_indication_and_form(self):
+        self.assertEqual(
+            "内科补益剂 > 养血 > 升血颗粒",
+            reorder_tcm_paths(
+                "升血颗粒",
+                ["内科消导剂 > 消食导滞 > 升血颗粒", "内科补益剂 > 养血 > 升血颗粒"],
+            )[0],
+        )
+        self.assertEqual(
+            "骨伤科类 > 接骨续筋 > 接骨片",
+            reorder_tcm_paths(
+                "接骨片",
+                ["内科理气剂 > 活血化瘀 > 接骨片", "骨伤科类 > 接骨续筋 > 接骨片"],
+            )[0],
+        )
+        self.assertEqual(
+            "妇科类 > 止带剂 - 清热化湿 > 苦参阴道泡腾片",
+            reorder_tcm_paths(
+                "苦参阴道泡腾片",
+                ["内科祛湿剂 > 清热利湿 > 苦参阴道泡腾片", "妇科类 > 止带剂 - 清热化湿 > 苦参阴道泡腾片"],
+            )[0],
+        )
+        self.assertEqual(
+            "内科解表类 > 辛温解表 > 桂枝颗粒",
+            reorder_tcm_paths(
+                "桂枝颗粒",
+                ["内科补益剂 > 益气 > 桂枝颗粒", "内科解表类 > 辛温解表 > 桂枝颗粒"],
+            )[0],
+        )
+        self.assertEqual(
+            "骨伤科类 > 疗伤止痛 > 伤湿祛痛膏",
+            reorder_tcm_paths(
+                "伤湿祛痛膏",
+                [
+                    "内科理气剂 > 活血化瘀 > 伤湿祛痛膏",
+                    "皮肤科类 > 活血祛风 > 伤湿祛痛膏",
+                    "骨伤科类 > 疗伤止痛 > 伤湿祛痛膏",
+                    "骨伤科类 > 通络止痛 > 伤湿祛痛膏",
+                ],
+            )[0],
+        )
+        self.assertEqual(
+            "内科安神剂 > 疏肝解郁 > 健胃愈疡颗粒",
+            reorder_tcm_paths(
+                "健胃愈疡颗粒",
+                ["内科安神剂 > 疏肝解郁 > 健胃愈疡颗粒", "内科理气剂 > 止血 > 健胃愈疡颗粒"],
+            )[0],
+        )
 
 
 if __name__ == "__main__":

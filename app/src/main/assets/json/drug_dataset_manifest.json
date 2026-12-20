@@ -10,9 +10,9 @@
     "topLevelCategories": 43,
     "translatedCategoryNodes": {
       "zh": 1172,
-      "en": 371,
-      "ja": 371,
-      "ko": 371
+      "en": 432,
+      "ja": 432,
+      "ko": 432
     },
     "conventionalNames": {
       "zh": 4064,
@@ -28,14 +28,14 @@
     "tcm_drugs_flat.json": "7e4cc5b5446d7f159291b3547101146b649895286c38a5b6d621415ed3da2163",
     "drug_aliases_reviewed.json": "e8d4d50c0586ed233a5e8cf7095b6242abaedb3ea4ecf1ff6dc1314dd916ae68",
     "drug_name_starters.json": "4525f8b5bd3bec52328d7ee3694c220abe601edd1b05c1c8b0dddbd530517ab6",
-    "drug_category_labels.tsv": "19f8d2a5a55a16d47d5a0ad0e564ed05014d7c108c4d39f6febebad8a3f917b0",
+    "drug_category_labels.tsv": "48a49bff0df0aedd62b2cda02e203e877ec388db049e9143eb1898810a00726d",
     "drug_reference_names.tsv": "244d94819a98ead9af349df502252e1b45c758c0912318abcca38d95718492f3",
     "drug_rxnorm_matches.json": "4dcc6abefe21708d48a380eb045fa6428e53ec2eeee2b82e4c4049d78850d95a"
   },
   "assetHashes": {
-    "drug_catalog.json": "f23b48867de0952bc14c405577442ce317fb53e6a4bf87e89c9d99ed7ea9c67d",
-    "drug_categories.json": "37ac6e13560ab0c0684d061a5d4dc000e74f3a3351e36f7ded8b8656e7bcf516",
-    "drug_names.json": "a5c93e3b7966abce0097c24e43577ffd4dc137f13cfbdc6a0817dca4665750d9"
+    "drug_catalog.json": "97ad0e66f2683534416015300d7de57febe000ce07ca71324164ae17424a2baa",
+    "drug_categories.json": "8d387dad319505bafa9420f7d9ca4eac4caf63e4c8b28350999e56314564ccb4",
+    "drug_names.json": "3d61ebd431fb404c4c336eff890b3aeea0b3b89a88507b770f81752e64cc26de"
   },
-  "generatedAt": "2026-12-20T13:29:27Z"
+  "generatedAt": "2026-12-20T13:44:23Z"
 }

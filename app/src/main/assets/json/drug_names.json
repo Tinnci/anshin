@@ -3842,7 +3842,7 @@
     "阿托品": {"aliases":["atropine","硫酸阿托品"],"localized":{"en":"atropine"},"abbr":"atp"},
     "阿托品/地芬诺辛": {"abbr":"atpdfnx"},
     "阿托品/麻黄碱": {"tags":["平喘"],"abbr":"atpmhj"},
-    "阿托品异丙嗪": {"tags":["止痛"],"abbr":"atpybq"},
+    "阿托品异丙嗪": {"abbr":"atpybq"},
     "阿托西班": {"abbr":"atxb"},
     "阿折地平": {"tags":["降压"],"abbr":"azdp"},
     "阿拉格列汀": {"tags":["降糖"],"abbr":"alglt"},

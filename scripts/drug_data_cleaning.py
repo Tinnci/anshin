@@ -123,6 +123,74 @@ def reorder_western_paths(paths: list[str]) -> list[str]:
     return [path for _, path in sorted(enumerate(paths), key=sort_key)]
 
 
+# Keyword-to-category affinity rules to avoid purely alphabetical primary selection for multi-path TCM drugs.
+_TCM_NAME_PATH_AFFINITY: tuple[tuple[tuple[str, ...], tuple[str, ...], int], ...] = (
+    # Form/site-specific specialty categories (strongest signal).
+    (("阴道", "泡腾", "洗液", "调经", "乌鸡", "妇科", "妇炎", "更年", "安胎", "保胎", "产后", "乳癖", "经痛", "痛经", "坤"), ("妇科类",), 40),
+    (("接骨", "续筋", "正骨", "跌打", "筋骨", "伤科"), ("骨伤科类 > 接骨续筋", "骨伤科类 > 疗伤止痛", "骨伤科类"), 38),
+    (("伤湿", "祛痛", "追风", "活络膏", "镇痛膏", "骨痛", "风湿膏", "万花油"), ("骨伤科类 > 疗伤止痛", "骨伤科类 > 通络止痛", "骨伤科类"), 32),
+    (("小儿", "儿童", "婴儿", "儿康", "宝宝"), ("儿科类",), 36),
+    (("鼻炎", "鼻窦", "通窍", "鼻舒适", "辛夷", "鼻渊", "千柏鼻"), ("鼻科类",), 38),
+    (("明目", "眼药", "滴眼", "护眼", "视力", "白内障"), ("眼科类",), 38),
+    (("耳鸣", "耳聋", "聪耳", "中耳"), ("耳科类",), 34),
+    (("咽炎", "利咽", "喉宝", "喉症", "嗓音", "清音", "润喉", "西瓜霜"), ("咽喉科类",), 36),
+    (("牙痛", "口腔", "齿痛", "口炎", "溃烂"), ("口腔科类",), 34),
+    # Organ/indication-specific internal-medicine signals.
+    (("平喘", "止咳", "咳喘", "镇咳", "宣肺", "定喘", "喘灵", "痰饮"), ("内科止咳平喘剂", "内科祛痰剂"), 32),
+    (("升血", "补血", "养血", "生血", "阿胶", "当归补血"), ("内科补益剂 > 养血", "内科补益剂 > 气血双补", "内科补益剂 > 滋阴"), 34),
+    (("生白", "八珍", "十全", "归脾", "气血"), ("内科补益剂 > 气血双补", "内科补益剂 > 养血", "内科补益剂"), 28),
+    (("桂枝", "感冒", "解表", "伤风", "桑菊", "银翘", "荆防"), ("内科解表类",), 32),
+    (("止泻", "泄泻", "肠炎", "固肠", "痢", "止痢"), ("内科固涩剂 > 固肠止泻",), 34),
+    (("健胃", "养胃", "愈疡", "胃泰", "胃康", "胃痛", "消食", "保和", "香砂"), ("内科消导剂", "内科理气剂 > 理气和中", "内科理气剂 > 理气疏肝", "内科安神剂 > 疏肝解郁"), 26),
+    (("四逆", "顺气", "舒肝", "理气"), ("内科理气剂 > 理气和中", "内科理气剂 > 理气疏肝", "内科理气剂"), 28),
+    (("醒脑", "定眩", "安神", "失眠", "助眠", "健脑", "脑安", "天麻"), ("内科祛风剂 > 平肝息风", "内科安神剂 > 养血宁心", "内科安神剂"), 26),
+    (("前列", "泌尿", "舒泌", "淋通", "排石", "肾宝", "利湿", "通淋"), ("内科祛湿剂 > 清热利湿", "内科祛湿剂"), 28),
+    (("补肾", "强肾", "全鹿", "龟鹿", "六味地黄", "金匮肾气", "壮阳", "固精"), ("内科补益剂 > 助阳", "内科补益剂 > 滋阴", "内科固涩剂 > 固肾涩精", "内科补益剂"), 26),
+    (("白药", "止血", "云南白药", "断血流"), ("内科理气剂 > 止血", "骨伤科类 > 疗伤止痛", "外科类 > 解毒消肿"), 30),
+    (("片仔癀", "消肿", "解毒", "疮", "疖", "痈"), ("外科类 > 解毒消肿", "内科清热剂 > 清热解毒"), 24),
+    (("双黄连", "板蓝根", "清热解毒", "抗病毒", "连花"), ("内科清热剂 > 清热解毒",), 24),
+    (("心痛", "冠心", "速效救心", "丹参", "血栓", "脑络", "复方丹参", "生脉", "黄芪生脉"), ("内科补益剂 > 益气养阴", "内科理气剂 > 活血化瘀", "内科补益剂 > 益气"), 24),
+)
+
+# High-frequency overly broad or form-mismatched primary buckets used as mild tie-breakers only.
+_TCM_GENERIC_PENALTIES: dict[str, int] = {
+    "内科安神剂 > 补脾益肾": -10,
+    "内科理气剂 > 止血": -6,
+    "内科理气剂 > 化瘀消癥": -4,
+}
+
+
+def _tcm_path_score(name: str, path: str) -> int:
+    # Strip the leaf drug name before matching category tokens.
+    cat_path = " > ".join(path.split(" > ")[:-1]) if " > " in path else path
+    score = _TCM_GENERIC_PENALTIES.get(cat_path, 0)
+    if ("膏" in name or "喷雾" in name or "气雾" in name or "贴" in name or "油" in name or "酊" in name) and (
+        cat_path.startswith("骨伤科类") or cat_path.startswith("皮肤科类") or cat_path.startswith("外科类")
+    ):
+        score += 12
+    for name_tokens, path_prefixes, bonus in _TCM_NAME_PATH_AFFINITY:
+        if any(tok in name for tok in name_tokens):
+            for rank, prefix in enumerate(path_prefixes):
+                if cat_path.startswith(prefix):
+                    # Earlier prefixes in the tuple are more specific matches.
+                    score += bonus - rank * 3
+                    break
+    return score
+
+
+def reorder_tcm_paths(name: str, paths: list[str]) -> list[str]:
+    """Rank multi-path TCM categories by name/indication affinity instead of Unicode alphabetical order."""
+    if len(paths) <= 1:
+        return paths
+    return [
+        path
+        for _, path in sorted(
+            enumerate(paths),
+            key=lambda item: (-_tcm_path_score(name, item[1]), item[0]),
+        )
+    ]
+
+
 def should_keep_source_record(name: str, source: str) -> bool:
     if source == "western" and is_diagnostic_kit_name(name):
         return False
