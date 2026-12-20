@@ -112,7 +112,9 @@ def reorder_western_paths(paths: list[str]) -> list[str]:
         top = parts[0] if parts else ""
         is_local = 1 if any(token in path for token in _LOCAL_SUBCATEGORY_PENALTY) else 0
         # For anti-inflammatory analgesics like ibuprofen, prefer systemic NSAIDs over PDA/cardiac indications.
-        if top == "心血管系统" and "其它治疗心脏病药" in path:
+        if "维生素类" in path:
+            top_rank = 0
+        elif top == "心血管系统" and "其它治疗心脏病药" in path:
             top_rank = 9
         else:
             top_rank = _WESTERN_CATEGORY_PRIORITY.get(top, 12)

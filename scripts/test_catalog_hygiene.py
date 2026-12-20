@@ -69,12 +69,17 @@ class DrugCatalogHygieneTest(unittest.TestCase):
         self.assertFalse(any("消抗炎药" in p for p in w_paths))
 
     def test_western_pinyin_abbreviations_and_no_endocrine_hypoglycemic_leak(self):
-        _, _, names, _ = load_assets()
+        catalog, _, names, w_paths = load_assets()
         self.assertEqual("amxl", names["阿莫西林"].get("abbr"))
         self.assertEqual("blf", names["布洛芬"].get("abbr"))
         self.assertEqual("aspl", names["阿司匹林"].get("abbr"))
         for hormone in ("缩宫素", "加压素", "曲安西龙", "三磷酸腺苷辅酶胰岛素"):
             self.assertNotIn("降糖", names.get(hormone, {}).get("tags", []))
+        self.assertNotIn("抗凝", names.get("双嘧达莫", {}).get("tags", []))
+        self.assertNotIn("降压", names.get("尼莫地平", {}).get("tags", []))
+        self.assertNotIn("止痛", names.get("牛磺酸", {}).get("tags", []))
+        self.assertTrue(w_paths[catalog["western"]["维生素C"]["categories"][0]].startswith("消化道及代谢 > 维生素类"))
+        self.assertGreaterEqual(sum(1 for v in names.values() if v.get("starter")), 23)
 
 
 if __name__ == "__main__":

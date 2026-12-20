@@ -159,9 +159,13 @@ def build_semantic_tags(western_catalog: dict[str, list[str]]) -> dict[str, list
         for triggers, labels in SEMANTIC_TAG_RULES:
             if any(trigger in joined for trigger in triggers):
                 for label in labels:
-                    if label == "抗凝" and is_thrombolytic:
+                    if label == "抗凝" and (is_thrombolytic or "抗血小板" in tags):
                         continue
                     if label == "降糖" and "辅酶胰岛素" in name:
+                        continue
+                    if label == "降压" and name == "尼莫地平":
+                        continue
+                    if label in ("退烧", "止痛") and name == "牛磺酸":
                         continue
                     if label not in tags:
                         tags.append(label)

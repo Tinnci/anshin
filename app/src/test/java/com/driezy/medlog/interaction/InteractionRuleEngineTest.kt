@@ -248,6 +248,7 @@ class InteractionRuleEngineTest {
         assertTrue(engine.check(listOf(ferritinKit, med("奥美拉唑"))).isEmpty())
         assertTrue(engine.check(listOf(tshKit, med("碳酸钙"))).isEmpty())
         assertTrue(engine.check(listOf(med("普鲁卡因/泛酸钙"), med("左氧氟沙星"))).isEmpty())
+        assertTrue(engine.check(listOf(med("氨基比林/咖啡因/甘油磷酸钙"), med("左氧氟沙星"))).isEmpty())
     }
 
     @Test
