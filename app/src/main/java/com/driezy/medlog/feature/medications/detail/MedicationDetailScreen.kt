@@ -264,7 +264,7 @@ private fun MedicationDetailContent(
                                 DetailRow(stringResource(R.string.detail_label_category), display)
                             }
                             med.category.isNotBlank() -> {
-                                val label = categoryLabels.label(med.category, med.isTcm)
+                                val label = categoryLabels.labelForMedication(med.category, med.fullPath, med.isTcm)
                                 val display = if (med.isTcm) {
                                     "$label${stringResource(
                                         R.string.detail_tcm_suffix,

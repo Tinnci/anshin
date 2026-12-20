@@ -126,10 +126,16 @@ private fun HomeContent(
         val groups = uiState.groupedItems
         remember(groups, labels, language, other) {
             val collator = Collator.getInstance(Locale.forLanguageTag(language))
-            groups.map { (category, items) ->
-                val label = if (category == HomeUiState.UNCATEGORIZED_KEY) other else labels.label(category)
-                Triple(category, label, items)
-            }.sortedWith(compareBy(collator) { it.second })
+            groups.flatMap { (_, items) -> items }
+                .groupBy { item ->
+                    val med = item.medication
+                    labels.canonicalCategoryKey(med.category, med.fullPath, med.isTcm)
+                        .ifBlank { HomeUiState.UNCATEGORIZED_KEY }
+                }
+                .map { (category, items) ->
+                    val label = if (category == HomeUiState.UNCATEGORIZED_KEY) other else labels.label(category)
+                    Triple(category, label, items)
+                }.sortedWith(compareBy(collator) { it.second })
         }
     }
     var overlay by remember { mutableStateOf<ScreenOverlay?>(null) }

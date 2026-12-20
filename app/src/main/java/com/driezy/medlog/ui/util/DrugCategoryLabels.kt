@@ -17,6 +17,32 @@ internal class DrugCategoryLabels(private val taxonomy: DrugTaxonomy?, private v
         return translated ?: path
     }
 
+    /**
+     * Resolves a stored medication category back to its canonical taxonomy key when it originated
+     * from the drug catalog (even if previously saved in another UI language), while leaving
+     * user-customized category strings intact.
+     */
+    fun canonicalCategoryKey(category: String, fullPath: String, isTcm: Boolean): String {
+        val topFromPath = fullPath.lineSequence()
+            .map { it.trim() }
+            .firstOrNull { it.isNotEmpty() }
+            ?.substringBefore(DRUG_PATH_SEPARATOR)
+            ?.trim()
+            .orEmpty()
+        val tree = taxonomy?.tree(isTcm)
+        val trimmedCategory = category.trim()
+        return when {
+            topFromPath.isEmpty() || tree == null || !tree.contains(topFromPath) -> trimmedCategory
+            trimmedCategory.isEmpty() || tree.matchesAnyLabel(topFromPath, trimmedCategory) -> topFromPath
+            else -> trimmedCategory
+        }
+    }
+
+    fun labelForMedication(category: String, fullPath: String, isTcm: Boolean): String {
+        val key = canonicalCategoryKey(category, fullPath, isTcm)
+        return label(key, isTcm)
+    }
+
     fun matchesCategoryPath(path: String, isTcm: Boolean, query: String): Boolean {
         val tree = taxonomy?.tree(isTcm) ?: return false
         var node = path

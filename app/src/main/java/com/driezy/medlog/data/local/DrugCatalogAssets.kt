@@ -61,6 +61,11 @@ internal class DrugCategoryTree(nodes: List<DrugCategoryNode>) {
 
     fun label(path: String, language: String): String? = nodesByPath[path]?.let { it.labels[language] ?: it.name }
 
+    fun matchesAnyLabel(path: String, candidate: String): Boolean {
+        val node = nodesByPath[path] ?: return false
+        return node.name == candidate || node.labels.values.any { it.equals(candidate, ignoreCase = true) }
+    }
+
     fun contains(path: String): Boolean = path in nodesByPath
 }
 
