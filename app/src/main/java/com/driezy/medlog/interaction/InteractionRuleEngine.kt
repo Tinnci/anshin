@@ -23,6 +23,27 @@ private val DIAGNOSTIC_KIT_TOKENS = listOf(
     "检测试剂",
 )
 
+// 中西药复方中常见但名称未必体现的已核实西药活性成分，用于捕捉隐性配伍与重复用药风险。
+private val HIDDEN_ACTIVE_INGREDIENTS: Map<String, List<String>> = mapOf(
+    "消渴丸" to listOf("格列本脲", "glibenclamide"),
+    "复方甘草片" to listOf("阿片", "opioid"),
+    "维c银翘片" to listOf("对乙酰氨基酚", "acetaminophen", "氯苯那敏"),
+    "感冒灵颗粒" to listOf("对乙酰氨基酚", "acetaminophen", "氯苯那敏"),
+    "感冒清片" to listOf("对乙酰氨基酚", "acetaminophen", "氯苯那敏"),
+    "重感灵片" to listOf("对乙酰氨基酚", "acetaminophen", "氯苯那敏"),
+    "新复方大青叶片" to listOf("对乙酰氨基酚", "acetaminophen", "氯苯那敏"),
+)
+
+private val ACETAMINOPHEN_TOKENS = listOf(
+    "对乙酰氨基酚",
+    "acetaminophen",
+    "paracetamol",
+    "扑热息痛",
+    "tylenol",
+    "泰诺",
+    "타이레놀",
+)
+
 private val NSAID_KEYWORDS = listOf(
     "非甾体",
     "布洛芬", "ibuprofen",
@@ -605,7 +626,7 @@ class InteractionRuleEngine @Inject constructor(private val aliasNormalizer: Dru
             .map { med ->
                 val rawKey = aliasNormalizer.searchText(med.name, med.fullPath, med.category)
                 // 甘油磷酸钙为微量矫味/赋形盐，不应被子串“磷酸钙”误判为口服补钙螯合剂。
-                med to rawKey.replace("甘油磷酸钙", "")
+                med to expandHiddenIngredients(rawKey.replace("甘油磷酸钙", ""))
             }
             .filterNot { (_, key) -> isDiagnosticKit(key) }
 
@@ -622,8 +643,8 @@ class InteractionRuleEngine @Inject constructor(private val aliasNormalizer: Dru
             .sortedByDescending { it.severity.ordinal.unaryMinus() } // HIGH first
     }
 
-    private fun findPairInteraction(a: Medication, b: Medication, keyA: String, keyB: String): DrugInteraction? =
-        RULES.firstNotNullOfOrNull { rule ->
+    private fun findPairInteraction(a: Medication, b: Medication, keyA: String, keyB: String): DrugInteraction? {
+        val ruleMatch = RULES.firstNotNullOfOrNull { rule ->
             val aMatchesGroupA = rule.groupA.any { keyA.contains(it.lowercase()) }
             val bMatchesGroupB = rule.groupB.any { keyB.contains(it.lowercase()) }
             val aMatchesGroupB = rule.groupB.any { keyA.contains(it.lowercase()) }
@@ -641,6 +662,30 @@ class InteractionRuleEngine @Inject constructor(private val aliasNormalizer: Dru
                 )
             }
         }
+        return ruleMatch ?: findDuplicateAcetaminophen(a, b, keyA, keyB)
+    }
+
+    private fun findDuplicateAcetaminophen(a: Medication, b: Medication, keyA: String, keyB: String): DrugInteraction? {
+        if (a.name.trim().equals(b.name.trim(), ignoreCase = true)) return null
+        val bothContain = ACETAMINOPHEN_TOKENS.any { keyA.contains(it) } &&
+            ACETAMINOPHEN_TOKENS.any { keyB.contains(it) }
+        if (!bothContain) return null
+        return DrugInteraction(
+            drugA = a.name,
+            drugB = b.name,
+            severity = InteractionSeverity.MODERATE,
+            description = "两者均含对乙酰氨基酚成分，叠加服用可能增加急性肝损伤风险。",
+            advice = "请核对所有复方感冒药及中成药说明书，确保成人每日对乙酰氨基酚总量不超过安全上限。",
+        )
+    }
+
+    private fun expandHiddenIngredients(searchKey: String): String {
+        val extras = HIDDEN_ACTIVE_INGREDIENTS
+            .filterKeys { searchKey.contains(it) }
+            .values
+            .flatten()
+        return if (extras.isEmpty()) searchKey else "$searchKey ${extras.joinToString(" ")}"
+    }
 
     private fun isDiagnosticKit(searchKey: String): Boolean = DIAGNOSTIC_KIT_TOKENS.any { searchKey.contains(it) }
 }

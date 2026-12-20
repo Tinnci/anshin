@@ -252,6 +252,25 @@ class InteractionRuleEngineTest {
     }
 
     @Test
+    fun `hidden western ingredients in TCM combos trigger interaction and duplicate warnings`() {
+        val xiaokeWan = engine.check(listOf(med("消渴丸"), med("氟康唑")))
+        assertEquals(1, xiaokeWan.size)
+        assertEquals(InteractionSeverity.MODERATE, xiaokeWan.first().severity)
+
+        val licoriceOpioid = engine.check(listOf(med("复方甘草片"), med("地西泮")))
+        assertEquals(1, licoriceOpioid.size)
+        assertEquals(InteractionSeverity.HIGH, licoriceOpioid.first().severity)
+
+        val duplicateApap = engine.check(listOf(med("维C银翘片"), med("对乙酰氨基酚")))
+        assertEquals(1, duplicateApap.size)
+        assertEquals(InteractionSeverity.MODERATE, duplicateApap.first().severity)
+        assertTrue(duplicateApap.first().description.contains("对乙酰氨基酚"))
+
+        // 同一药名不应误报为重复含对乙酰氨基酚
+        assertTrue(engine.check(listOf(med("对乙酰氨基酚"), med("对乙酰氨基酚"))).isEmpty())
+    }
+
+    @Test
     fun `interaction rule source forbids banned single-char and broad keywords`() {
         val root = generateSequence(java.io.File("").absoluteFile) { it.parentFile }
             .first { java.io.File(it, "settings.gradle.kts").exists() }
