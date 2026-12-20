@@ -141,6 +141,10 @@ data class SettingsPreferences(
     val autoCheckUpdates: Boolean = true,
     val lastUpdateCheckTime: Long = 0L,
     val updateChannel: UpdateChannel = UpdateChannel.STABLE,
+    val lastSeenAppVersion: String = "",
+    val pendingReleaseNotesVersion: String = "",
+    val pendingReleaseNotesBody: String = "",
+    val pendingReleaseNotesUrl: String = "",
 ) {
     fun cloudAiModelFor(provider: CloudAiProvider): String = when (provider) {
         CloudAiProvider.MIMO -> mimoCloudAiModel.ifBlank { provider.defaultModel }
@@ -270,6 +274,10 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
         val AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
         val LAST_UPDATE_CHECK_TIME = androidx.datastore.preferences.core.longPreferencesKey("last_update_check_time")
         val UPDATE_CHANNEL = stringPreferencesKey("update_channel")
+        val LAST_SEEN_APP_VERSION = stringPreferencesKey("last_seen_app_version")
+        val PENDING_RELEASE_NOTES_VERSION = stringPreferencesKey("pending_release_notes_version")
+        val PENDING_RELEASE_NOTES_BODY = stringPreferencesKey("pending_release_notes_body")
+        val PENDING_RELEASE_NOTES_URL = stringPreferencesKey("pending_release_notes_url")
 
         private fun cloudAiModelKey(provider: CloudAiProvider): Preferences.Key<String> = when (provider) {
             CloudAiProvider.MIMO -> CLOUD_AI_MIMO_MODEL
@@ -394,6 +402,10 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
                 autoCheckUpdates = prefs[AUTO_CHECK_UPDATES] ?: true,
                 lastUpdateCheckTime = prefs[LAST_UPDATE_CHECK_TIME] ?: 0L,
                 updateChannel = UpdateChannel.fromStoredName(prefs[UPDATE_CHANNEL]),
+                lastSeenAppVersion = prefs[LAST_SEEN_APP_VERSION] ?: "",
+                pendingReleaseNotesVersion = prefs[PENDING_RELEASE_NOTES_VERSION] ?: "",
+                pendingReleaseNotesBody = prefs[PENDING_RELEASE_NOTES_BODY] ?: "",
+                pendingReleaseNotesUrl = prefs[PENDING_RELEASE_NOTES_URL] ?: "",
             )
         }
 
@@ -473,6 +485,10 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
                 autoCheckUpdates = it.autoCheckUpdates,
                 lastUpdateCheckTime = it.lastUpdateCheckTime,
                 updateChannel = it.updateChannel,
+                lastSeenAppVersion = it.lastSeenAppVersion,
+                pendingReleaseNotesVersion = it.pendingReleaseNotesVersion,
+                pendingReleaseNotesBody = it.pendingReleaseNotesBody,
+                pendingReleaseNotesUrl = it.pendingReleaseNotesUrl,
             )
         }
         .distinctUntilChanged()
@@ -487,6 +503,26 @@ class UserPreferencesRepository @Inject constructor(@param:ApplicationContext pr
 
     override suspend fun updateChannel(channel: UpdateChannel) {
         dataStore.edit { it[UPDATE_CHANNEL] = channel.name }
+    }
+
+    override suspend fun updateLastSeenAppVersion(version: String) {
+        dataStore.edit { it[LAST_SEEN_APP_VERSION] = version.trim() }
+    }
+
+    override suspend fun savePendingReleaseNotes(version: String, body: String, url: String) {
+        dataStore.edit { prefs ->
+            prefs[PENDING_RELEASE_NOTES_VERSION] = version.trim()
+            prefs[PENDING_RELEASE_NOTES_BODY] = body
+            prefs[PENDING_RELEASE_NOTES_URL] = url
+        }
+    }
+
+    override suspend fun clearPendingReleaseNotes() {
+        dataStore.edit { prefs ->
+            prefs.remove(PENDING_RELEASE_NOTES_VERSION)
+            prefs.remove(PENDING_RELEASE_NOTES_BODY)
+            prefs.remove(PENDING_RELEASE_NOTES_URL)
+        }
     }
 
     override suspend fun updatePersistentReminder(enabled: Boolean) {

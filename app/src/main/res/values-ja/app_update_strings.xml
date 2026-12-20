@@ -40,4 +40,34 @@
     <string name="update_notif_failed_title">Anshin v%1$s のダウンロード失敗</string>
     <string name="update_badge_new">更新</string>
     <string name="update_status_latest_msg">お使いのバージョンは最新です (%s)</string>
+    <string name="whats_new_badge">更新完了</string>
+    <string name="whats_new_title">アップデートのハイライト</string>
+    <string name="whats_new_hero_title">Anshin v%1$s へようこそ</string>
+    <string name="whats_new_hero_subtitle">アップデートが完了しました。スワイプして変更内容を確認できます。</string>
+    <plurals name="whats_new_highlight_count">
+        <item quantity="other">%1$d 件のハイライト</item>
+    </plurals>
+    <string name="whats_new_fallback_body">パフォーマンスと安定性が向上しました。詳細は下のボタンから確認できます。</string>
+    <string name="whats_new_category_feature">新機能</string>
+    <string name="whats_new_category_performance">パフォーマンス</string>
+    <string name="whats_new_category_security">セキュリティ</string>
+    <string name="whats_new_category_ui">デザインと操作</string>
+    <string name="whats_new_category_fix">不具合修正</string>
+    <string name="whats_new_category_other">その他の改善</string>
+    <string name="whats_new_action_skip">スキップ</string>
+    <string name="whats_new_action_back">戻る</string>
+    <string name="whats_new_action_next">次へ</string>
+    <string name="whats_new_action_done">はじめる</string>
+    <string name="whats_new_action_full_notes">詳細ログ</string>
+    <string name="update_error_no_apk_asset">このリリースには利用可能な APK がありません。</string>
+    <string name="update_error_missing_checksum">SHA-256 チェックサムファイルが見つからないため中止しました。</string>
+    <string name="update_error_checksum_fetch_failed">SHA-256 チェックサムを取得・照合できませんでした。</string>
+    <string name="update_error_checksum_mismatch">APK の SHA-256 検証に失敗しました。</string>
+    <string name="update_error_apk_corrupted">ダウンロードした APK が破損しているか解析できません。</string>
+    <string name="update_error_package_mismatch">APK のパッケージ名がこのアプリと一致しません。</string>
+    <string name="update_error_signature_missing">APK の署名証明書を読み取れませんでした。</string>
+    <string name="update_error_signature_mismatch">APK の署名がインストール済みアプリと一致しません。</string>
+    <string name="update_error_network_failed">ネットワークエラーまたはミラーに接続できませんでした。</string>
+    <string name="update_error_already_running">アップデートのダウンロードが既に進行中です。</string>
+    <string name="update_error_download_failed">ダウンロードに失敗しました。再試行してください。</string>
 </resources>

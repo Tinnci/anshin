@@ -14,6 +14,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -33,6 +34,8 @@ class MedLogAppViewModel @Inject constructor(
 
     init {
         safeLaunch {
+            val prefs = prefsRepository.settingsFlow.first()
+            appUpdateManager.evaluatePostUpdateWhatsNew(hasSeenWelcome = prefs.hasSeenWelcome)
             appUpdateManager.checkSilentlyIfDue()
         }
     }
@@ -60,10 +63,17 @@ class MedLogAppViewModel @Inject constructor(
     val updateState = appUpdateManager.updateState
     val updateDownloadState = appUpdateManager.downloadState
     val showUpdateDialog = appUpdateManager.showUpdateDialog
+    val whatsNewState = appUpdateManager.whatsNewState
     val installApkEvents: Flow<String> = appUpdateManager.installEvents
 
     fun dismissUpdateDialog() {
         appUpdateManager.dismissUpdateDialog()
+    }
+
+    fun dismissWhatsNew() {
+        safeLaunch {
+            appUpdateManager.dismissWhatsNew()
+        }
     }
 
     fun downloadUpdate(updateInfo: AppUpdateInfo) {

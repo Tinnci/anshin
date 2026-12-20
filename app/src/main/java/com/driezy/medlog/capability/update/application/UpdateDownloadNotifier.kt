@@ -15,9 +15,11 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.driezy.medlog.R
 import com.driezy.medlog.capability.update.model.FormattedEta
+import com.driezy.medlog.capability.update.model.UpdateErrorReason
 import com.driezy.medlog.capability.update.model.decomposeEtaSeconds
 import com.driezy.medlog.capability.update.model.formatDownloadSpeed
 import com.driezy.medlog.capability.update.model.formatUpdateFileSize
+import com.driezy.medlog.capability.update.model.toStringRes
 import com.driezy.medlog.ui.MainActivity
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -137,13 +139,13 @@ class UpdateDownloadNotifier @Inject constructor(
         postSafely(notification)
     }
 
-    fun showFailed(version: String, message: String) {
+    fun showFailed(version: String, reason: UpdateErrorReason) {
         if (!canPostNotifications()) return
         ensureChannel()
         val notification = NotificationCompat.Builder(context, CHANNEL_APP_UPDATES)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.update_notif_failed_title, version))
-            .setContentText(message)
+            .setContentText(context.getString(reason.toStringRes()))
             .setAutoCancel(true)
             .setOngoing(false)
             .setContentIntent(openAppPendingIntent())

@@ -40,6 +40,7 @@ import com.driezy.medlog.R
 import com.driezy.medlog.capability.update.model.AppUpdateState
 import com.driezy.medlog.capability.update.model.isApkAssetUrl
 import com.driezy.medlog.capability.update.ui.AppUpdateDialog
+import com.driezy.medlog.capability.update.ui.WhatsNewCarouselSheet
 import kotlinx.coroutines.launch
 import com.driezy.medlog.feature.health.HealthScreen
 import com.driezy.medlog.feature.health.symptom.SymptomDiaryScreen
@@ -212,6 +213,7 @@ fun MedLogApp() {
     val updateState by appViewModel.updateState.collectAsStateWithLifecycle()
     val updateDownloadState by appViewModel.updateDownloadState.collectAsStateWithLifecycle()
     val showUpdateDialog by appViewModel.showUpdateDialog.collectAsStateWithLifecycle()
+    val whatsNewState by appViewModel.whatsNewState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarScope = rememberCoroutineScope()
     val installPermissionMsg = stringResource(R.string.update_install_permission_required)
@@ -276,6 +278,23 @@ fun MedLogApp() {
         )
     } else if (featureFlags.hasSeenWelcome && !featureFlags.hasSeenGuidedTour && !isOnWelcome) {
         GuidedTourSheet(onDismiss = appViewModel::completeGuidedTour)
+    } else if (featureFlags.hasSeenWelcome && !isOnWelcome) {
+        whatsNewState?.let { currentWhatsNew ->
+            WhatsNewCarouselSheet(
+                state = currentWhatsNew,
+                onDismiss = appViewModel::dismissWhatsNew,
+                onViewFullNotes = currentWhatsNew.releaseUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                    {
+                        runCatching {
+                            val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            context.startActivity(intent)
+                        }
+                    }
+                },
+            )
+        }
     }
 }
 

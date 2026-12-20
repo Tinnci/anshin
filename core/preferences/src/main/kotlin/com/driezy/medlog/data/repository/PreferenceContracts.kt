@@ -130,6 +130,10 @@ data class UpdatePreferenceState(
     val autoCheckUpdates: Boolean = true,
     val lastUpdateCheckTime: Long = 0L,
     val updateChannel: UpdateChannel = UpdateChannel.STABLE,
+    val lastSeenAppVersion: String = "",
+    val pendingReleaseNotesVersion: String = "",
+    val pendingReleaseNotesBody: String = "",
+    val pendingReleaseNotesUrl: String = "",
 )
 
 interface UpdatePreferences {
@@ -137,4 +141,7 @@ interface UpdatePreferences {
     suspend fun updateAutoCheckUpdates(enabled: Boolean)
     suspend fun updateLastUpdateCheckTime(timestamp: Long)
     suspend fun updateChannel(channel: UpdateChannel)
+    suspend fun updateLastSeenAppVersion(version: String)
+    suspend fun savePendingReleaseNotes(version: String, body: String, url: String)
+    suspend fun clearPendingReleaseNotes()
 }

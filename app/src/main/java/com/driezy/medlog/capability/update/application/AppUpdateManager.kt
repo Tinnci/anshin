@@ -1,9 +1,15 @@
 package com.driezy.medlog.capability.update.application
 
 import android.content.Intent
+import com.driezy.medlog.BuildConfig
 import com.driezy.medlog.capability.update.model.AppUpdateDownloadState
 import com.driezy.medlog.capability.update.model.AppUpdateInfo
 import com.driezy.medlog.capability.update.model.AppUpdateState
+import com.driezy.medlog.capability.update.model.WhatsNewState
+import com.driezy.medlog.capability.update.model.classifyUpdateError
+import com.driezy.medlog.capability.update.model.normalizeVersionTag
+import com.driezy.medlog.capability.update.model.parseUpdateNotes
+import com.driezy.medlog.capability.update.model.shouldShowWhatsNew
 import com.driezy.medlog.data.repository.UpdatePreferences
 import com.driezy.medlog.di.ApplicationScope
 import kotlinx.coroutines.CancellationException
@@ -40,6 +46,9 @@ class AppUpdateManager @Inject constructor(
     private val _showUpdateDialog = MutableStateFlow(false)
     val showUpdateDialog: StateFlow<Boolean> = _showUpdateDialog.asStateFlow()
 
+    private val _whatsNewState = MutableStateFlow<WhatsNewState?>(null)
+    val whatsNewState: StateFlow<WhatsNewState?> = _whatsNewState.asStateFlow()
+
     private val _installEvents = Channel<String>(Channel.BUFFERED)
     val installEvents: Flow<String> = _installEvents.receiveAsFlow()
 
@@ -67,7 +76,8 @@ class AppUpdateManager @Inject constructor(
                 }
             },
             onFailure = { error ->
-                AppUpdateState.Error(error.localizedMessage ?: "Check update failed")
+                val reason = classifyUpdateError(error, isCheck = true)
+                AppUpdateState.Error(error.localizedMessage ?: "", reason = reason)
             },
         )
         _updateState.value = newState
@@ -157,14 +167,24 @@ class AppUpdateManager @Inject constructor(
             )
             result.fold(
                 onSuccess = { file ->
+                    runCatching {
+                        updatePreferences.savePendingReleaseNotes(
+                            version = updateInfo.latestVersion,
+                            body = updateInfo.releaseNotes,
+                            url = updateInfo.releaseUrl,
+                        )
+                    }
                     _downloadState.value = AppUpdateDownloadState.ReadyToInstall(file.absolutePath)
                     notifier.showReadyToInstall(version, file)
                     _installEvents.trySend(file.absolutePath)
                 },
                 onFailure = { error ->
-                    val message = error.localizedMessage ?: "Download failed"
-                    _downloadState.value = AppUpdateDownloadState.Failed(message)
-                    notifier.showFailed(version, message)
+                    val reason = classifyUpdateError(error)
+                    _downloadState.value = AppUpdateDownloadState.Failed(
+                        reason = reason,
+                        message = error.localizedMessage ?: "",
+                    )
+                    notifier.showFailed(version, reason)
                 },
             )
             result
@@ -211,6 +231,74 @@ class AppUpdateManager @Inject constructor(
         if (!isDownloadBusy() && _downloadState.value !is AppUpdateDownloadState.ReadyToInstall) {
             _downloadState.value = AppUpdateDownloadState.Idle
         }
+    }
+
+    /**
+     * Checks if the app was upgraded since the last recorded version and prepares the
+     * post-update What's New carousel (preferring cached release notes from in-app update).
+     */
+    suspend fun evaluatePostUpdateWhatsNew(
+        hasSeenWelcome: Boolean,
+        currentVersion: String = BuildConfig.VERSION_NAME,
+    ) {
+        val prefState = updatePreferences.update.first()
+        val normalizedCurrent = normalizeVersionTag(currentVersion)
+        if (normalizedCurrent.isEmpty()) return
+
+        if (prefState.lastSeenAppVersion.isBlank()) {
+            updatePreferences.updateLastSeenAppVersion(normalizedCurrent)
+            return
+        }
+        if (!shouldShowWhatsNew(prefState.lastSeenAppVersion, normalizedCurrent, hasSeenWelcome)) {
+            if (normalizeVersionTag(prefState.lastSeenAppVersion) != normalizedCurrent) {
+                updatePreferences.updateLastSeenAppVersion(normalizedCurrent)
+            }
+            return
+        }
+
+        val pendingMatches = normalizeVersionTag(prefState.pendingReleaseNotesVersion)
+            .equals(normalizedCurrent, ignoreCase = true)
+        val cachedBody = if (pendingMatches) prefState.pendingReleaseNotesBody else ""
+        val fallbackUrl = if (pendingMatches && prefState.pendingReleaseNotesUrl.isNotBlank()) {
+            prefState.pendingReleaseNotesUrl
+        } else {
+            "https://github.com/Tinnci/anshin/releases/tag/v$normalizedCurrent"
+        }
+        val parsedCards = parseUpdateNotes(cachedBody)
+        _whatsNewState.value = WhatsNewState(
+            version = normalizedCurrent,
+            cards = parsedCards,
+            releaseUrl = fallbackUrl,
+        )
+
+        // When upgraded outside the in-app updater (no cached notes), try fetching them silently.
+        if (parsedCards.isEmpty()) {
+            appScope.launch {
+                val info = checkAppUpdateUseCase(
+                    currentVersionName = currentVersion,
+                    channel = prefState.updateChannel,
+                ).getOrNull() ?: return@launch
+                if (normalizeVersionTag(info.latestVersion).equals(normalizedCurrent, ignoreCase = true)) {
+                    val fetchedCards = parseUpdateNotes(info.releaseNotes)
+                    if (fetchedCards.isNotEmpty() && _whatsNewState.value?.version == normalizedCurrent) {
+                        _whatsNewState.value = WhatsNewState(
+                            version = normalizedCurrent,
+                            cards = fetchedCards,
+                            releaseUrl = info.releaseUrl.ifBlank { fallbackUrl },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    suspend fun dismissWhatsNew(currentVersion: String = BuildConfig.VERSION_NAME) {
+        _whatsNewState.value = null
+        val normalizedCurrent = normalizeVersionTag(currentVersion)
+        if (normalizedCurrent.isNotEmpty()) {
+            updatePreferences.updateLastSeenAppVersion(normalizedCurrent)
+        }
+        updatePreferences.clearPendingReleaseNotes()
     }
 
     private fun isDownloadBusy(): Boolean = _downloadState.value is AppUpdateDownloadState.Downloading ||

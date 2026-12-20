@@ -14,6 +14,9 @@ import com.driezy.medlog.BuildConfig
 import com.driezy.medlog.capability.update.model.AppUpdateInfo
 import com.driezy.medlog.capability.update.model.DownloadProgressTracker
 import com.driezy.medlog.capability.update.model.DownloadSpeedSnapshot
+import com.driezy.medlog.capability.update.model.HasUpdateErrorReason
+import com.driezy.medlog.capability.update.model.NoApkAssetException
+import com.driezy.medlog.capability.update.model.UpdateErrorReason
 import com.driezy.medlog.capability.update.model.isApkAssetUrl
 import com.driezy.medlog.capability.update.remote.GitHubMirrorFailoverClient
 import com.driezy.medlog.capability.update.remote.LowSpeedException
@@ -42,7 +45,12 @@ data class DownloadProgressUpdate(
     val etaSeconds: Long?,
 )
 
-class ApkVerificationException(message: String, cause: Throwable? = null) : IOException(message, cause)
+class ApkVerificationException(
+    message: String,
+    override val reason: UpdateErrorReason = UpdateErrorReason.DOWNLOAD_FAILED,
+    cause: Throwable? = null,
+) : IOException(message, cause),
+    HasUpdateErrorReason
 
 fun interface ApkSignatureVerifier {
     fun verify(apkFile: File)
@@ -56,25 +64,33 @@ class AndroidApkSignatureVerifier @Inject constructor(@param:ApplicationContext 
         val pm = context.packageManager
         val flags = signingFlags()
         val archiveInfo = pm.getArchiveInfoCompat(apkFile.absolutePath, flags)
-            ?: throw ApkVerificationException("Downloaded APK is corrupted or cannot be parsed.")
-        val failureReason = validateArchiveAgainstInstalled(pm, archiveInfo, flags)
-        if (failureReason != null) {
-            throw ApkVerificationException(failureReason)
+            ?: throw ApkVerificationException(
+                "Downloaded APK is corrupted or cannot be parsed.",
+                reason = UpdateErrorReason.APK_CORRUPTED,
+            )
+        val failure = validateArchiveAgainstInstalled(pm, archiveInfo, flags)
+        if (failure != null) {
+            throw ApkVerificationException(failure.second, reason = failure.first)
         }
     }
 
-    private fun validateArchiveAgainstInstalled(pm: PackageManager, archiveInfo: PackageInfo, flags: Int): String? {
+    private fun validateArchiveAgainstInstalled(
+        pm: PackageManager,
+        archiveInfo: PackageInfo,
+        flags: Int,
+    ): Pair<UpdateErrorReason, String>? {
         if (archiveInfo.packageName != context.packageName) {
-            return "APK package name mismatch: expected ${context.packageName}, got ${archiveInfo.packageName}."
+            return UpdateErrorReason.PACKAGE_NAME_MISMATCH to
+                "APK package name mismatch: expected ${context.packageName}, got ${archiveInfo.packageName}."
         }
         val installedInfo = pm.getInstalledInfoCompat(context.packageName, flags)
         val installedFingerprints = extractCertificateFingerprints(installedInfo, includeHistory = false)
         val archiveFingerprints = extractCertificateFingerprints(archiveInfo, includeHistory = true)
         return when {
             installedFingerprints.isEmpty() || archiveFingerprints.isEmpty() ->
-                "Unable to verify APK signing certificate."
+                UpdateErrorReason.SIGNATURE_MISSING to "Unable to verify APK signing certificate."
             installedFingerprints.none { it in archiveFingerprints } ->
-                "APK signing certificate does not match the installed app."
+                UpdateErrorReason.SIGNATURE_MISMATCH to "APK signing certificate does not match the installed app."
             else -> null
         }
     }
@@ -217,9 +233,12 @@ class ApkUpdateDownloader private constructor(
 
     private fun resolveDownloadTarget(updateInfo: AppUpdateInfo): DownloadTarget {
         val downloadUrl = updateInfo.downloadUrl?.takeIf(::isApkAssetUrl)
-            ?: throw IOException("No APK asset URL available for this release.")
+            ?: throw NoApkAssetException("No APK asset URL available for this release.")
         val sumsUrl = updateInfo.sha256SumsUrl?.takeIf { it.isNotBlank() }
-            ?: throw ApkVerificationException("Missing SHA256SUMS checksum file for this release.")
+            ?: throw ApkVerificationException(
+                "Missing SHA256SUMS checksum file for this release.",
+                reason = UpdateErrorReason.MISSING_CHECKSUM,
+            )
         val fileName = sanitizeFileName(updateInfo.downloadFileName ?: "Anshin-v${updateInfo.latestVersion}.apk")
         val updatesDir = updatesDirProvider().apply { mkdirs() }
         return DownloadTarget(
@@ -498,12 +517,18 @@ class ApkUpdateDownloader private constructor(
     ) {
         currentCoroutineContext().ensureActive()
         val expectedSha256 = fetchExpectedSha256(sumsUrl, fileName, userAgent, cancellation)
-            ?: throw ApkVerificationException("Unable to fetch or find SHA-256 checksum for $fileName.")
+            ?: throw ApkVerificationException(
+                "Unable to fetch or find SHA-256 checksum for $fileName.",
+                reason = UpdateErrorReason.CHECKSUM_FETCH_FAILED,
+            )
         val actualSha256 = computeFileSha256(apkFile, cancellation)
         val expectedBytes = expectedSha256.lowercase().toByteArray(Charsets.US_ASCII)
         val actualBytes = actualSha256.lowercase().toByteArray(Charsets.US_ASCII)
         if (!MessageDigest.isEqual(expectedBytes, actualBytes)) {
-            throw ApkVerificationException("APK SHA-256 checksum mismatch.")
+            throw ApkVerificationException(
+                "APK SHA-256 checksum mismatch.",
+                reason = UpdateErrorReason.CHECKSUM_MISMATCH,
+            )
         }
         signatureVerifier.verify(apkFile)
     }

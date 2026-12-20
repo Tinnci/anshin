@@ -34,6 +34,7 @@ import com.driezy.medlog.capability.update.model.FormattedEta
 import com.driezy.medlog.capability.update.model.decomposeEtaSeconds
 import com.driezy.medlog.capability.update.model.formatDownloadSpeed
 import com.driezy.medlog.capability.update.model.formatUpdateFileSize
+import com.driezy.medlog.capability.update.model.toStringRes
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
@@ -236,7 +237,7 @@ private fun AppUpdateDownloadStatus(downloadState: AppUpdateDownloadState) {
         is AppUpdateDownloadState.Failed -> {
             Spacer(modifier = Modifier.height(MedLogSpacing.Medium))
             Text(
-                text = downloadState.message,
+                text = stringResource(downloadState.reason.toStringRes()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.error,
             )

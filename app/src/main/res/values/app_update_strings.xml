@@ -40,4 +40,35 @@
     <string name="update_notif_failed_title">Anshin v%1$s download failed</string>
     <string name="update_badge_new">NEW</string>
     <string name="update_status_latest_msg">You are using the latest version (%s)</string>
+    <string name="whats_new_badge">Updated</string>
+    <string name="whats_new_title">What\'s New</string>
+    <string name="whats_new_hero_title">Welcome to Anshin v%1$s</string>
+    <string name="whats_new_hero_subtitle">Your app is up to date. Swipe to explore the latest changes.</string>
+    <plurals name="whats_new_highlight_count">
+        <item quantity="one">%1$d highlight</item>
+        <item quantity="other">%1$d highlights</item>
+    </plurals>
+    <string name="whats_new_fallback_body">Performance, stability, and reliability have been improved in this release.</string>
+    <string name="whats_new_category_feature">New Features</string>
+    <string name="whats_new_category_performance">Performance</string>
+    <string name="whats_new_category_security">Security</string>
+    <string name="whats_new_category_ui">Design &amp; Motion</string>
+    <string name="whats_new_category_fix">Bug Fixes</string>
+    <string name="whats_new_category_other">Improvements</string>
+    <string name="whats_new_action_skip">Skip</string>
+    <string name="whats_new_action_back">Back</string>
+    <string name="whats_new_action_next">Next</string>
+    <string name="whats_new_action_done">Got it</string>
+    <string name="whats_new_action_full_notes">Full notes</string>
+    <string name="update_error_no_apk_asset">No APK package is available for this release.</string>
+    <string name="update_error_missing_checksum">Missing SHA-256 checksum file for this release.</string>
+    <string name="update_error_checksum_fetch_failed">Could not fetch or locate the SHA-256 checksum.</string>
+    <string name="update_error_checksum_mismatch">Downloaded package failed SHA-256 verification.</string>
+    <string name="update_error_apk_corrupted">Downloaded package is corrupted or cannot be parsed.</string>
+    <string name="update_error_package_mismatch">Package identifier does not match this app.</string>
+    <string name="update_error_signature_missing">Unable to read the package signing certificate.</string>
+    <string name="update_error_signature_mismatch">Package signature does not match the installed app.</string>
+    <string name="update_error_network_failed">Network error or unreachable download mirrors. Please retry.</string>
+    <string name="update_error_already_running">An update download is already in progress.</string>
+    <string name="update_error_download_failed">Download failed. Please try again.</string>
 </resources>

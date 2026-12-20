@@ -40,4 +40,34 @@
     <string name="update_notif_failed_title">Anshin v%1$s 下载失败</string>
     <string name="update_badge_new">新版本</string>
     <string name="update_status_latest_msg">当前已是最新版本 (%s)</string>
+    <string name="whats_new_badge">已更新</string>
+    <string name="whats_new_title">本次更新亮点</string>
+    <string name="whats_new_hero_title">欢迎使用 Anshin v%1$s</string>
+    <string name="whats_new_hero_subtitle">版本已更新完成，左右滑动查看变化</string>
+    <plurals name="whats_new_highlight_count">
+        <item quantity="other">共 %1$d 组更新</item>
+    </plurals>
+    <string name="whats_new_fallback_body">本次更新优化了性能与稳定性，点击下方按钮可查看完整发布说明。</string>
+    <string name="whats_new_category_feature">新功能</string>
+    <string name="whats_new_category_performance">性能与加速</string>
+    <string name="whats_new_category_security">安全与校验</string>
+    <string name="whats_new_category_ui">界面与交互</string>
+    <string name="whats_new_category_fix">问题修复</string>
+    <string name="whats_new_category_other">其他改进</string>
+    <string name="whats_new_action_skip">跳过</string>
+    <string name="whats_new_action_back">上一页</string>
+    <string name="whats_new_action_next">下一页</string>
+    <string name="whats_new_action_done">开始体验</string>
+    <string name="whats_new_action_full_notes">完整日志</string>
+    <string name="update_error_no_apk_asset">当前版本未提供可用的 APK 安装包。</string>
+    <string name="update_error_missing_checksum">当前版本缺少 SHA-256 校验文件，已取消安装。</string>
+    <string name="update_error_checksum_fetch_failed">无法获取或匹配 SHA-256 校验值。</string>
+    <string name="update_error_checksum_mismatch">安装包 SHA-256 校验不匹配，已自动清理。</string>
+    <string name="update_error_apk_corrupted">安装包损坏或无法解析。</string>
+    <string name="update_error_package_mismatch">安装包应用标识与当前应用不一致。</string>
+    <string name="update_error_signature_missing">无法读取安装包签名证书。</string>
+    <string name="update_error_signature_mismatch">安装包签名与当前应用不一致，已拒绝安装。</string>
+    <string name="update_error_network_failed">网络连接失败或镜像不可用，请重试。</string>
+    <string name="update_error_already_running">已有更新下载任务正在进行中。</string>
+    <string name="update_error_download_failed">下载失败，请稍后重试。</string>
 </resources>
