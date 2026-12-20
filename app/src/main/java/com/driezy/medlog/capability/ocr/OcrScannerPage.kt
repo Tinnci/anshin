@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.driezy.medlog.R
+import com.driezy.medlog.data.model.Drug
 import com.driezy.medlog.ui.components.CameraGuidancePill
 import com.driezy.medlog.ui.components.CameraPermissionGate
 import com.driezy.medlog.ui.components.CameraReadinessPanel
@@ -32,7 +33,9 @@ import com.driezy.medlog.ui.components.ProcessingOverlay
 import com.driezy.medlog.ui.icons.MedLogIcon
 import com.driezy.medlog.ui.icons.MedLogIcons
 import com.driezy.medlog.ui.theme.MedLogSpacing
+import com.driezy.medlog.ui.util.medicationNameLanguage
 import com.driezy.medlog.ui.util.performConfirmHapticFeedback
+import com.driezy.medlog.ui.util.rememberDrugCategoryLabels
 
 private const val MEDICATION_OCR_FRAME_WIDTH = 0.88f
 private const val MEDICATION_OCR_FRAME_ASPECT = 2.8f
@@ -47,12 +50,21 @@ private const val MEDICATION_OCR_FRAME_ASPECT = 2.8f
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun OcrScannerPage(onResult: (String) -> Unit, onBack: () -> Unit, viewModel: OcrScannerViewModel = hiltViewModel()) {
+fun OcrScannerPage(
+    onResult: (String) -> Unit,
+    onBack: () -> Unit,
+    onDrugSelected: ((Drug) -> Unit)? = null,
+    viewModel: OcrScannerViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val language = medicationNameLanguage()
+    LaunchedEffect(language) { viewModel.onAction(OcrScannerUiAction.LanguageChanged(language)) }
     OcrScannerContent(
         state = state,
+        language = language,
         onAction = viewModel::onAction,
         onResult = onResult,
+        onDrugSelected = onDrugSelected,
         onBack = onBack,
     )
 }
@@ -61,8 +73,10 @@ fun OcrScannerPage(onResult: (String) -> Unit, onBack: () -> Unit, viewModel: Oc
 @Composable
 private fun OcrScannerContent(
     state: OcrScannerUiState,
+    language: String,
     onAction: (OcrScannerUiAction) -> Unit,
     onResult: (String) -> Unit,
+    onDrugSelected: ((Drug) -> Unit)?,
     onBack: () -> Unit,
 ) {
     val motionScheme = MaterialTheme.motionScheme
@@ -147,9 +161,17 @@ private fun OcrScannerContent(
                     } else {
                         OcrResultList(
                             output = state.recognitionOutput,
+                            suggestedDrugs = state.suggestedDrugs,
+                            language = language,
                             onSelect = { text ->
                                 view.performConfirmHapticFeedback()
                                 onResult(text.trim())
+                            },
+                            onDrugSelected = onDrugSelected?.let { callback ->
+                                { drug ->
+                                    view.performConfirmHapticFeedback()
+                                    callback(drug)
+                                }
                             },
                             onRetry = { onAction(OcrScannerUiAction.Retry) },
                         )
@@ -164,8 +186,16 @@ private fun OcrScannerContent(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun OcrResultList(output: OcrRecognitionOutput, onSelect: (String) -> Unit, onRetry: () -> Unit) {
+private fun OcrResultList(
+    output: OcrRecognitionOutput,
+    suggestedDrugs: List<Drug>,
+    language: String,
+    onSelect: (String) -> Unit,
+    onDrugSelected: ((Drug) -> Unit)?,
+    onRetry: () -> Unit,
+) {
     val motionScheme = MaterialTheme.motionScheme
+    val categoryLabels = rememberDrugCategoryLabels()
     val texts = output.mergedTexts
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -212,6 +242,38 @@ private fun OcrResultList(output: OcrRecognitionOutput, onSelect: (String) -> Un
                 contentPadding = PaddingValues(horizontal = MedLogSpacing.Large, vertical = MedLogSpacing.Medium),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (suggestedDrugs.isNotEmpty() && onDrugSelected != null) {
+                    item(key = "matched_drugs_header") {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.ocr_matched_drugs_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = stringResource(R.string.ocr_matched_drugs_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    itemsIndexed(suggestedDrugs, key = { _, drug -> "matched_${drug.name}" }) { _, drug ->
+                        OcrMatchedDrugCard(
+                            drug = drug,
+                            language = language,
+                            categoryLabel = categoryLabels.label(drug.category, drug.isTcm),
+                            onClick = { onDrugSelected(drug) },
+                        )
+                    }
+                    item(key = "raw_texts_header") {
+                        Text(
+                            text = stringResource(R.string.ocr_raw_texts_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = MedLogSpacing.Small),
+                        )
+                    }
+                }
                 output.groups.forEachIndexed { groupIndex, group ->
                     item(key = "source_${group.source}") {
                         OcrSourceHeader(
@@ -303,6 +365,59 @@ private fun OcrResultList(output: OcrRecognitionOutput, onSelect: (String) -> Un
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.ocr_retry))
         }
+    }
+}
+
+@Composable
+private fun OcrMatchedDrugCard(drug: Drug, language: String, categoryLabel: String, onClick: () -> Unit) {
+    val tcmSuffix = if (drug.isTcm) stringResource(R.string.add_tcm_suffix) else ""
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        ListItem(
+            content = {
+                Text(
+                    text = drug.localizedName(language),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = categoryLabel + tcmSuffix,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                )
+            },
+            leadingContent = {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        MedLogIcon(
+                            icon = if (drug.isTcm) MedLogIcons.LocalFlorist else MedLogIcons.AutoAwesome,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            },
+            trailingContent = {
+                MedLogIcon(
+                    icon = MedLogIcons.CheckCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            },
+            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+        )
     }
 }
 

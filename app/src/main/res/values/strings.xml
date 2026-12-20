@@ -840,6 +840,9 @@ Path: Settings → Privacy → Permissions → Desktop shortcut → MedLog → A
     <string name="ocr_source_preprocessed">Enhanced preprocessing</string>
     <string name="ocr_source_seven_segment">7-segment model</string>
     <string name="ocr_source_lcd_crop">LCD crop model</string>
+    <string name="ocr_matched_drugs_title">Matched medications</string>
+    <string name="ocr_matched_drugs_hint">Tap to auto-fill name and category</string>
+    <string name="ocr_raw_texts_title">Recognized text</string>
     <plurals name="ocr_result_source_count">
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>

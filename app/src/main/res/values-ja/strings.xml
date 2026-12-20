@@ -762,6 +762,9 @@
     <string name="ocr_source_preprocessed">強調前処理</string>
     <string name="ocr_source_seven_segment">7セグメントモデル</string>
     <string name="ocr_source_lcd_crop">LCD 切り出しモデル</string>
+    <string name="ocr_matched_drugs_title">一致した薬</string>
+    <string name="ocr_matched_drugs_hint">タップして薬名と分類を自動入力</string>
+    <string name="ocr_raw_texts_title">認識されたテキスト</string>
     <plurals name="ocr_result_source_count">
         <item quantity="other">%d 件</item>
     </plurals>

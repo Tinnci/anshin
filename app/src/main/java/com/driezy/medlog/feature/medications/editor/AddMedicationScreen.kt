@@ -133,6 +133,8 @@ private fun AddMedicationContent(
     val customDoseLabel = stringResource(R.string.add_dose_custom_dialog_hint)
     val confirmLabel = stringResource(R.string.confirm)
     val cancelLabel = stringResource(R.string.cancel)
+    val language = com.driezy.medlog.ui.util.medicationNameLanguage()
+    val categoryLabels = rememberDrugCategoryLabels()
     MedLogScreenScaffold(
         title = {
             Text(
@@ -190,7 +192,17 @@ private fun AddMedicationContent(
                         com.driezy.medlog.capability.ocr.OcrScannerPage(
                             onResult = { text ->
                                 overlay = null
-                                onAction(AddMedicationUiAction.NameChanged(text))
+                                onAction(AddMedicationUiAction.NameChanged(text, language))
+                            },
+                            onDrugSelected = { drug ->
+                                overlay = null
+                                onAction(
+                                    AddMedicationUiAction.DrugSelected(
+                                        drug = drug,
+                                        language = language,
+                                        localizedCategory = categoryLabels.label(drug.category, drug.isTcm),
+                                    ),
+                                )
                             },
                             onBack = { overlay = null },
                         )
@@ -221,7 +233,17 @@ private fun AddMedicationContent(
                         com.driezy.medlog.capability.ocr.OcrScannerPage(
                             onResult = { text ->
                                 overlay = null
-                                onAction(AddMedicationUiAction.NameChanged(text))
+                                onAction(AddMedicationUiAction.NameChanged(text, language))
+                            },
+                            onDrugSelected = { drug ->
+                                overlay = null
+                                onAction(
+                                    AddMedicationUiAction.DrugSelected(
+                                        drug = drug,
+                                        language = language,
+                                        localizedCategory = categoryLabels.label(drug.category, drug.isTcm),
+                                    ),
+                                )
                             },
                             onBack = { overlay = null },
                         )

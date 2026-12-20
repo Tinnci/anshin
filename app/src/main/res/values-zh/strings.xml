@@ -813,6 +813,9 @@
     <string name="ocr_source_preprocessed">增强预处理结果</string>
     <string name="ocr_source_seven_segment">七段数码管模型</string>
     <string name="ocr_source_lcd_crop">LCD 区域裁剪模型</string>
+    <string name="ocr_matched_drugs_title">匹配到的药品</string>
+    <string name="ocr_matched_drugs_hint">点击一键填入药名与分类</string>
+    <string name="ocr_raw_texts_title">识别到的文字</string>
     <plurals name="ocr_result_source_count">
         <item quantity="other">%d 条</item>
     </plurals>
