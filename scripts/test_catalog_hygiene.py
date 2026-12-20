@@ -67,6 +67,18 @@ class DrugCatalogHygieneTest(unittest.TestCase):
         warnings = find_alias_semantic_warnings(set(catalog["western"]), load_alias_source())
         self.assertEqual([], warnings, f"Alias semantic warnings found: {warnings[:5]}")
         self.assertFalse(any("消抗炎药" in p for p in w_paths))
+        self.assertFalse(any("抑制抑制" in p for p in w_paths))
+
+    def test_all_category_nodes_localized_across_four_locales(self):
+        _, categories, _, _ = load_assets()
+        missing = []
+        for tree in ("western", "tcm"):
+            for node in categories[tree]:
+                labels = node.get("labels") or {}
+                for locale in ("en", "ja", "ko"):
+                    if not labels.get(locale):
+                        missing.append((tree, node["name"], locale))
+        self.assertEqual([], missing, f"Untranslated category nodes found: {missing[:10]}")
 
     def test_western_pinyin_abbreviations_and_no_endocrine_hypoglycemic_leak(self):
         catalog, _, names, w_paths = load_assets()
