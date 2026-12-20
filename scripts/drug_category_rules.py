@@ -23,6 +23,7 @@ MISC_REHOME_RULES: dict[str, str] = {
 
 CATEGORY_TYPO_FIXES: dict[str, str] = {
     "局部用非甾体消抗炎药": "局部用非甾体抗炎药",
+    "血管紧张素转化酶抑制抑制药，单方": "血管紧张素转化酶抑制药，单方",
 }
 
 
