@@ -1,41 +1,41 @@
 {
   "dataVersion": "2",
   "generator": "scripts/analyze_drugs.py",
-  "westernDrugCount": 4245,
-  "tcmDrugCount": 7094,
-  "reviewedAliasCount": 886,
-  "initialCount": 11339,
+  "westernDrugCount": 4064,
+  "tcmDrugCount": 6878,
+  "reviewedAliasCount": 887,
+  "initialCount": 10942,
   "localization": {
-    "categoryNodes": 1221,
+    "categoryNodes": 1172,
     "topLevelCategories": 43,
     "translatedCategoryNodes": {
-      "zh": 1221,
-      "en": 276,
-      "ja": 276,
-      "ko": 276
+      "zh": 1172,
+      "en": 271,
+      "ja": 271,
+      "ko": 271
     },
     "conventionalNames": {
-      "zh": 4245,
+      "zh": 4064,
       "en": 763,
       "ja": 11,
       "ko": 11
     },
     "ambiguousRxNormMatches": 8,
-    "tcmOriginalNames": 7094
+    "tcmOriginalNames": 6878
   },
   "sourceHashes": {
-    "drugs.json": "822287eda8c7d17afd26e252d01f5c589510cebd33daec0b1a45480554e3162a",
-    "tcm_drugs_flat.json": "2638d8a8faf546b59402588cf0a7e951e0107858eb32a85cc98fc9dca2160a30",
-    "drug_aliases_reviewed.json": "dd149fcbc72fcb11a27dc95666b30774755770374423013c877537f9242f5726",
-    "drug_name_starters.json": "d83975de93f783715e086f9b007e7b98ff13ef60038dde888436b3cbbe12353b",
-    "drug_category_labels.tsv": "e8a5a7fda27fe64de7d6fb2523dad3e243680e2c280ce37e5782ef26056d7563",
-    "drug_reference_names.tsv": "d24fad59b8688e5aaec77b63605a7f3538c50b5d3674c67c4ed36f2e51c6f0a4",
-    "drug_rxnorm_matches.json": "ed87e9d25c8dd8139f5ddf6b865357c1355f2adf30e4fc7c9c9e13fb057ee868"
+    "drugs.json": "a205ed183517e73b1f40bed9efb44ebab1e9c8e70605689c056a82c8bf81d83e",
+    "tcm_drugs_flat.json": "7e4cc5b5446d7f159291b3547101146b649895286c38a5b6d621415ed3da2163",
+    "drug_aliases_reviewed.json": "e8d4d50c0586ed233a5e8cf7095b6242abaedb3ea4ecf1ff6dc1314dd916ae68",
+    "drug_name_starters.json": "1ce1dd0fa260fee78a33b2812b021d5d883377e5f20f352fca362e37f0d3c688",
+    "drug_category_labels.tsv": "656a40a4618bd28912139d396000cef9af38c8d2fc65e54fb9a691aaf4fc7e48",
+    "drug_reference_names.tsv": "244d94819a98ead9af349df502252e1b45c758c0912318abcca38d95718492f3",
+    "drug_rxnorm_matches.json": "4dcc6abefe21708d48a380eb045fa6428e53ec2eeee2b82e4c4049d78850d95a"
   },
   "assetHashes": {
-    "drug_catalog.json": "340f3655b3d89590939d497ca83fc486faf4dd7df847e6d73c1fe8a576a67a3f",
-    "drug_categories.json": "08fe953cafa105b6c33689e5c409eb30a74cabd928b2b15356ee176ba98c0f2c",
-    "drug_names.json": "665a02d97fdfb8d26b955b1de4c6ab733050caa04b13d5b79dea4bd1b23980e7"
+    "drug_catalog.json": "3c6bda75f35b6099241d7ac1cd0355b0f65ca7b22ee0b6a3fe2aa1a6b8df230a",
+    "drug_categories.json": "7e3ef2c1475b303ea8ff9aca7edd92e0b9c20018341d019350276d53ae213c6e",
+    "drug_names.json": "2363a82e1c3729ca8039ba87606e2f3938887b7f660cc08933965ab04ef4d892"
   },
-  "generatedAt": "2026-11-08T09:45:55Z"
+  "generatedAt": "2026-12-20T13:01:36Z"
 }

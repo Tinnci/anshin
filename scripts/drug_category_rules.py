@@ -21,12 +21,18 @@ MISC_REHOME_RULES: dict[str, str] = {
 }
 
 
+CATEGORY_TYPO_FIXES: dict[str, str] = {
+    "局部用非甾体消抗炎药": "局部用非甾体抗炎药",
+}
+
+
 def normalize_western_path(path: str) -> str:
-    """Move clear ATC V/misc records under their user-facing system category."""
-    parts = [part.strip() for part in path.split(" > ") if part.strip()]
-    if len(parts) < 2 or parts[0] != "杂类":
+    """Fix taxonomy typos and move clear ATC V/misc records under their system category."""
+    parts = [CATEGORY_TYPO_FIXES.get(part.strip(), part.strip()) for part in path.split(" > ") if part.strip()]
+    if not parts:
         return path
-    rehomed_top = MISC_REHOME_RULES.get(parts[1])
-    if rehomed_top is None:
-        return path
-    return " > ".join([rehomed_top, *parts[1:]])
+    if len(parts) >= 2 and parts[0] == "杂类":
+        rehomed_top = MISC_REHOME_RULES.get(parts[1])
+        if rehomed_top is not None:
+            parts = [rehomed_top, *parts[1:]]
+    return " > ".join(parts)

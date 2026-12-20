@@ -45,10 +45,17 @@ import kotlinx.serialization.Serializable
      * @param medicationId  编辑模式下已有记录的 id（-1 代表新增）
      * @param drugName      从药品数据库选中后预填的药品名
      * @param drugCategory  从药品数据库选中后预填的分类
+     * @param drugFullPath  从药品数据库选中后预填的完整分类路径（多路径以换行分隔）
+     * @param drugIsTcm     从药品数据库选中后预填的中成药标记
      */
     @Serializable
-    data class AddMedication(val medicationId: Long = -1, val drugName: String = "", val drugCategory: String = "") :
-        Route
+    data class AddMedication(
+        val medicationId: Long = -1,
+        val drugName: String = "",
+        val drugCategory: String = "",
+        val drugFullPath: String = "",
+        val drugIsTcm: Boolean = false,
+    ) : Route
 }
 
 // ── Top-level navigation destinations ────────────────────────────────────────

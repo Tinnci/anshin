@@ -48,6 +48,12 @@ data class Drug(
         }
     }
 
+    internal fun tagSuggestionRank(query: String): Int = when {
+        semanticTagsLower.any { it == query } -> 2
+        semanticTagsLower.any { it.contains(query) } -> 1
+        else -> 0
+    }
+
     /** 精确/包含匹配（保留向后兼容） */
     fun matches(query: String): Boolean {
         if (query.isEmpty()) return true
@@ -99,9 +105,11 @@ data class Drug(
         if (fullPath.lowercase().contains(q)) return 0.45f
         if (allPathsLower.any { it.contains(q) }) return 0.40f
 
-        // 模糊匹配：字符 bigram 相似度
+        // 模糊匹配：字符 bigram 相似度（中文同样使用 2-gram 并提高阈值，避免单字噪声）
+        val isCjk = nameLower.any { it.code > 0x00FF } || q.any { it.code > 0x00FF }
+        val minScore = if (isCjk) 0.34f else 0.25f
         val bigram = bigramSimilarity(nameLower, q)
-        if (bigram >= 0.25f) return bigram * 0.60f
+        if (bigram >= minScore) return bigram * 0.60f
 
         return 0f
     }
@@ -109,11 +117,11 @@ data class Drug(
 
 /**
  * Sørensen-Dice 系数的字符 bigram 实现
- * 适合中文（中文固定 1-gram → 自动降级为 1-gram）
+ * 仅当任一字符串长度不足 2 时才退化为 1-gram，避免中文单字（药/片/安/糖）误召回。
  */
 private fun bigramSimilarity(a: String, b: String): Float {
     if (a.isEmpty() || b.isEmpty()) return 0f
-    val n = if (a.any { it.code > 0x00FF }) 1 else 2 // 中文用 unigram，英文用 bigram
+    val n = if (minOf(a.length, b.length) < 2) 1 else 2
     val aSet = a.windowed(n, 1, partialWindows = false).toSet().ifEmpty { setOf(a) }
     val bSet = b.windowed(n, 1, partialWindows = false).toSet().ifEmpty { setOf(b) }
     val intersection = aSet.intersect(bSet).size

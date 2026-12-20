@@ -12,6 +12,8 @@ import com.driezy.medlog.capability.reminders.AndroidReminderReconciler
 import com.driezy.medlog.capability.reminders.WorkManagerReminderReconciliationQueue
 import com.driezy.medlog.capability.update.remote.AppUpdateService
 import com.driezy.medlog.capability.update.remote.GitHubReleaseClient
+import com.driezy.medlog.capability.voice.VoiceInputController
+import com.driezy.medlog.capability.voice.doubao.DoubaoVoiceInputController
 import com.driezy.medlog.capability.widgets.GlanceWidgetRefresher
 import com.driezy.medlog.capability.widgets.WidgetRefresher
 import com.driezy.medlog.data.local.AiAnalysisCacheDao
@@ -46,12 +48,10 @@ import com.driezy.medlog.data.repository.UserPreferencesRepository
 import com.driezy.medlog.data.repository.WidgetPreferences
 import com.driezy.medlog.domain.ReminderPlanner
 import com.driezy.medlog.domain.ReminderReconciler
-import com.driezy.medlog.domain.SystemDefaultClock
 import com.driezy.medlog.domain.ReminderReconciliationQueue
+import com.driezy.medlog.domain.SystemDefaultClock
 import com.driezy.medlog.interaction.DrugAliasNormalizer
 import com.driezy.medlog.interaction.normalizeDrugKey
-import com.driezy.medlog.capability.voice.VoiceInputController
-import com.driezy.medlog.capability.voice.doubao.DoubaoVoiceInputController
 import dagger.Binds
 import dagger.Module
 import dagger.Provides

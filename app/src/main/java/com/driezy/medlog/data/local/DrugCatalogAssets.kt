@@ -44,6 +44,7 @@ internal data class DrugNames(
     val aliases: List<String> = emptyList(),
     val localized: Map<String, String> = emptyMap(),
     val starter: Boolean = false,
+    val tags: List<String> = emptyList(),
 )
 
 internal class DrugCategoryTree(nodes: List<DrugCategoryNode>) {

@@ -30,15 +30,20 @@ class DrugRepositoryImpl @Inject constructor(private val dataSource: DrugDataSou
             if (text.isEmpty()) {
                 drugs.filter { it.isSuggestionStarter && (language == "zh" || language in it.localizedNames) }
                     .sortedWith(compareBy(collator) { it.localizedName(language) })
+                    .take(12)
             } else {
                 drugs.mapNotNull { drug ->
-                    drug.nameSuggestionRank(text, language).takeIf { it > 0 }?.let { drug to it }
+                    val nameRank = drug.nameSuggestionRank(text, language)
+                    val tagRank = if (nameRank > 0) 0 else drug.tagSuggestionRank(text)
+                    val combined = if (nameRank > 0) nameRank * 10 else tagRank
+                    combined.takeIf { it > 0 }?.let { drug to it }
                 }.sortedWith(
                     compareByDescending<Pair<Drug, Int>> { it.second }
                         .thenByDescending { it.first.hasLocalizedName(language) }
                         .thenBy(collator) { it.first.localizedName(language) },
                 ).map { it.first }
-            }.take(8)
+                    .take(8)
+            }
         }
 
     override suspend fun getCategories(isTcm: Boolean?): List<String> = getAllDrugs()

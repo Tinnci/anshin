@@ -41,7 +41,6 @@ import com.driezy.medlog.capability.update.model.AppUpdateState
 import com.driezy.medlog.capability.update.model.isApkAssetUrl
 import com.driezy.medlog.capability.update.ui.AppUpdateDialog
 import com.driezy.medlog.capability.update.ui.WhatsNewCarouselSheet
-import kotlinx.coroutines.launch
 import com.driezy.medlog.feature.health.HealthScreen
 import com.driezy.medlog.feature.health.symptom.SymptomDiaryScreen
 import com.driezy.medlog.feature.history.HistoryScreen
@@ -64,11 +63,12 @@ import com.driezy.medlog.ui.navigation.MedLogNavigationWrapper
 import com.driezy.medlog.ui.navigation.Route
 import com.driezy.medlog.ui.navigation.TOP_LEVEL_DESTINATIONS
 import com.driezy.medlog.ui.navigation.TopLevelDestination
-import com.driezy.medlog.ui.util.medicationNameLanguage
-import com.driezy.medlog.ui.util.rememberDrugCategoryLabels
 import com.driezy.medlog.ui.util.CollectUiEffects
 import com.driezy.medlog.ui.util.MedLogHapticEffect
+import com.driezy.medlog.ui.util.medicationNameLanguage
+import com.driezy.medlog.ui.util.rememberDrugCategoryLabels
 import com.driezy.medlog.ui.util.rememberMedLogHaptics
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -386,10 +386,13 @@ private fun MedLogNavHost(
                 onAddCustomDrug = { navController.navigate(Route.AddMedication()) },
                 onOpenSettings = { navController.navigate(Route.Settings) },
                 onDrugSelect = { drug ->
+                    val storedPath = if (drug.allPaths.size > 1) drug.allPaths.joinToString("\n") else drug.fullPath
                     navController.navigate(
                         Route.AddMedication(
                             drugName = drug.localizedName(language),
                             drugCategory = categoryLabels.label(drug.category, drug.isTcm),
+                            drugFullPath = storedPath,
+                            drugIsTcm = drug.isTcm,
                         ),
                     )
                 },
@@ -532,6 +535,8 @@ private fun MedLogNavHost(
                 medicationId = route.medicationId.takeIf { it != -1L },
                 drugName = route.drugName.ifEmpty { null },
                 drugCategory = route.drugCategory.ifEmpty { null },
+                drugFullPath = route.drugFullPath,
+                drugIsTcm = route.drugIsTcm,
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() },
             )

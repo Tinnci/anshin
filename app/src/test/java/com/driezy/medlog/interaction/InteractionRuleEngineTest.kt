@@ -195,6 +195,61 @@ class InteractionRuleEngineTest {
         assertEquals("拜阿司匹灵", results.first().drugB)
     }
 
+    // ─── 假阳性回归测试（基于分层抽样与全量规则审计） ────────────────────────────
+
+    @Test
+    fun `amlodipine and tacrolimus do not trigger calcium chelation false positives`() {
+        val amlodipine = med(
+            "氨氯地平",
+            fullPath = "心血管系统 > 钙通道阻断药 > 主要对血管产生影响的选择性钙通道阻断药 > 二氢吡啶衍生物 > 氨氯地平",
+        )
+        val tacrolimus = med("他克莫司", fullPath = "抗肿瘤药和免疫机能调节药 > 免疫抑制剂 > 钙调磷酸酶抑制剂 > 他克莫司")
+        val levofloxacin = med("左氧氟沙星")
+        val levothyroxine = med("左甲状腺素")
+
+        assertTrue(engine.check(listOf(amlodipine, levofloxacin)).isEmpty())
+        assertTrue(engine.check(listOf(amlodipine, levothyroxine)).isEmpty())
+        assertTrue(engine.check(listOf(tacrolimus, levofloxacin)).isEmpty())
+    }
+
+    @Test
+    fun `clopidogrel does not warn on pantoprazole lansoprazole or sucralfate`() {
+        val clopidogrel = med("氯吡格雷")
+        val pantoprazole = med("泮托拉唑", fullPath = "消化道及代谢 > 治疗与胃酸分泌相关疾病的药物 > 质子泵抑制药 > 泮托拉唑")
+        val lansoprazole = med("兰索拉唑", fullPath = "消化道及代谢 > 治疗与胃酸分泌相关疾病的药物 > 质子泵抑制药 > 兰索拉唑")
+        val sucralfate = med("硫糖铝", fullPath = "消化道及代谢 > 治疗与胃酸分泌相关疾病的药物 > 硫糖铝")
+
+        assertTrue(engine.check(listOf(clopidogrel, pantoprazole)).isEmpty())
+        assertTrue(engine.check(listOf(clopidogrel, lansoprazole)).isEmpty())
+        assertTrue(engine.check(listOf(clopidogrel, sucralfate)).isEmpty())
+    }
+
+    @Test
+    fun `non-opioid analgesics non-metformin antidiabetics and iron chelators avoid broad false positives`() {
+        val acetaminophen = med("对乙酰氨基酚", fullPath = "神经系统 > 镇痛药 > 其它解热镇痛药 > 对乙酰氨基酚")
+        val diazepam = med("地西泮")
+        val gliquidone = med("格列喹酮", fullPath = "消化道及代谢 > 糖尿病用药 > 格列喹酮")
+        val iohexol = med("碘海醇")
+        val deferoxamine = med("去铁胺", fullPath = "杂类 > 其它各种治疗用药品 > 去铁胺")
+        val omeprazole = med("奥美拉唑")
+        val amiodarone = med("胺碘酮")
+        val ibuprofen = med("布洛芬", fullPath = "心血管系统 > 心脏病治疗药 > 其它心脏病用药 > 布洛芬")
+
+        assertTrue(engine.check(listOf(acetaminophen, diazepam)).isEmpty())
+        assertTrue(engine.check(listOf(gliquidone, iohexol)).isEmpty())
+        assertTrue(engine.check(listOf(deferoxamine, omeprazole)).isEmpty())
+        assertTrue(engine.check(listOf(amiodarone, ibuprofen)).isEmpty())
+    }
+
+    @Test
+    fun `diagnostic kits are excluded from interaction matching`() {
+        val ferritinKit = med("铁蛋白放免药盒")
+        val tshKit = med("人血清促甲状腺激素免疫放射诊断试剂盒")
+        assertTrue(engine.check(listOf(ferritinKit, med("奥美拉唑"))).isEmpty())
+        assertTrue(engine.check(listOf(tshKit, med("碳酸钙"))).isEmpty())
+        assertTrue(engine.check(listOf(med("普鲁卡因/泛酸钙"), med("左氧氟沙星"))).isEmpty())
+    }
+
     // ─── 辅助函数 ────────────────────────────────────────────────────────────
 
     /** 创建仅含 name 字段的最简 [Medication]（其余字段使用默认值）。 */

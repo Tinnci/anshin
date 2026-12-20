@@ -47,9 +47,10 @@ internal fun assembleDrugs(
                     isTcm = isTcm,
                     initial = record.initial,
                     aliases = metadata?.aliases.orEmpty(),
+                    semanticTags = metadata?.tags.orEmpty(),
                     isCompound = name.contains('/') ||
                         name.startsWith("复方") ||
-                        paths.any { it.contains("复方") && !it.contains("复方除外") },
+                        name.contains("复合"),
                     localizedNames = metadata?.localized.orEmpty(),
                     isSuggestionStarter = metadata?.starter == true,
                 ),

@@ -107,7 +107,12 @@ data class AddMedicationUiState(
 )
 
 sealed interface AddMedicationUiAction {
-    data class PrefillDrug(val name: String, val category: String) : AddMedicationUiAction
+    data class PrefillDrug(
+        val name: String,
+        val category: String,
+        val fullPath: String = "",
+        val isTcm: Boolean = false,
+    ) : AddMedicationUiAction
     data class LoadExisting(val id: Long) : AddMedicationUiAction
     data class NameChanged(val value: String, val suggestionLanguage: String? = null) : AddMedicationUiAction
     data class DrugSelected(val drug: Drug, val language: String, val localizedCategory: String = drug.category) :
@@ -250,7 +255,12 @@ class AddMedicationViewModel @Inject constructor(
     fun onAction(action: AddMedicationUiAction) {
         if (_uiState.value.isSaving) return
         when (action) {
-            is AddMedicationUiAction.PrefillDrug -> prefillFromDrug(action.name, action.category)
+            is AddMedicationUiAction.PrefillDrug -> prefillFromDrug(
+                name = action.name,
+                category = action.category,
+                fullPath = action.fullPath,
+                isTcm = action.isTcm,
+            )
             is AddMedicationUiAction.LoadExisting -> loadExisting(action.id)
             is AddMedicationUiAction.NameChanged -> onNameChange(action.value, action.suggestionLanguage)
             is AddMedicationUiAction.DrugSelected -> onDrugSelected(
@@ -307,10 +317,15 @@ class AddMedicationViewModel @Inject constructor(
         }
     }
 
-    /** 从药品数据库选药后预填名称和分类（仅新增时生效） */
-    fun prefillFromDrug(name: String, category: String) {
+    /** 从药品数据库选药后预填名称、分类、完整路径及中成药标记（仅新增时生效） */
+    fun prefillFromDrug(name: String, category: String, fullPath: String = "", isTcm: Boolean = false) {
         if (_uiState.value.name.isEmpty() && restoredDraft == null && !_isDirty.value) {
-            _uiState.value = _uiState.value.copy(name = name, category = category)
+            _uiState.value = _uiState.value.copy(
+                name = name,
+                category = category,
+                fullPath = fullPath,
+                isTcm = isTcm,
+            )
             markBaseline()
         }
     }

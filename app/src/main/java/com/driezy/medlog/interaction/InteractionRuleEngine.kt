@@ -7,10 +7,71 @@ import com.driezy.medlog.data.model.Medication
 import javax.inject.Inject
 import javax.inject.Singleton
 
-// ─── 规则库（基于 ATC 分类路径关键词 + 药名关键词）────────────────────────────
+// ─── 规则库（基于精确药名 / 别名 / 细粒度 ATC 分类路径，避免单字与过宽路径误报）────
 //
-// 匹配逻辑：药品的 name.lowercase() + fullPath.lowercase() 包含组中任一关键词
-// 即认为属于该组。规则库覆盖国内临床最常见的高风险配伍。
+// 匹配逻辑：先排除诊断/放免试剂盒；再对 name + canonical + fullPath + category
+// 进行关键词匹配。严禁使用单字金属名（"钙"/"铁"/"镁"/"铝"）或过宽一级/二级路径词
+// （如 "治疗与胃酸分泌相关"/"心脏病治疗"/"糖尿病用药"/"镇痛药"/"甲状腺"）。
+
+private val DIAGNOSTIC_KIT_TOKENS = listOf(
+    "药盒",
+    "试剂盒",
+    "免疫分析",
+    "放射免疫",
+    "诊断试剂",
+    "放免",
+    "检测试剂",
+)
+
+private val NSAID_KEYWORDS = listOf(
+    "非甾体",
+    "布洛芬", "ibuprofen",
+    "萘普生", "naproxen",
+    "双氯芬酸", "diclofenac",
+    "吲哚美辛", "indomethacin",
+    "洛索洛芬", "loxoprofen",
+    "塞来昔布", "celecoxib",
+    "依托考昔", "etoricoxib",
+    "美洛昔康", "meloxicam",
+    "氟比洛芬", "flurbiprofen",
+    "酮咯酸", "ketorolac",
+    "舒林酸", "sulindac",
+    "萘丁美酮", "nabumetone",
+)
+
+private val OPIOID_KEYWORDS = listOf(
+    "阿片", "opioid",
+    "吗啡", "morphine",
+    "羟考酮", "oxycodone",
+    "氢可酮", "hydrocodone",
+    "氢吗啡酮", "hydromorphone",
+    "芬太尼", "fentanyl",
+    "曲马多", "tramadol",
+    "可待因", "codeine",
+    "哌替啶", "pethidine",
+    "美沙酮", "methadone",
+    "丁丙诺啡", "buprenorphine",
+    "他喷他多", "tapentadol",
+    "二氢埃托啡",
+    "奥赛利定", "oliceridine",
+)
+
+private val MINERAL_CHELATORS = listOf(
+    "钙剂", "补钙", "碳酸钙", "葡萄糖酸钙", "乳酸钙", "柠檬酸钙", "枸橼酸钙",
+    "醋酸钙", "磷酸氢钙", "磷酸钙", "葡磷钙", "矿物质补充剂 > 钙",
+    "铁剂", "补铁", "硫酸亚铁", "富马酸亚铁", "琥珀酸亚铁", "葡萄糖酸亚铁",
+    "乳酸亚铁", "多糖铁", "右旋糖酐铁", "蔗糖铁", "蛋白琥珀酸铁", "枸橼酸铁",
+    "铝碳酸镁", "氢氧化铝", "硫糖铝", "铝剂",
+    "三硅酸镁", "氧化镁", "氢氧化镁", "碳酸镁", "硫酸镁", "镁剂", "门冬氨酸钾镁",
+    "抗酸药", "antacid", "calcium", "ferrous", "iron supplement", "magnesium", "aluminum",
+)
+
+private val IRON_SUPPLEMENT_KEYWORDS = listOf(
+    "铁剂", "补铁", "硫酸亚铁", "ferrous sulfate",
+    "琥珀酸亚铁", "富马酸亚铁", "葡萄糖酸亚铁", "乳酸亚铁",
+    "多糖铁", "右旋糖酐铁", "蔗糖铁", "蛋白琥珀酸铁", "枸橼酸铁",
+    "ferrous", "iron supplement",
+)
 
 private val RULES: List<InteractionRule> = listOf(
 
@@ -18,11 +79,7 @@ private val RULES: List<InteractionRule> = listOf(
 
     InteractionRule(
         groupA = listOf("华法林", "warfarin"),
-        groupB = listOf(
-            "阿司匹林", "aspirin", "布洛芬", "ibuprofen",
-            "萘普生", "naproxen", "双氯芬酸", "diclofenac",
-            "抗炎和抗风湿", "非甾体",
-        ),
+        groupB = listOf("阿司匹林", "aspirin") + NSAID_KEYWORDS,
         severity = InteractionSeverity.HIGH,
         labelA = "华法林（抗凝药）",
         labelB = "NSAIDs / 阿司匹林",
@@ -47,17 +104,13 @@ private val RULES: List<InteractionRule> = listOf(
     InteractionRule(
         groupA = listOf(
             "单胺氧化酶抑制",
-            "司来吉兰",
-            "selegiline",
-            "苯乙肼",
-            "phenelzine",
-            "tranylcypromine",
+            "司来吉兰", "selegiline",
+            "苯乙肼", "phenelzine",
+            "反苯环丙胺", "tranylcypromine",
+            "吗氯贝胺", "moclobemide",
+            "雷沙吉兰", "rasagiline",
         ),
-        groupB = listOf(
-            "曲马多", "tramadol", "哌替啶", "pethidine",
-            "芬太尼", "fentanyl", "右美沙芬", "dextromethorphan",
-            "镇痛药",
-        ),
+        groupB = OPIOID_KEYWORDS + listOf("右美沙芬", "dextromethorphan"),
         severity = InteractionSeverity.HIGH,
         labelA = "MAO 抑制剂",
         labelB = "阿片类 / 中枢镇痛药",
@@ -72,12 +125,14 @@ private val RULES: List<InteractionRule> = listOf(
             "selegiline",
             "苯乙肼",
             "phenelzine",
+            "反苯环丙胺",
+            "tranylcypromine",
         ),
         groupB = listOf(
             "氟西汀", "fluoxetine", "帕罗西汀", "paroxetine",
             "舍曲林", "sertraline", "文拉法辛", "venlafaxine",
             "度洛西汀", "duloxetine", "西酞普兰", "citalopram",
-            "抗抑郁",
+            "艾司西酞普兰", "escitalopram", "氟伏沙明", "fluvoxamine",
         ),
         severity = InteractionSeverity.HIGH,
         labelA = "MAO 抑制剂",
@@ -95,18 +150,16 @@ private val RULES: List<InteractionRule> = listOf(
             "普拉格雷",
             "prasugrel",
         ),
+        // 仅匹配强 CYP2C19 抑制性 PPI，排除泮托拉唑/兰索拉唑/雷贝拉唑及非 PPI 胃药（如硫糖铝）。
         groupB = listOf(
-            "奥美拉唑",
-            "omeprazole",
-            "埃索美拉唑",
-            "esomeprazole",
-            "质子泵",
-            "ppi",
-            "治疗与胃酸分泌相关",
+            "奥美拉唑", "omeprazole",
+            "埃索美拉唑", "esomeprazole",
+            "艾司奥美拉唑",
+            "洛赛克", "耐信", "losec", "prilosec", "nexium",
         ),
         severity = InteractionSeverity.MODERATE,
         labelA = "P2Y12 抗血小板药",
-        labelB = "质子泵抑制剂（PPI）",
+        labelB = "CYP2C19 抑制性 PPI（奥美拉唑/埃索美拉唑）",
         description = "奥美拉唑/埃索美拉唑抑制 CYP2C19，降低氯吡格雷活化，减弱抗血小板效果。",
         advice = "若需 PPI，优选泮托拉唑或兰索拉唑（CYP2C19 抑制作用弱）。",
     ),
@@ -127,11 +180,7 @@ private val RULES: List<InteractionRule> = listOf(
 
     InteractionRule(
         groupA = listOf("锂盐", "碳酸锂", "lithium"),
-        groupB = listOf(
-            "布洛芬", "ibuprofen", "萘普生", "naproxen",
-            "双氯芬酸", "diclofenac", "吲哚美辛", "indomethacin",
-            "抗炎和抗风湿", "非甾体",
-        ),
+        groupB = NSAID_KEYWORDS,
         severity = InteractionSeverity.HIGH,
         labelA = "锂盐",
         labelB = "NSAIDs",
@@ -141,11 +190,7 @@ private val RULES: List<InteractionRule> = listOf(
 
     InteractionRule(
         groupA = listOf("甲氨蝶呤", "methotrexate"),
-        groupB = listOf(
-            "布洛芬", "ibuprofen", "萘普生", "naproxen",
-            "双氯芬酸", "diclofenac", "阿司匹林", "aspirin",
-            "抗炎和抗风湿", "非甾体",
-        ),
+        groupB = listOf("阿司匹林", "aspirin") + NSAID_KEYWORDS,
         severity = InteractionSeverity.HIGH,
         labelA = "甲氨蝶呤",
         labelB = "NSAIDs",
@@ -181,7 +226,7 @@ private val RULES: List<InteractionRule> = listOf(
             "氟西汀", "fluoxetine", "帕罗西汀", "paroxetine",
             "舍曲林", "sertraline", "文拉法辛", "venlafaxine",
             "度洛西汀", "duloxetine", "西酞普兰", "citalopram",
-            "抗抑郁",
+            "艾司西酞普兰", "escitalopram", "氟伏沙明", "fluvoxamine",
         ),
         severity = InteractionSeverity.HIGH,
         labelA = "利奈唑胺",
@@ -201,15 +246,13 @@ private val RULES: List<InteractionRule> = listOf(
     ),
 
     InteractionRule(
-        groupA = listOf(
-            "阿片", "吗啡", "morphine", "羟考酮", "oxycodone",
-            "芬太尼", "fentanyl", "曲马多", "tramadol", "可待因", "codeine",
-            "镇痛药",
-        ),
+        groupA = OPIOID_KEYWORDS,
         groupB = listOf(
             "苯二氮", "地西泮", "diazepam", "劳拉西泮", "lorazepam",
             "阿普唑仑", "alprazolam", "艾司唑仑", "estazolam",
-            "唑吡坦", "zolpidem", "佐匹克隆", "zopiclone", "镇静催眠",
+            "氯硝西泮", "clonazepam", "替马西泮", "temazepam",
+            "唑吡坦", "zolpidem", "佐匹克隆", "zopiclone", "右佐匹克隆", "eszopiclone",
+            "镇静催眠",
         ),
         severity = InteractionSeverity.HIGH,
         labelA = "阿片类镇痛药",
@@ -224,11 +267,12 @@ private val RULES: List<InteractionRule> = listOf(
         groupA = listOf(
             "acei", "血管紧张素转换酶抑制", "卡托普利", "captopril",
             "依那普利", "enalapril", "赖诺普利", "lisinopril",
-            "培哚普利", "perindopril",
+            "培哚普利", "perindopril", "福辛普利", "贝那普利", "雷米普利",
         ),
         groupB = listOf(
-            "arb", "血管紧张素受体拮抗", "缬沙坦", "valsartan",
+            "arb", "血管紧张素受体拮抗", "血管紧张素ii拮抗", "缬沙坦", "valsartan",
             "厄贝沙坦", "irbesartan", "氯沙坦", "losartan", "坎地沙坦", "candesartan",
+            "替米沙坦", "telmisartan", "奥美沙坦", "olmesartan",
         ),
         severity = InteractionSeverity.MODERATE,
         labelA = "ACEI",
@@ -239,12 +283,13 @@ private val RULES: List<InteractionRule> = listOf(
 
     InteractionRule(
         groupA = listOf(
-            "acei", "arb", "血管紧张素转换酶抑制", "血管紧张素受体拮抗",
-            "卡托普利", "依那普利", "赖诺普利", "缬沙坦", "厄贝沙坦", "氯沙坦",
+            "acei", "arb", "血管紧张素转换酶抑制", "血管紧张素受体拮抗", "血管紧张素ii拮抗",
+            "卡托普利", "依那普利", "赖诺普利", "培哚普利",
+            "缬沙坦", "厄贝沙坦", "氯沙坦", "坎地沙坦", "替米沙坦",
         ),
         groupB = listOf(
             "氯化钾", "potassium chloride", "补钾", "钾片", "枸橼酸钾",
-            "保钾利尿", "螺内酯", "spironolactone", "阿米洛利", "amiloride",
+            "保钾利尿", "螺内酯", "spironolactone", "阿米洛利", "amiloride", "依普利酮", "eplerenone",
         ),
         severity = InteractionSeverity.MODERATE,
         labelA = "ACEI/ARB",
@@ -255,9 +300,14 @@ private val RULES: List<InteractionRule> = listOf(
 
     InteractionRule(
         groupA = listOf(
-            "他汀", "statin", "辛伐他汀", "simvastatin",
-            "阿托伐他汀", "atorvastatin", "洛伐他汀", "lovastatin",
-            "血脂修正药",
+            "他汀",
+            "statin",
+            "辛伐他汀",
+            "simvastatin",
+            "阿托伐他汀",
+            "atorvastatin",
+            "洛伐他汀",
+            "lovastatin",
         ),
         groupB = listOf(
             "克拉霉素", "clarithromycin", "红霉素", "erythromycin",
@@ -296,15 +346,12 @@ private val RULES: List<InteractionRule> = listOf(
 
     InteractionRule(
         groupA = listOf(
-            "acei", "arb", "血管紧张素转换酶抑制", "血管紧张素受体拮抗",
+            "acei", "arb", "血管紧张素转换酶抑制", "血管紧张素受体拮抗", "血管紧张素ii拮抗",
+            "卡托普利", "依那普利", "赖诺普利",
             "缬沙坦", "valsartan", "厄贝沙坦", "irbesartan",
-            "氯沙坦", "losartan", "坎地沙坦", "candesartan",
+            "氯沙坦", "losartan", "坎地沙坦", "candesartan", "替米沙坦",
         ),
-        groupB = listOf(
-            "布洛芬", "ibuprofen", "萘普生", "naproxen",
-            "双氯芬酸", "diclofenac", "吲哚美辛", "indomethacin",
-            "非甾体", "抗炎和抗风湿",
-        ),
+        groupB = NSAID_KEYWORDS,
         severity = InteractionSeverity.MODERATE,
         labelA = "ACEI/ARB（降压药）",
         labelB = "NSAIDs",
@@ -316,15 +363,12 @@ private val RULES: List<InteractionRule> = listOf(
         groupA = listOf(
             "氟喹诺酮", "左氧氟沙星", "levofloxacin",
             "环丙沙星", "ciprofloxacin", "莫西沙星", "moxifloxacin",
-            "诺氟沙星", "norfloxacin",
+            "诺氟沙星", "norfloxacin", "氧氟沙星", "ofloxacin",
         ),
-        groupB = listOf(
-            "钙", "钙剂", "铁", "铁剂", "镁", "铝",
-            "铝碳酸镁", "碳酸钙", "矿物质补充", "antacid", "碳酸镁",
-        ),
+        groupB = MINERAL_CHELATORS,
         severity = InteractionSeverity.MODERATE,
         labelA = "氟喹诺酮类抗生素",
-        labelB = "钙/铁/镁等矿物质补充剂",
+        labelB = "钙/铁/镁/铝等矿物质或抗酸药",
         description = "二价/三价金属离子与喹诺酮螯合，使口服吸收率下降 50～90%，抗菌效果大减。",
         advice = "服用喹诺酮前 2 小时或后 6 小时再服矿物质补充剂/抗酸药。",
     ),
@@ -337,14 +381,13 @@ private val RULES: List<InteractionRule> = listOf(
             "doxycycline",
             "米诺环素",
             "minocycline",
+            "替加环素",
+            "tigecycline",
         ),
-        groupB = listOf(
-            "钙", "钙剂", "铁", "铁剂", "镁", "铝",
-            "碳酸钙", "矿物质补充", "antacid",
-        ),
+        groupB = MINERAL_CHELATORS,
         severity = InteractionSeverity.MODERATE,
         labelA = "四环素类抗生素",
-        labelB = "钙/铁/镁等矿物质补充剂",
+        labelB = "钙/铁/镁/铝等矿物质或抗酸药",
         description = "金属离子与四环素形成不溶性螯合物，口服吸收率显著下降。",
         advice = "错开服用：两者间隔至少 2 小时。",
     ),
@@ -352,10 +395,12 @@ private val RULES: List<InteractionRule> = listOf(
     InteractionRule(
         groupA = listOf("胺碘酮", "amiodarone"),
         groupB = listOf(
-            "β受体阻滞", "美托洛尔", "metoprolol", "阿替洛尔", "atenolol",
+            "β受体阻滞", "β-受体阻断", "β-受体阻滞",
+            "美托洛尔", "metoprolol", "阿替洛尔", "atenolol",
             "比索洛尔", "bisoprolol", "普萘洛尔", "propranolol",
+            "卡维地洛", "carvedilol", "拉贝洛尔", "labetalol",
+            "奈必洛尔", "nebivolol", "索他洛尔", "sotalol",
             "维拉帕米", "verapamil", "地尔硫", "diltiazem",
-            "心脏病治疗",
         ),
         severity = InteractionSeverity.MODERATE,
         labelA = "胺碘酮",
@@ -376,36 +421,29 @@ private val RULES: List<InteractionRule> = listOf(
 
     InteractionRule(
         groupA = listOf(
-            "左甲状腺素",
-            "levothyroxine",
-            "优甲乐",
-            "甲状腺",
-            "thyroid",
+            "左甲状腺素", "levothyroxine", "l-thyroxine",
+            "优甲乐", "euthyrox", "synthroid",
+            "甲状腺素", "甲状腺粉", "thyroxine",
         ),
-        groupB = listOf(
-            "钙",
-            "钙剂",
-            "铁",
-            "铁剂",
-            "铝",
-            "碳酸钙",
-            "矿物质补充",
-        ),
+        groupB = MINERAL_CHELATORS,
         severity = InteractionSeverity.MODERATE,
         labelA = "左甲状腺素",
-        labelB = "钙/铁等矿物质补充剂",
-        description = "钙/铁与左甲状腺素结合，使其吸收率下降约 20～40%，影响甲状腺功能调控。",
+        labelB = "钙/铁/镁/铝等矿物质或抗酸药",
+        description = "钙/铁等与左甲状腺素结合，使其吸收率下降约 20～40%，影响甲状腺功能调控。",
         advice = "左甲状腺素需空腹服用，矿物质补充剂应间隔至少 4 小时。",
     ),
 
     InteractionRule(
-        groupA = listOf("二甲双胍", "metformin", "糖尿病用药", "降糖"),
+        groupA = listOf("二甲双胍", "metformin", "格华止", "glucophage"),
         groupB = listOf(
-            "碘造影剂",
-            "碘克沙醇",
-            "碘普罗胺",
-            "iodinated contrast",
-            "造影",
+            "碘造影剂", "iodinated contrast",
+            "碘克沙醇", "iodixanol",
+            "碘普罗胺", "iopromide",
+            "碘海醇", "iohexol",
+            "碘帕醇", "iopamidol",
+            "碘佛醇", "ioversol",
+            "碘比醇", "iobitridol",
+            "泛影葡胺",
         ),
         severity = InteractionSeverity.MODERATE,
         labelA = "二甲双胍",
@@ -418,7 +456,7 @@ private val RULES: List<InteractionRule> = listOf(
         groupA = listOf(
             "磺脲类", "格列本脲", "glibenclamide",
             "格列美脲", "glimepiride", "格列吡嗪", "glipizide",
-            "格列齐特", "gliclazide",
+            "格列齐特", "gliclazide", "格列喹酮", "gliquidone",
         ),
         groupB = listOf(
             "氟康唑",
@@ -493,18 +531,18 @@ private val RULES: List<InteractionRule> = listOf(
 
     InteractionRule(
         groupA = listOf(
-            "质子泵", "奥美拉唑", "omeprazole",
-            "埃索美拉唑", "esomeprazole", "兰索拉唑", "lansoprazole",
-            "泮托拉唑", "pantoprazole", "治疗与胃酸分泌相关",
+            "质子泵抑制药",
+            "奥美拉唑", "omeprazole",
+            "埃索美拉唑", "esomeprazole",
+            "艾司奥美拉唑",
+            "兰索拉唑", "lansoprazole",
+            "右兰索拉唑", "dexlansoprazole",
+            "泮托拉唑", "pantoprazole",
+            "雷贝拉唑", "rabeprazole",
+            "伏诺拉生", "vonoprazan",
+            "替戈拉生", "tegoprazan",
         ),
-        groupB = listOf(
-            "铁",
-            "铁剂",
-            "硫酸亚铁",
-            "ferrous sulfate",
-            "琥珀酸亚铁",
-            "富马酸亚铁",
-        ),
+        groupB = IRON_SUPPLEMENT_KEYWORDS,
         severity = InteractionSeverity.LOW,
         labelA = "质子泵抑制剂（PPI）",
         labelB = "铁剂",
@@ -563,35 +601,15 @@ class InteractionRuleEngine @Inject constructor(private val aliasNormalizer: Dru
         if (medications.size < 2) return emptyList()
 
         val results = mutableListOf<DrugInteraction>()
+        val activeMeds = medications
+            .map { med -> med to aliasNormalizer.searchText(med.name, med.fullPath, med.category) }
+            .filterNot { (_, key) -> isDiagnosticKit(key) }
 
-        for (i in medications.indices) {
-            for (j in i + 1 until medications.size) {
-                val a = medications[i]
-                val b = medications[j]
-                val keyA = aliasNormalizer.searchText(a.name, a.fullPath, a.category)
-                val keyB = aliasNormalizer.searchText(b.name, b.fullPath, b.category)
-
-                for (rule in RULES) {
-                    val aMatchesGroupA = rule.groupA.any { keyA.contains(it.lowercase()) }
-                    val bMatchesGroupB = rule.groupB.any { keyB.contains(it.lowercase()) }
-                    val aMatchesGroupB = rule.groupB.any { keyA.contains(it.lowercase()) }
-                    val bMatchesGroupA = rule.groupA.any { keyB.contains(it.lowercase()) }
-
-                    if ((aMatchesGroupA && bMatchesGroupB) ||
-                        (aMatchesGroupB && bMatchesGroupA)
-                    ) {
-                        val drugA = if (aMatchesGroupA) a.name else b.name
-                        val drugB = if (aMatchesGroupA) b.name else a.name
-                        results += DrugInteraction(
-                            drugA = drugA,
-                            drugB = drugB,
-                            severity = rule.severity,
-                            description = rule.description,
-                            advice = rule.advice,
-                        )
-                        break // 每对药品同一条规则只记一次
-                    }
-                }
+        for (i in activeMeds.indices) {
+            val (a, keyA) = activeMeds[i]
+            for (j in i + 1 until activeMeds.size) {
+                val (b, keyB) = activeMeds[j]
+                findPairInteraction(a, b, keyA, keyB)?.let { results += it }
             }
         }
 
@@ -599,4 +617,26 @@ class InteractionRuleEngine @Inject constructor(private val aliasNormalizer: Dru
             .distinctBy { it.drugA + it.drugB + it.severity.name }
             .sortedByDescending { it.severity.ordinal.unaryMinus() } // HIGH first
     }
+
+    private fun findPairInteraction(a: Medication, b: Medication, keyA: String, keyB: String): DrugInteraction? =
+        RULES.firstNotNullOfOrNull { rule ->
+            val aMatchesGroupA = rule.groupA.any { keyA.contains(it.lowercase()) }
+            val bMatchesGroupB = rule.groupB.any { keyB.contains(it.lowercase()) }
+            val aMatchesGroupB = rule.groupB.any { keyA.contains(it.lowercase()) }
+            val bMatchesGroupA = rule.groupA.any { keyB.contains(it.lowercase()) }
+            val matched = (aMatchesGroupA && bMatchesGroupB) || (aMatchesGroupB && bMatchesGroupA)
+            if (!matched) {
+                null
+            } else {
+                DrugInteraction(
+                    drugA = if (aMatchesGroupA) a.name else b.name,
+                    drugB = if (aMatchesGroupA) b.name else a.name,
+                    severity = rule.severity,
+                    description = rule.description,
+                    advice = rule.advice,
+                )
+            }
+        }
+
+    private fun isDiagnosticKit(searchKey: String): Boolean = DIAGNOSTIC_KIT_TOKENS.any { searchKey.contains(it) }
 }

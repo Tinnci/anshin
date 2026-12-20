@@ -15,7 +15,15 @@ from datetime import UTC, datetime
 from drug_aliases import build_clean_aliases, load_alias_source
 from drug_catalog import CATALOG_FILE, CATEGORIES_FILE, NAMES_FILE, SCHEMA_VERSION, write_catalog
 from drug_category_rules import normalize_western_path
-from drug_data_cleaning import build_drug_initials, merge_format_duplicate_records, should_keep_source_record
+from drug_data_cleaning import (
+    build_drug_initials,
+    is_non_consumer_western_path,
+    merge_format_duplicate_records,
+    reorder_western_paths,
+    replace_path_leaf,
+    should_keep_source_record,
+    strip_tcm_spec_suffix,
+)
 from drug_localization import build_localization
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -90,9 +98,15 @@ def clean_and_normalize(data, source, normalize_path=None):
             continue
         if not should_keep_source_record(name, source):
             continue
+        if source == "tcm":
+            name = strip_tcm_spec_suffix(name)
         paths = [paths.strip()] if isinstance(paths, str) else [p.strip() for p in paths if p.strip()]
         if normalize_path is not None:
             paths = [normalize_path(p) for p in paths]
+        if source == "western":
+            paths = [p for p in paths if not is_non_consumer_western_path(p)]
+        if source == "tcm":
+            paths = [replace_path_leaf(p, name) for p in paths]
         # 路径内去重，保持顺序
         seen = set()
         deduped = []
@@ -102,10 +116,57 @@ def clean_and_normalize(data, source, normalize_path=None):
                 deduped.append(p)
         if not deduped:
             continue
-        cleaned[name] = deduped
+        if name in cleaned:
+            existing = cleaned[name]
+            for p in deduped:
+                if p not in existing:
+                    existing.append(p)
+        else:
+            cleaned[name] = deduped
     cleaned = merge_format_duplicate_records(cleaned, protected_names=PROTECTED_CANONICAL_NAMES)
+    if source == "western":
+        cleaned = {name: reorder_western_paths(paths) for name, paths in cleaned.items()}
     # 按药名 Unicode 排序
     return dict(sorted(cleaned.items()))
+
+
+SEMANTIC_TAG_RULES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
+    (("抗高血压药", "作用于肾素-血管紧张素系统", "血管紧张素", "钙通道阻断药", "β-受体阻断药"), ("降压",)),
+    (("糖尿病用药", "胰岛素及其同系物", "双胍类", "磺脲类", "非胰岛素类降血糖药"), ("降糖",)),
+    (("血脂调节剂", "他汀"), ("降脂",)),
+    (("其它解热镇痛药", "水杨酸及其衍生物", "酰苯胺类"), ("退烧", "止痛")),
+    (("非甾体抗炎药", "镇痛药"), ("止痛",)),
+    (("非甾体抗炎药", "抗炎和抗风湿药"), ("消炎",)),
+    (("系统用抗组胺药",), ("抗过敏",)),
+    (("质子泵抑制药", "治疗与胃酸分泌相关"), ("胃药", "护胃")),
+    (("血小板聚集抑制剂",), ("抗血小板",)),
+    (("抗血栓形成药",), ("抗凝",)),
+    (("系统用抗菌药", "广谱青霉素类", "头孢菌素", "大环内酯", "氟喹诺酮"), ("抗生素",)),
+    (("止咳", "镇咳"), ("止咳",)),
+    (("阻塞性气管疾病用药",), ("平喘",)),
+)
+
+
+def build_semantic_tags(western_catalog: dict[str, list[str]]) -> dict[str, list[str]]:
+    """Derive concise clinical-intent search tags deterministically from ATC paths."""
+    result: dict[str, list[str]] = {}
+    for name, paths in western_catalog.items():
+        # Strip the top-level hormone header containing the word "胰岛素" to prevent tagging pituitary/steroid drugs as 降糖.
+        joined = " ".join(p.replace("非性激素和胰岛素类的激素类系统用药", "") for p in paths)
+        is_thrombolytic = any(tok in name or tok in joined for tok in ("纤溶酶原", "抗血栓形成药 > 酶类", "尿激酶", "链激酶"))
+        tags: list[str] = []
+        for triggers, labels in SEMANTIC_TAG_RULES:
+            if any(trigger in joined for trigger in triggers):
+                for label in labels:
+                    if label == "抗凝" and is_thrombolytic:
+                        continue
+                    if label == "降糖" and "辅酶胰岛素" in name:
+                        continue
+                    if label not in tags:
+                        tags.append(label)
+        if tags:
+            result[name] = tags
+    return result
 
 def build_category_tree(data):
     """从扁平路径构建分类树，叶子节点为药名列表"""
@@ -204,6 +265,8 @@ print("="*50)
 
 drugs_clean = clean_and_normalize(drugs_data, source="western", normalize_path=normalize_western_path)
 tcm_clean = clean_and_normalize(tcm_data, source="tcm")
+# Prevent cleaned TCM spec-stripped names (e.g. 碘甘油1% -> 碘甘油) from duplicating canonical Western records.
+tcm_clean = {name: paths for name, paths in tcm_clean.items() if name not in drugs_clean}
 
 print(f"西药: {len(drugs_data)} -> {len(drugs_clean)} (清理了 {len(drugs_data)-len(drugs_clean)} 条)")
 print(f"中药: {len(tcm_data)} -> {len(tcm_clean)} (清理了 {len(tcm_data)-len(tcm_clean)} 条)")
@@ -211,9 +274,16 @@ print(f"中药: {len(tcm_data)} -> {len(tcm_clean)} (清理了 {len(tcm_data)-le
 # ---- 输出清理后的文件 ----
 drug_initials = build_drug_initials(drugs_clean, tcm_clean)
 aliases_clean = build_clean_aliases(set(drugs_clean), load_alias_source())
+semantic_tags = build_semantic_tags(drugs_clean)
 categories, names, starters, localization = build_localization(drugs_clean, tcm_clean)
 write_catalog(
-    {"western": drugs_clean, "tcm": tcm_clean}, categories, drug_initials, aliases_clean, names, starters,
+    {"western": drugs_clean, "tcm": tcm_clean},
+    categories,
+    drug_initials,
+    aliases_clean,
+    names,
+    starters,
+    tags=semantic_tags,
 )
 dataset_manifest = write_dataset_manifest(
     len(drugs_clean), len(tcm_clean), len(aliases_clean), len(drug_initials), localization,

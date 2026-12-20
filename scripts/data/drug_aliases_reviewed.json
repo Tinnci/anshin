@@ -84,8 +84,7 @@
   },
   "三氟拉嗪": {
     "aliases": [
-      "trifluoperazine",
-      "三氟拉嗪片"
+      "trifluoperazine"
     ],
     "brandNames": []
   },
@@ -205,8 +204,7 @@
   },
   "丙胺卡因": {
     "aliases": [
-      "prilocaine",
-      "丙胺卡因注射液"
+      "prilocaine"
     ],
     "brandNames": []
   },
@@ -265,8 +263,7 @@
   },
   "乌美溴铵": {
     "aliases": [
-      "umeclidinium",
-      "乌美溴铵吸入粉雾剂"
+      "umeclidinium"
     ],
     "brandNames": []
   },
@@ -298,8 +295,7 @@
   },
   "乙硫异烟胺": {
     "aliases": [
-      "ethionamide",
-      "乙硫异烟胺片"
+      "ethionamide"
     ],
     "brandNames": []
   },
@@ -385,7 +381,8 @@
       "盐酸二甲双胍"
     ],
     "brandNames": [
-      "格华止"
+      "格华止",
+      "glucophage"
     ]
   },
   "二甲硅油": {
@@ -407,8 +404,7 @@
   },
   "五氟利多": {
     "aliases": [
-      "penfluridol",
-      "五氟利多片"
+      "penfluridol"
     ],
     "brandNames": []
   },
@@ -462,8 +458,7 @@
   },
   "仑氨西林": {
     "aliases": [
-      "lenampicillin",
-      "仑氨西林片"
+      "lenampicillin"
     ],
     "brandNames": []
   },
@@ -869,8 +864,7 @@
   },
   "倍他米松": {
     "aliases": [
-      "betamethasone",
-      "倍他米松片"
+      "betamethasone"
     ],
     "brandNames": []
   },
@@ -898,8 +892,7 @@
   "克拉屈滨": {
     "aliases": [
       "cladribine",
-      "2-CdA",
-      "克拉屈滨注射液"
+      "2-CdA"
     ],
     "brandNames": []
   },
@@ -945,8 +938,7 @@
   "免疫球蛋白": {
     "aliases": [
       "immunoglobulin",
-      "Ig",
-      "免疫球蛋白注射液"
+      "Ig"
     ],
     "brandNames": []
   },
@@ -1039,14 +1031,12 @@
   },
   "利托那韦": {
     "aliases": [
-      "ritonavir",
-      "利托那韦片"
+      "ritonavir"
     ]
   },
   "利拉鲁肽": {
     "aliases": [
-      "liraglutide",
-      "利拉鲁肽注射液"
+      "liraglutide"
     ],
     "brandNames": [
       "诺和力"
@@ -1195,8 +1185,7 @@
   },
   "卡博替尼": {
     "aliases": [
-      "cabozantinib",
-      "卡博替尼片"
+      "cabozantinib"
     ]
   },
   "卡培他滨": {
@@ -1282,8 +1271,7 @@
   },
   "卡那霉素": {
     "aliases": [
-      "kanamycin",
-      "卡那霉素注射液"
+      "kanamycin"
     ],
     "brandNames": []
   },
@@ -1302,8 +1290,7 @@
   "卡马西平": {
     "aliases": [
       "carbamazepine",
-      "得理多",
-      "卡马西平片"
+      "得理多"
     ]
   },
   "卡麦角林": {
@@ -1471,14 +1458,12 @@
   },
   "右兰索拉唑": {
     "aliases": [
-      "dexlansoprazole",
-      "右兰索拉唑缓释胶囊"
+      "dexlansoprazole"
     ]
   },
   "右旋糖酐": {
     "aliases": [
-      "dextran",
-      "右旋糖酐注射液"
+      "dextran"
     ],
     "brandNames": []
   },
@@ -1823,8 +1808,7 @@
   },
   "地奈德": {
     "aliases": [
-      "desonide",
-      "地奈德乳膏"
+      "desonide"
     ]
   },
   "地尔硫䓬": {
@@ -2053,8 +2037,7 @@
   },
   "多粘菌素B": {
     "aliases": [
-      "polymyxin B",
-      "多粘菌素B注射液"
+      "polymyxin B"
     ],
     "brandNames": []
   },
@@ -2229,8 +2212,7 @@
   },
   "奈必洛尔": {
     "aliases": [
-      "nebivolol",
-      "奈必洛尔片"
+      "nebivolol"
     ]
   },
   "奈替米星": {
@@ -2246,8 +2228,7 @@
   },
   "奋乃静": {
     "aliases": [
-      "perphenazine",
-      "奋乃静片"
+      "perphenazine"
     ],
     "brandNames": []
   },
@@ -2379,7 +2360,9 @@
       "omeprazole"
     ],
     "brandNames": [
-      "洛赛克"
+      "洛赛克",
+      "prilosec",
+      "losec"
     ]
   },
   "奥美沙坦": {
@@ -2446,6 +2429,11 @@
       "paracetamol",
       "APAP",
       "N-acetyl-p-aminophenol"
+    ],
+    "brandNames": [
+      "tylenol",
+      "泰诺",
+      "타이레놀"
     ]
   },
   "小檗碱": {
@@ -2541,8 +2529,7 @@
   },
   "尿素": {
     "aliases": [
-      "urea",
-      "尿素乳膏"
+      "urea"
     ]
   },
   "屈螺酮": {
@@ -2687,7 +2674,9 @@
       "异丁洛芬"
     ],
     "brandNames": [
-      "芬必得"
+      "芬必得",
+      "advil",
+      "motrin"
     ]
   },
   "布美他尼": {
@@ -2880,8 +2869,7 @@
   "恩曲他滨": {
     "aliases": [
       "emtricitabine",
-      "FTC",
-      "恩曲他滨胶囊"
+      "FTC"
     ],
     "brandNames": []
   },
@@ -2975,8 +2963,7 @@
   },
   "扑灭司林": {
     "aliases": [
-      "permethrin",
-      "扑灭司林乳膏"
+      "permethrin"
     ]
   },
   "扑米酮": {
@@ -3097,8 +3084,7 @@
   },
   "新斯的明": {
     "aliases": [
-      "neostigmine",
-      "新斯的明注射液"
+      "neostigmine"
     ],
     "brandNames": []
   },
@@ -3592,8 +3578,7 @@
   "氢化可的松": {
     "aliases": [
       "hydrocortisone",
-      "皮质醇",
-      "氢化可的松乳膏"
+      "皮质醇"
     ]
   },
   "氢氧化铝": {
@@ -3660,7 +3645,8 @@
       "苯磺酸氨氯地平"
     ],
     "brandNames": [
-      "络活喜"
+      "络活喜",
+      "norvasc"
     ]
   },
   "氨氯地平/阿托伐他汀": {
@@ -3755,8 +3741,7 @@
   },
   "氯巴占": {
     "aliases": [
-      "clobazam",
-      "氯巴占片"
+      "clobazam"
     ],
     "brandNames": []
   },
@@ -3833,18 +3818,17 @@
   },
   "氯贝丁酯": {
     "aliases": [
-      "clofibrate",
-      "氯贝丁酯胶囊"
+      "clofibrate"
     ],
     "brandNames": []
   },
   "氯雷他定": {
     "aliases": [
-      "loratadine",
-      "氯雷他定片"
+      "loratadine"
     ],
     "brandNames": [
-      "开瑞坦"
+      "开瑞坦",
+      "claritin"
     ]
   },
   "氯霉素": {
@@ -3906,8 +3890,7 @@
   },
   "泊马度胺": {
     "aliases": [
-      "pomalidomide",
-      "泊马度胺胶囊"
+      "pomalidomide"
     ]
   },
   "法莫替丁": {
@@ -4008,8 +3991,7 @@
   },
   "溴隐亭": {
     "aliases": [
-      "bromocriptine",
-      "溴隐亭片"
+      "bromocriptine"
     ]
   },
   "炉甘石": {
@@ -4039,8 +4021,7 @@
   },
   "烟酸肌醇酯": {
     "aliases": [
-      "inositol nicotinate",
-      "烟酸肌醇酯片"
+      "inositol nicotinate"
     ],
     "brandNames": []
   },
@@ -4148,8 +4129,7 @@
   "环磷酰胺": {
     "aliases": [
       "cyclophosphamide",
-      "CTX",
-      "环磷酰胺片"
+      "CTX"
     ]
   },
   "环索奈德": {
@@ -4196,8 +4176,7 @@
   },
   "瑞替普酶": {
     "aliases": [
-      "reteplase",
-      "瑞替普酶注射液"
+      "reteplase"
     ],
     "brandNames": []
   },
@@ -4361,16 +4340,14 @@
   "硝普钠": {
     "aliases": [
       "sodium nitroprusside",
-      "nitroprusside",
-      "硝普钠注射液"
+      "nitroprusside"
     ],
     "brandNames": []
   },
   "硝苯地平": {
     "aliases": [
       "nifedipine",
-      "心痛定",
-      "硝苯地平控释片"
+      "心痛定"
     ],
     "brandNames": [
       "拜新同"
@@ -4804,7 +4781,8 @@
       "valsartan"
     ],
     "brandNames": [
-      "代文"
+      "代文",
+      "diovan"
     ]
   },
   "缬沙坦/氨氯地平": {
@@ -4852,8 +4830,7 @@
   },
   "罗红霉素": {
     "aliases": [
-      "roxithromycin",
-      "罗红霉素片"
+      "roxithromycin"
     ]
   },
   "美司钠": {
@@ -4951,8 +4928,7 @@
     "aliases": [
       "hydroxycarbamide",
       "hydroxyurea",
-      "HU",
-      "羟基脲片"
+      "HU"
     ],
     "brandNames": []
   },
@@ -4988,8 +4964,7 @@
   },
   "羧甲司坦": {
     "aliases": [
-      "carbocisteine",
-      "羧甲司坦口服液"
+      "carbocisteine"
     ]
   },
   "羧甲基纤维素": {
@@ -5063,8 +5038,7 @@
   "胰酶": {
     "aliases": [
       "pancreatin",
-      "得每通",
-      "胰酶肠溶胶囊"
+      "得每通"
     ]
   },
   "胰高血糖素": {
@@ -5118,8 +5092,7 @@
   },
   "舒必利": {
     "aliases": [
-      "sulpiride",
-      "舒必利片"
+      "sulpiride"
     ],
     "brandNames": []
   },
@@ -5419,7 +5392,8 @@
       "盐酸西替利嗪"
     ],
     "brandNames": [
-      "仙特明"
+      "仙特明",
+      "zyrtec"
     ]
   },
   "西格列汀": {
@@ -5742,8 +5716,7 @@
   },
   "链霉素": {
     "aliases": [
-      "streptomycin",
-      "链霉素注射液"
+      "streptomycin"
     ],
     "brandNames": []
   },
@@ -5900,7 +5873,8 @@
       "阿托伐他汀钙"
     ],
     "brandNames": [
-      "立普妥"
+      "立普妥",
+      "lipitor"
     ]
   },
   "阿托品": {
@@ -6000,8 +5974,7 @@
   "阿比多尔": {
     "aliases": [
       "arbidol",
-      "umifenovir",
-      "阿比多尔片"
+      "umifenovir"
     ],
     "brandNames": []
   },
@@ -6197,8 +6170,7 @@
   },
   "青蒿素": {
     "aliases": [
-      "artemisinin",
-      "青蒿素片"
+      "artemisinin"
     ]
   },
   "青霉素": {
@@ -6284,15 +6256,13 @@
   "高三尖杉酯碱": {
     "aliases": [
       "homoharringtonine",
-      "HHT",
-      "高三尖杉酯碱注射液"
+      "HHT"
     ],
     "brandNames": []
   },
   "鱼精蛋白": {
     "aliases": [
-      "protamine",
-      "鱼精蛋白注射液"
+      "protamine"
     ],
     "brandNames": []
   },
@@ -6333,6 +6303,16 @@
     ],
     "brandNames": [
       "卓乐定"
+    ]
+  },
+  "洛索洛芬": {
+    "aliases": [
+      "loxoprofen",
+      "洛索洛芬钠"
+    ],
+    "brandNames": [
+      "乐松",
+      "ロキソニン"
     ]
   }
 }
