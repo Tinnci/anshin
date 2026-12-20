@@ -90,4 +90,20 @@ class SemVerTest {
         val devWithDisplay = SemVer.parseOrNull("1.30.2-dev.5 (r412 · 93a74f9)")
         assertEquals(SemVer(1, 30, 2, "dev.5"), devWithDisplay)
     }
+
+    @Test
+    fun postReleaseDevBuildsDoNotPromptDowngradeToBaseRelease() {
+        val base = SemVer.parseOrNull("v1.35.0")!!
+        val legacyDev = SemVer.parseOrNull("1.35.0-dev.1")!!
+        val metadataDev = SemVer.parseOrNull("1.35.0+dev.1")!!
+        val rc = SemVer.parseOrNull("1.35.0-rc1")!!
+        val nextPatch = SemVer.parseOrNull("v1.35.1")!!
+
+        assertTrue(legacyDev > base)
+        assertTrue(legacyDev > rc)
+        assertFalse(base > legacyDev)
+        assertEquals(0, metadataDev.compareTo(base))
+        assertTrue(nextPatch > legacyDev)
+        assertTrue(nextPatch > metadataDev)
+    }
 }

@@ -42,8 +42,8 @@ internal class LowSpeedGuard(
     }
 
     companion object {
-        const val DEFAULT_LOW_SPEED_WINDOW_MS = 6_000L
-        const val DEFAULT_LOW_SPEED_THRESHOLD_BPS = 48 * 1024L
+        const val DEFAULT_LOW_SPEED_WINDOW_MS = 8_000L
+        const val DEFAULT_LOW_SPEED_THRESHOLD_BPS = 20 * 1024L
     }
 }
 
@@ -51,6 +51,8 @@ internal data class MultipartDownloadConfig(
     val thresholdBytes: Long = DEFAULT_MULTIPART_THRESHOLD_BYTES,
     val chunkSizeBytes: Long = DEFAULT_CHUNK_SIZE_BYTES,
     val maxParallelMirrors: Int = DEFAULT_MAX_PARALLEL_MIRRORS,
+    val maxTotalLanes: Int = DEFAULT_MAX_TOTAL_LANES,
+    val maxLanesPerMirror: Int = DEFAULT_MAX_LANES_PER_MIRROR,
     val maxChunkRetries: Int = DEFAULT_MAX_CHUNK_RETRIES,
     val lowSpeedWindowMs: Long = LowSpeedGuard.DEFAULT_LOW_SPEED_WINDOW_MS,
     val lowSpeedThresholdBps: Long = LowSpeedGuard.DEFAULT_LOW_SPEED_THRESHOLD_BPS,
@@ -58,8 +60,11 @@ internal data class MultipartDownloadConfig(
     companion object {
         const val DEFAULT_MULTIPART_THRESHOLD_BYTES = 2 * 1024 * 1024L
         const val DEFAULT_CHUNK_SIZE_BYTES = 2 * 1024 * 1024L
-        const val DEFAULT_MAX_PARALLEL_MIRRORS = 3
+        const val DEFAULT_MAX_PARALLEL_MIRRORS = 4
+        const val DEFAULT_MAX_TOTAL_LANES = 6
+        const val DEFAULT_MAX_LANES_PER_MIRROR = 3
         const val DEFAULT_MAX_CHUNK_RETRIES = 4
+        const val IO_BUFFER_SIZE = 64 * 1024
     }
 }
 
@@ -89,7 +94,7 @@ internal class MultipartApkDownloader(
         onProgress: (DownloadProgressUpdate) -> Unit,
     ): Boolean {
         val eligibleRoutes = selectCompatibleRangeRoutes(spec.routes, spec.totalBytes, spec.expectedEtag)
-        if (eligibleRoutes.size < 2 || spec.totalBytes < config.thresholdBytes) return false
+        if (eligibleRoutes.isEmpty() || spec.totalBytes < config.thresholdBytes) return false
 
         val totalChunks = computeChunkList(spec.totalBytes, config.chunkSizeBytes)
         val persistedDone = loadCompletedChunks(spec.stateFile, spec.totalBytes, spec.expectedEtag)
@@ -118,7 +123,7 @@ internal class MultipartApkDownloader(
             tracker.reset(initialDoneBytes)
             emitAggregatedProgress(initialDoneBytes, spec.totalBytes, tracker, progressLock, onProgress)
 
-            val workerRoutes = eligibleRoutes.take(config.maxParallelMirrors)
+            val workerRoutes = buildWorkerLanes(eligibleRoutes, config)
             val activeWorkers = AtomicInteger(workerRoutes.size)
             val inFlightTasks = AtomicInteger(0)
             coroutineScope {
@@ -277,7 +282,7 @@ internal class MultipartApkDownloader(
         ) { response, _ ->
             validateChunkResponse(response, startOffset, ctx.spec.totalBytes, ctx.spec.expectedEtag)
             val guard = LowSpeedGuard(nowMs, config.lowSpeedWindowMs, config.lowSpeedThresholdBps)
-            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            val buffer = ByteArray(MultipartDownloadConfig.IO_BUFFER_SIZE)
             var writePos = startOffset
             response.body.byteStream().use { input ->
                 while (writePos <= task.end && !ctx.stopWorkers.get()) {
@@ -456,9 +461,31 @@ internal class MultipartApkDownloader(
         val hasOtherHealthyRoutes: (String?) -> Boolean,
     )
 
-    private companion object {
-        const val HTTP_PARTIAL_CONTENT = 206
-        const val PROGRESS_INTERVAL_MS = 200L
-        const val QUEUE_WAIT_TIMEOUT_MS = 100L
+    companion object {
+        private const val HTTP_PARTIAL_CONTENT = 206
+        private const val PROGRESS_INTERVAL_MS = 200L
+        private const val QUEUE_WAIT_TIMEOUT_MS = 100L
+
+        /**
+         * Distributes concurrent Range lanes round-robin across up to [MultipartDownloadConfig.maxParallelMirrors]
+         * healthy routes so per-connection-throttled mirrors multiply throughput even when only 1 route works.
+         */
+        internal fun buildWorkerLanes(
+            eligibleRoutes: List<ProbedMirrorRoute>,
+            config: MultipartDownloadConfig,
+        ): List<ProbedMirrorRoute> {
+            val selectedMirrors = eligibleRoutes.take(config.maxParallelMirrors.coerceAtLeast(1))
+            if (selectedMirrors.isEmpty()) return emptyList()
+            val maxPerMirror = config.maxLanesPerMirror.coerceAtLeast(1)
+            val maxTotal = config.maxTotalLanes.coerceAtLeast(1)
+            return buildList {
+                for (round in 0 until maxPerMirror) {
+                    for (route in selectedMirrors) {
+                        if (size >= maxTotal) return@buildList
+                        add(route)
+                    }
+                }
+            }
+        }
     }
 }

@@ -650,16 +650,16 @@ class GitHubMirrorFailoverClient private constructor(
     }
 
     companion object {
-        private const val MAX_MIRROR_ATTEMPTS = 4
-        private const val MAX_TOTAL_ATTEMPTS = 5
+        private const val MAX_MIRROR_ATTEMPTS = 6
+        private const val MAX_TOTAL_ATTEMPTS = 8
         private const val MAX_REDIRECTS = 5
-        private const val MAX_CONCURRENT_PROBES = 4
-        private const val PROBE_BYTES = 32 * 1024L
+        private const val MAX_CONCURRENT_PROBES = 8
+        private const val PROBE_BYTES = 64 * 1024L
         private const val HTTP_PARTIAL_CONTENT = 206
-        private const val PROBE_CONNECT_TIMEOUT_SECONDS = 4L
-        private const val PROBE_READ_TIMEOUT_SECONDS = 5L
-        private const val PROBE_CALL_TIMEOUT_SECONDS = 6L
-        private const val PROBE_GRACE_AFTER_FIRST_MS = 1_500L
+        private const val PROBE_CONNECT_TIMEOUT_SECONDS = 5L
+        private const val PROBE_READ_TIMEOUT_SECONDS = 6L
+        private const val PROBE_CALL_TIMEOUT_SECONDS = 8L
+        private const val PROBE_GRACE_AFTER_FIRST_MS = 2_800L
         const val DOWNLOAD_READ_TIMEOUT_SECONDS = 45L
         const val DISCOVERY_RETRY_COOLDOWN_MS = 5 * 60 * 1000L
     }

@@ -12,14 +12,20 @@ data class SemVer(val major: Int, val minor: Int, val patch: Int, val preRelease
         if (minor != other.minor) return minor.compareTo(other.minor)
         if (patch != other.patch) return patch.compareTo(other.patch)
 
-        // When major.minor.patch are equal, a normal release has higher precedence
-        // than a pre-release (e.g. 1.26.0 > 1.26.0-rc1).
-        return when {
-            preRelease == null && other.preRelease == null -> 0
-            preRelease == null && other.preRelease != null -> 1
-            preRelease != null && other.preRelease == null -> -1
-            else -> comparePreRelease(preRelease ?: "", other.preRelease ?: "")
+        val thisRank = preReleaseRank(preRelease)
+        val otherRank = preReleaseRank(other.preRelease)
+        if (thisRank != otherRank) return thisRank.compareTo(otherRank)
+        return if (preRelease == null || other.preRelease == null) {
+            0
+        } else {
+            comparePreRelease(preRelease, other.preRelease)
         }
+    }
+
+    private fun preReleaseRank(pre: String?): Int = when {
+        pre == null -> 1
+        POST_RELEASE_DEV_REGEX.matches(pre) -> 2
+        else -> 0
     }
 
     private fun comparePreRelease(a: String, b: String): Int {
@@ -50,6 +56,8 @@ data class SemVer(val major: Int, val minor: Int, val patch: Int, val preRelease
     }
 
     companion object {
+        private val POST_RELEASE_DEV_REGEX = Regex("""^dev\.\d+$""")
+
         fun parseOrNull(version: String?): SemVer? {
             if (version.isNullOrBlank()) return null
             val trimmed = version.trim()

@@ -314,7 +314,7 @@ class ApkUpdateDownloader private constructor(
         val totalBytes = resolveTotalBytes(expectedFileSize, probedRoutes)
         val canUseMultipart = (!target.tempFile.exists() || target.stateFile.isFile) &&
             totalBytes >= multipartConfig.thresholdBytes &&
-            probedRoutes.count { it.supportsRange } >= 2
+            probedRoutes.any { it.supportsRange }
         if (canUseMultipart) {
             val expectedEtag = probedRoutes.firstOrNull { it.supportsRange && it.etag != null }?.etag
             val multipart = MultipartApkDownloader(mirrorFailoverClient, multipartConfig, nowMs)
@@ -437,7 +437,7 @@ class ApkUpdateDownloader private constructor(
         )
         body.byteStream().use { input ->
             FileOutputStream(tempFile, plan.append).use { output ->
-                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                val buffer = ByteArray(MultipartDownloadConfig.IO_BUFFER_SIZE)
                 var downloaded = plan.startOffset
                 var lastReportedBytes = downloaded
                 var lastReportTimeMs = nowMs()

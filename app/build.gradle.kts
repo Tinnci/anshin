@@ -55,7 +55,7 @@ private fun parseGitVersion(describe: String?): GitVersion {
         append("$major.$minor.$patch")
         if (channel.isNotEmpty()) append("-$channel$counterStr")
     }
-    val name = if (commitsAhead > 0) "$baseName-dev.$commitsAhead" else baseName
+    val name = if (commitsAhead > 0) "$baseName+dev.$commitsAhead" else baseName
     return GitVersion(versionCode = code, versionName = name)
 }
 

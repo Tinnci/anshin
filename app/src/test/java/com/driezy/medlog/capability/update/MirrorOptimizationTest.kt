@@ -3,12 +3,14 @@ package com.driezy.medlog.capability.update
 import android.content.Context
 import com.driezy.medlog.capability.update.application.ApkUpdateDownloader
 import com.driezy.medlog.capability.update.application.ApkVerificationException
+import com.driezy.medlog.capability.update.application.MultipartApkDownloader
 import com.driezy.medlog.capability.update.application.MultipartDownloadConfig
 import com.driezy.medlog.capability.update.model.AppUpdateInfo
 import com.driezy.medlog.capability.update.remote.AkamsMirrorDiscovery
 import com.driezy.medlog.capability.update.remote.GitHubMirrorFailoverClient
 import com.driezy.medlog.capability.update.remote.InMemoryMirrorHealthStore
 import com.driezy.medlog.capability.update.remote.MirrorHealthTracker
+import com.driezy.medlog.capability.update.remote.ProbedMirrorRoute
 import com.driezy.medlog.capability.update.remote.RouteKind
 import kotlinx.coroutines.test.runTest
 import okhttp3.Interceptor
@@ -484,4 +486,32 @@ class MirrorOptimizationTest {
 
     private fun sha256Hex(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+
+    @Test
+    fun buildWorkerLanesDistributesAcrossOneToFourRoutes() {
+        val cfg = MultipartDownloadConfig()
+        fun route(base: String) = ProbedMirrorRoute(
+            mirrorBase = base,
+            ttfbMs = 100L,
+            bytesPerSecond = 35_000L,
+            supportsRange = true,
+            etag = "\"e\"",
+            totalBytes = 100_000_000L,
+        )
+        val r1 = route("https://m1.example")
+        val r2 = route("https://m2.example")
+        val r3 = route("https://m3.example")
+        val r4 = route("https://m4.example")
+
+        assertEquals(listOf(r1, r1, r1), MultipartApkDownloader.buildWorkerLanes(listOf(r1), cfg))
+        assertEquals(listOf(r1, r2, r1, r2, r1, r2), MultipartApkDownloader.buildWorkerLanes(listOf(r1, r2), cfg))
+        assertEquals(
+            listOf(r1, r2, r3, r1, r2, r3),
+            MultipartApkDownloader.buildWorkerLanes(listOf(r1, r2, r3), cfg),
+        )
+        assertEquals(
+            listOf(r1, r2, r3, r4, r1, r2),
+            MultipartApkDownloader.buildWorkerLanes(listOf(r1, r2, r3, r4), cfg),
+        )
+    }
 }
