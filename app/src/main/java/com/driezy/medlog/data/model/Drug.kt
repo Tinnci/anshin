@@ -15,6 +15,7 @@ data class Drug(
     val isCompound: Boolean = false,
     val localizedNames: Map<String, String> = emptyMap(),
     val isSuggestionStarter: Boolean = false,
+    val pinyinAbbr: String = "",
 ) {
     /** 预小写化，用于高性能搜索 */
     val nameLower: String = name.lowercase()
@@ -22,6 +23,7 @@ data class Drug(
     val aliasesLower: List<String> = aliases.map { it.lowercase() }
     val semanticTagsLower: List<String> = semanticTags.map { it.lowercase() }
     val allPathsLower: List<String> = allPaths.map { it.lowercase() }
+    val pinyinAbbrLower: String = pinyinAbbr.lowercase()
     private val localizedNamesLower = localizedNames.values.map { it.lowercase() }
     private val searchNames = listOf(nameLower) + aliasesLower + localizedNamesLower
 
@@ -38,11 +40,14 @@ data class Drug(
 
     internal fun nameSuggestionRank(query: String, language: String): Int {
         val localName = localizedName(language).takeIf { hasLocalizedName(language) }?.lowercase()
+        val isAbbrQuery = query.length >= 2 && query.all { it.isLetter() && it.code < 128 }
         return when {
             localName == query -> 5
             query in searchNames -> 4
             localName?.startsWith(query) == true -> 3
+            isAbbrQuery && pinyinAbbrLower == query -> 3
             searchNames.any { it.startsWith(query) } -> 2
+            isAbbrQuery && pinyinAbbrLower.startsWith(query) -> 2
             searchNames.any { it.contains(query) } -> 1
             else -> 0
         }
@@ -62,6 +67,7 @@ data class Drug(
             fullPath.lowercase().contains(q) ||
             allPathsLower.any { it.contains(q) } ||
             searchNames.any { it.contains(q) } ||
+            (q.length >= 2 && pinyinAbbrLower.startsWith(q)) ||
             semanticTagsLower.any { it.contains(q) }
     }
 
@@ -95,7 +101,9 @@ data class Drug(
 
         if (aliasesLower.any { it == q }) return 0.88f
         if (aliasesLower.any { it.startsWith(q) }) return 0.78f
+        if (q.length >= 2 && pinyinAbbrLower == q) return 0.76f
         if (aliasesLower.any { it.contains(q) }) return 0.68f
+        if (q.length >= 2 && pinyinAbbrLower.startsWith(q)) return 0.66f
 
         // 语义搜索：按标签匹配（如"降压""降糖""消炎"）
         if (semanticTagsLower.any { it == q }) return 0.72f

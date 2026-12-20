@@ -250,6 +250,34 @@ class InteractionRuleEngineTest {
         assertTrue(engine.check(listOf(med("普鲁卡因/泛酸钙"), med("左氧氟沙星"))).isEmpty())
     }
 
+    @Test
+    fun `interaction rule source forbids banned single-char and broad keywords`() {
+        val root = generateSequence(java.io.File("").absoluteFile) { it.parentFile }
+            .first { java.io.File(it, "settings.gradle.kts").exists() }
+        val ruleFile = java.io.File(root, "app/src/main/java/com/driezy/medlog/interaction/InteractionRuleEngine.kt")
+        val src = ruleFile.readText()
+        val rulesBlock = src.substringAfter("private val MINERAL_CHELATORS").substringBefore("@Singleton")
+        val bannedLiterals = listOf(
+            "\"钙\"",
+            "\"铁\"",
+            "\"镁\"",
+            "\"铝\"",
+            "\"泛酸钙\"",
+            "\"治疗与胃酸分泌相关\"",
+            "\"心脏病治疗\"",
+            "\"糖尿病用药\"",
+            "\"降糖\"",
+            "\"镇痛药\"",
+            "\"甲状腺\"",
+        )
+        for (literal in bannedLiterals) {
+            assertTrue(
+                "Banned broad keyword $literal found in InteractionRuleEngine rules!",
+                !rulesBlock.contains(literal),
+            )
+        }
+    }
+
     // ─── 辅助函数 ────────────────────────────────────────────────────────────
 
     /** 创建仅含 name 字段的最简 [Medication]（其余字段使用默认值）。 */

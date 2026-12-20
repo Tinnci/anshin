@@ -188,6 +188,21 @@ def build_drug_initials(*datasets: dict[str, list[str]]) -> dict[str, str]:
     return {name: pinyin_initial(name) for name in names}
 
 
+def build_western_pinyin_abbrs(western_catalog: dict[str, list[str]]) -> dict[str, str]:
+    """Build lowercase pinyin first-letter abbreviations (e.g. 阿莫西林 -> amxl) for fast input lookup."""
+    abbrs: dict[str, str] = {}
+    for name in sorted(western_catalog):
+        letters = []
+        for token in lazy_pinyin(name):
+            ch = token[:1].lower()
+            if "a" <= ch <= "z":
+                letters.append(ch)
+        abbr = "".join(letters)
+        if len(abbr) >= 2:
+            abbrs[name] = abbr
+    return abbrs
+
+
 def pinyin_initial(name: str) -> str:
     if not name:
         return "#"

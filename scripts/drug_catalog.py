@@ -39,8 +39,9 @@ def write_rows(filename: str, groups: dict, taxonomy_id: str | None = None) -> N
     (ASSETS / filename).write_text("{\n" + ",\n".join([*header, *sections]) + "\n}\n", encoding="utf-8")
 
 
-def write_catalog(catalogs, categories, initials, aliases, localized_names, starters, tags=None):
+def write_catalog(catalogs, categories, initials, aliases, localized_names, starters, tags=None, abbrs=None):
     tags = tags or {}
+    abbrs = abbrs or {}
     trees = {}
     records = {}
     for catalog in CATALOGS:
@@ -73,7 +74,7 @@ def write_catalog(catalogs, categories, initials, aliases, localized_names, star
         records[catalog] = drugs
 
     names = {}
-    for name in sorted(aliases.keys() | localized_names.keys() | starters.keys() | tags.keys()):
+    for name in sorted(aliases.keys() | localized_names.keys() | starters.keys() | tags.keys() | abbrs.keys()):
         row = {}
         if name in aliases:
             row["aliases"] = aliases[name]["aliases"]
@@ -84,6 +85,8 @@ def write_catalog(catalogs, categories, initials, aliases, localized_names, star
             row["starter"] = True
         if tags.get(name):
             row["tags"] = tags[name]
+        if abbrs.get(name):
+            row["abbr"] = abbrs[name]
         names[name] = row
 
     # Numeric category IDs are valid only for the exact same ordered tree.

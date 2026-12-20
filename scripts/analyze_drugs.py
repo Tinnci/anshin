@@ -17,6 +17,7 @@ from drug_catalog import CATALOG_FILE, CATEGORIES_FILE, NAMES_FILE, SCHEMA_VERSI
 from drug_category_rules import normalize_western_path
 from drug_data_cleaning import (
     build_drug_initials,
+    build_western_pinyin_abbrs,
     is_non_consumer_western_path,
     merge_format_duplicate_records,
     reorder_western_paths,
@@ -275,6 +276,7 @@ print(f"中药: {len(tcm_data)} -> {len(tcm_clean)} (清理了 {len(tcm_data)-le
 drug_initials = build_drug_initials(drugs_clean, tcm_clean)
 aliases_clean = build_clean_aliases(set(drugs_clean), load_alias_source())
 semantic_tags = build_semantic_tags(drugs_clean)
+pinyin_abbrs = build_western_pinyin_abbrs(drugs_clean)
 categories, names, starters, localization = build_localization(drugs_clean, tcm_clean)
 write_catalog(
     {"western": drugs_clean, "tcm": tcm_clean},
@@ -284,6 +286,7 @@ write_catalog(
     names,
     starters,
     tags=semantic_tags,
+    abbrs=pinyin_abbrs,
 )
 dataset_manifest = write_dataset_manifest(
     len(drugs_clean), len(tcm_clean), len(aliases_clean), len(drug_initials), localization,

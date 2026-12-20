@@ -187,6 +187,24 @@ class DrugAssetPackagingTest {
         assertTrue(traditional in repository.getAllDrugs())
     }
 
+    @Test
+    fun `pinyin abbreviations and inferred TCM semantic tags power search`() {
+        val amoxicillin = drugs.getValue("阿莫西林")
+        val ibuprofen = drugs.getValue("布洛芬")
+        assertEquals("amxl", amoxicillin.pinyinAbbr)
+        assertEquals("blf", ibuprofen.pinyinAbbr)
+        assertTrue(amoxicillin.nameSuggestionRank("amxl", "zh") >= 3)
+        assertTrue(ibuprofen.relevanceScore("blf") > 0.7f)
+
+        val tcmDrugs = drugs.values.filter { it.isTcm }
+        val taggedCount = tcmDrugs.count { it.semanticTags.isNotEmpty() }
+        assertTrue(
+            "Expected >= 80% TCM semantic tag coverage, got $taggedCount/${tcmDrugs.size}",
+            taggedCount * 5 >= tcmDrugs.size * 4,
+        )
+        assertTrue(inferTcmSemanticTags(listOf("内科清热剂 > 清热解毒 > 连花清瘟胶囊")).contains("感冒"))
+    }
+
     private inline fun <reified T> readAsset(asset: String): T =
         File(assets, asset).inputStream().buffered().use { DrugCatalogAssets.decode(it) }
 }

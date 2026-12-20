@@ -35,7 +35,7 @@
   "assetHashes": {
     "drug_catalog.json": "3c6bda75f35b6099241d7ac1cd0355b0f65ca7b22ee0b6a3fe2aa1a6b8df230a",
     "drug_categories.json": "7e3ef2c1475b303ea8ff9aca7edd92e0b9c20018341d019350276d53ae213c6e",
-    "drug_names.json": "2363a82e1c3729ca8039ba87606e2f3938887b7f660cc08933965ab04ef4d892"
+    "drug_names.json": "b87e9ff642863af6603aef3123f8d5272d2ffbe05a644d39d23a5578feab2062"
   },
-  "generatedAt": "2026-12-20T13:01:36Z"
+  "generatedAt": "2026-12-20T13:06:02Z"
 }
