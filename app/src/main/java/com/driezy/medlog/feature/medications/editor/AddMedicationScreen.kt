@@ -36,6 +36,7 @@ fun AddMedicationScreen(
     drugCategory: String? = null,
     drugFullPath: String = "",
     drugIsTcm: Boolean = false,
+    drugCanonicalName: String? = null,
     onBack: () -> Unit,
     onSaved: () -> Unit,
     viewModel: AddMedicationViewModel = hiltViewModel(),
@@ -48,7 +49,7 @@ fun AddMedicationScreen(
     LaunchedEffect(medicationId) {
         if (medicationId != null) viewModel.onAction(AddMedicationUiAction.LoadExisting(medicationId))
     }
-    LaunchedEffect(drugName, drugCategory, drugFullPath, drugIsTcm) {
+    LaunchedEffect(drugName, drugCategory, drugFullPath, drugIsTcm, drugCanonicalName) {
         if (!drugName.isNullOrEmpty() && medicationId == null) {
             val resolvedCategory = drugCategory?.let { categoryLabels.label(it, drugIsTcm) } ?: ""
             viewModel.onAction(
@@ -57,6 +58,7 @@ fun AddMedicationScreen(
                     category = resolvedCategory,
                     fullPath = drugFullPath,
                     isTcm = drugIsTcm,
+                    canonicalDrugName = drugCanonicalName,
                 ),
             )
         }

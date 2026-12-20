@@ -15,8 +15,9 @@ class RoomModelContractTest {
         val record = HealthRecord(type = "WEIGHT", value = 70.0, timestamp = 2_000L)
 
         assertFalse(medication.isArchived)
+        assertEquals(null, medication.canonicalDrugName)
         assertEquals(7L, log.medicationId)
         assertEquals("WEIGHT", record.type)
-        assertEquals(18, DatabaseSchema.VERSION)
+        assertEquals(19, DatabaseSchema.VERSION)
     }
 }

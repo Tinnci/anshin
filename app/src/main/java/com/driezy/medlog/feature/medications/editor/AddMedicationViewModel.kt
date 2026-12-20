@@ -92,6 +92,8 @@ data class AddMedicationUiState(
     val isTcm: Boolean = false,
     /** 完整分类路径（选药时从 Drug.fullPath 填入） */
     val fullPath: String = "",
+    /** 规范药品键（目录/联想/OCR 选药时填入，跨语言稳定） */
+    val canonicalDrugName: String? = null,
 
     // ── UI 状态 ──────────────────────────────────────────────────
     val wizardStep: Int = 0,
@@ -112,6 +114,7 @@ sealed interface AddMedicationUiAction {
         val category: String,
         val fullPath: String = "",
         val isTcm: Boolean = false,
+        val canonicalDrugName: String? = null,
     ) : AddMedicationUiAction
     data class LoadExisting(val id: Long) : AddMedicationUiAction
     data class NameChanged(val value: String, val suggestionLanguage: String? = null) : AddMedicationUiAction
@@ -260,6 +263,7 @@ class AddMedicationViewModel @Inject constructor(
                 category = action.category,
                 fullPath = action.fullPath,
                 isTcm = action.isTcm,
+                canonicalDrugName = action.canonicalDrugName,
             )
             is AddMedicationUiAction.LoadExisting -> loadExisting(action.id)
             is AddMedicationUiAction.NameChanged -> onNameChange(action.value, action.suggestionLanguage)
@@ -317,14 +321,21 @@ class AddMedicationViewModel @Inject constructor(
         }
     }
 
-    /** 从药品数据库选药后预填名称、分类、完整路径及中成药标记（仅新增时生效） */
-    fun prefillFromDrug(name: String, category: String, fullPath: String = "", isTcm: Boolean = false) {
+    /** 从药品数据库选药后预填名称、分类、完整路径、规范键及中成药标记（仅新增时生效） */
+    fun prefillFromDrug(
+        name: String,
+        category: String,
+        fullPath: String = "",
+        isTcm: Boolean = false,
+        canonicalDrugName: String? = null,
+    ) {
         if (_uiState.value.name.isEmpty() && restoredDraft == null && !_isDirty.value) {
             _uiState.value = _uiState.value.copy(
                 name = name,
                 category = category,
                 fullPath = fullPath,
                 isTcm = isTcm,
+                canonicalDrugName = canonicalDrugName,
             )
             markBaseline()
         }
@@ -346,6 +357,7 @@ class AddMedicationViewModel @Inject constructor(
                 category = med.category,
                 isTcm = med.isTcm,
                 fullPath = med.fullPath,
+                canonicalDrugName = med.canonicalDrugName,
                 form = med.form,
                 isHighPriority = med.isHighPriority,
                 isCustomDrug = med.isCustomDrug,
@@ -384,11 +396,19 @@ class AddMedicationViewModel @Inject constructor(
     // ── 字段 setters ────────────────────────────────────────────
 
     private fun onNameChange(value: String, language: String?) {
-        update { copy(name = value, error = null, errorRes = null, showDrugSuggestions = false) }
+        update {
+            copy(
+                name = value,
+                canonicalDrugName = if (value == name) canonicalDrugName else null,
+                error = null,
+                errorRes = null,
+                showDrugSuggestions = false,
+            )
+        }
         nameQuery.value = language?.let { DrugNameQuery(value, it) }
     }
 
-    /** 从下拉建议中选中一种药，自动填入名称+分类+完整路径+是否中成药并关闭建议列表 */
+    /** 从下拉建议中选中一种药，自动填入名称+规范键+分类+完整路径+是否中成药并关闭建议列表 */
     private fun onDrugSelected(drug: Drug, language: String, localizedCategory: String) {
         nameQuery.value = null
         // 多路径药品（复方/多效药）用换行符连接所有路径存储；单路径直接取 fullPath
@@ -399,6 +419,7 @@ class AddMedicationViewModel @Inject constructor(
                 category = localizedCategory,
                 isTcm = drug.isTcm,
                 fullPath = storedPath,
+                canonicalDrugName = drug.name,
                 showDrugSuggestions = false,
                 drugSuggestions = emptyList(),
                 error = null,
@@ -501,60 +522,11 @@ class AddMedicationViewModel @Inject constructor(
         safeLaunch(onError = { e ->
             update { copy(isSaving = false, error = e.message, errorRes = R.string.medication_save_failed) }
         }) {
-            // 取第一个提醒时间作为 reminderHour/Minute（向后兼容通知调度）
-            val firstTime = state.reminderTimes.firstOrNull() ?: "08:00"
-            val (h, m) = firstTime.split(":").let {
-                (it.getOrNull(0)?.toIntOrNull() ?: 8) to (it.getOrNull(1)?.toIntOrNull() ?: 0)
-            }
             val savedId = transactions.withTransaction {
                 val latest = existingId?.let { checkNotNull(repository.getMedicationById(it)) }
-                val medication = (
-                    latest
-                        ?: Medication(
-                            name = state.name,
-                            dose = state.doseQuantity,
-                            doseUnit = state.doseUnit,
-                            createdAt = clock.millis(),
-                        )
-                    ).copy(
-                    id = existingId ?: 0,
-                    name = state.name.trim(),
-                    category = state.category.trim(),
-                    isTcm = state.isTcm,
-                    fullPath = state.fullPath.trim(),
-                    form = state.form,
-                    isHighPriority = state.isHighPriority,
-                    isCustomDrug = state.isCustomDrug,
-                    dose = state.doseQuantity, // 兼容旧字段
-                    doseUnit = state.doseUnit,
-                    doseQuantity = state.doseQuantity,
-                    isPRN = state.isPRN,
-                    maxDailyDose = state.maxDailyDose.toDoubleOrNull(),
-                    timePeriod = state.timePeriod.key,
-                    reminderTimes = state.reminderTimes.joinToString(","),
-                    reminderHour = h,
-                    reminderMinute = m,
-                    frequencyType = state.frequencyType,
-                    frequencyInterval = state.frequencyInterval,
-                    frequencyDays = state.frequencyDays,
-                    startDate = state.startDate,
-                    endDate = state.endDate,
-                    stock = if (latest != null &&
-                        state.stock == baselineState.stock &&
-                        savedStateHandle.get<Boolean>(STOCK_EDITED_KEY) != true
-                    ) {
-                        latest.stock
-                    } else {
-                        state.stock.toDoubleOrNull()
-                    },
-                    refillThreshold = state.refillThreshold.toDoubleOrNull(),
-                    refillReminderDays = state.refillReminderDays,
-                    notes = state.notes,
-                    intervalHours = state.intervalHours,
-                )
+                val medication = buildMedicationForSave(existingId, latest, state)
                 if (existingId == null) {
-                    val newId = repository.addMedication(medication)
-                    newId
+                    repository.addMedication(medication)
                 } else {
                     repository.updateMedication(medication)
                     existingId
@@ -568,6 +540,64 @@ class AddMedicationViewModel @Inject constructor(
             _isDirty.value = false
             effectChannel.send(AddMedicationUiEffect.Saved)
         }
+    }
+
+    private fun buildMedicationForSave(
+        existingId: Long?,
+        latest: Medication?,
+        state: AddMedicationUiState,
+    ): Medication {
+        // 取第一个提醒时间作为 reminderHour/Minute（向后兼容通知调度）
+        val firstTime = state.reminderTimes.firstOrNull() ?: "08:00"
+        val (h, m) = firstTime.split(":").let {
+            (it.getOrNull(0)?.toIntOrNull() ?: 8) to (it.getOrNull(1)?.toIntOrNull() ?: 0)
+        }
+        val stock = if (latest != null &&
+            state.stock == baselineState.stock &&
+            savedStateHandle.get<Boolean>(STOCK_EDITED_KEY) != true
+        ) {
+            latest.stock
+        } else {
+            state.stock.toDoubleOrNull()
+        }
+        return (
+            latest
+                ?: Medication(
+                    name = state.name,
+                    dose = state.doseQuantity,
+                    doseUnit = state.doseUnit,
+                    createdAt = clock.millis(),
+                )
+            ).copy(
+            id = existingId ?: 0,
+            name = state.name.trim(),
+            category = state.category.trim(),
+            isTcm = state.isTcm,
+            fullPath = state.fullPath.trim(),
+            canonicalDrugName = state.canonicalDrugName?.trim()?.takeIf { it.isNotEmpty() },
+            form = state.form,
+            isHighPriority = state.isHighPriority,
+            isCustomDrug = state.isCustomDrug,
+            dose = state.doseQuantity, // 兼容旧字段
+            doseUnit = state.doseUnit,
+            doseQuantity = state.doseQuantity,
+            isPRN = state.isPRN,
+            maxDailyDose = state.maxDailyDose.toDoubleOrNull(),
+            timePeriod = state.timePeriod.key,
+            reminderTimes = state.reminderTimes.joinToString(","),
+            reminderHour = h,
+            reminderMinute = m,
+            frequencyType = state.frequencyType,
+            frequencyInterval = state.frequencyInterval,
+            frequencyDays = state.frequencyDays,
+            startDate = state.startDate,
+            endDate = state.endDate,
+            stock = stock,
+            refillThreshold = state.refillThreshold.toDoubleOrNull(),
+            refillReminderDays = state.refillReminderDays,
+            notes = state.notes,
+            intervalHours = state.intervalHours,
+        )
     }
 
     private inline fun update(block: AddMedicationUiState.() -> AddMedicationUiState) {

@@ -393,6 +393,7 @@ private fun MedLogNavHost(
                             drugCategory = categoryLabels.label(drug.category, drug.isTcm),
                             drugFullPath = storedPath,
                             drugIsTcm = drug.isTcm,
+                            drugCanonicalName = drug.name,
                         ),
                     )
                 },
@@ -537,6 +538,7 @@ private fun MedLogNavHost(
                 drugCategory = route.drugCategory.ifEmpty { null },
                 drugFullPath = route.drugFullPath,
                 drugIsTcm = route.drugIsTcm,
+                drugCanonicalName = route.drugCanonicalName.ifEmpty { null },
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() },
             )

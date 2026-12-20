@@ -271,6 +271,21 @@ class InteractionRuleEngineTest {
     }
 
     @Test
+    fun `canonicalDrugName preserves interaction detection across custom or localized display names`() {
+        val customLabelAspirin = Medication(
+            name = "My Morning Heart Pill",
+            dose = 1.0,
+            doseUnit = "tab",
+            canonicalDrugName = "阿司匹林",
+        )
+        val warfarin = med("Blood Thinner").copy(canonicalDrugName = "华法林")
+
+        val results = engine.check(listOf(warfarin, customLabelAspirin))
+        assertEquals(1, results.size)
+        assertEquals(InteractionSeverity.HIGH, results.first().severity)
+    }
+
+    @Test
     fun `interaction rule source forbids banned single-char and broad keywords`() {
         val root = generateSequence(java.io.File("").absoluteFile) { it.parentFile }
             .first { java.io.File(it, "settings.gradle.kts").exists() }

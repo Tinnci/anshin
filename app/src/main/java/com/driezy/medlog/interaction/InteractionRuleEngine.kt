@@ -624,7 +624,11 @@ class InteractionRuleEngine @Inject constructor(private val aliasNormalizer: Dru
         val results = mutableListOf<DrugInteraction>()
         val activeMeds = medications
             .map { med ->
-                val rawKey = aliasNormalizer.searchText(med.name, med.fullPath, med.category)
+                val rawKey = aliasNormalizer.searchText(
+                    name = listOfNotNull(med.name, med.canonicalDrugName).joinToString(" "),
+                    fullPath = med.fullPath,
+                    category = med.category,
+                )
                 // 甘油磷酸钙为微量矫味/赋形盐，不应被子串“磷酸钙”误判为口服补钙螯合剂。
                 med to expandHiddenIngredients(rawKey.replace("甘油磷酸钙", ""))
             }

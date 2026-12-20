@@ -79,6 +79,13 @@ abstract class MedLogDatabase : RoomDatabase() {
             }
         }
 
+        /** v18 → v19: 添加可空 canonicalDrugName 列，解耦显示语言与标准药品键。 */
+        val MIGRATION_18_19 = object : Migration(18, 19) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE medications ADD COLUMN canonicalDrugName TEXT")
+            }
+        }
+
         /** v5 → v6: 添加 intervalHours 列（间隔给药小时数） */
         val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {

@@ -76,4 +76,8 @@ data class Medication(
     val intervalHours: Int = 0,
     /** Earlier schedules are retained separately when a plan changes. */
     val planEffectiveFromMs: Long = 0L,
+
+    // ── 标准药品键（v19） ──────────────────────────────────────────────────────
+    /** 目录规范中文键，用于跨语言稳定的相互作用检测与语义关联；手动自定义药品可为空 */
+    val canonicalDrugName: String? = null,
 )

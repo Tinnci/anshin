@@ -92,6 +92,7 @@ object DatabaseModule {
             MedLogDatabase.MIGRATION_15_16,
             MedLogDatabase.MIGRATION_16_17,
             MedLogDatabase.MIGRATION_17_18,
+            MedLogDatabase.MIGRATION_18_19,
         )
         .build()
 

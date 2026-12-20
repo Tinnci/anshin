@@ -47,6 +47,7 @@ import kotlinx.serialization.Serializable
      * @param drugCategory  从药品数据库选中后预填的分类
      * @param drugFullPath  从药品数据库选中后预填的完整分类路径（多路径以换行分隔）
      * @param drugIsTcm     从药品数据库选中后预填的中成药标记
+     * @param drugCanonicalName 从药品数据库选中后预填的规范药品键（跨语言稳定）
      */
     @Serializable
     data class AddMedication(
@@ -55,6 +56,7 @@ import kotlinx.serialization.Serializable
         val drugCategory: String = "",
         val drugFullPath: String = "",
         val drugIsTcm: Boolean = false,
+        val drugCanonicalName: String = "",
     ) : Route
 }
 
